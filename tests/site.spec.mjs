@@ -85,7 +85,7 @@ test("les PDF déclarés dans pdfs/pdfs.js sont téléchargeables dans la bonne 
     {fichier:"l1.pdf",titre:"Suites numériques",classe:"L1"},
     {titre:"incomplet"}]` }));
   await page.goto("/");
-  await expect(page.locator("#stDocs")).toHaveText("10"); // 7 parties de cours + 3 PDF valides
+  await expect(page.locator("#stDocs")).toHaveText("11"); // 8 parties de cours + 3 PDF valides
   await openClass(page, "Collège", "6e");
   const card = page.locator("#pdfNum .doc");
   await expect(card).toHaveCount(1);
@@ -113,6 +113,22 @@ test("le manuel PDF de la classe est en bas du programme et se télécharge", as
   const res = await request.get("/pdfs/maths-3e-activites-numeriques.pdf");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toBe("application/pdf");
+});
+
+test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel en bas", async ({ page }) => {
+  await page.goto("/");
+  await openClass(page, "Collège", "3e");
+  await page.locator("#tabGeo").click();
+  const chaps = page.locator("#courseGeo > details.chap");
+  await expect(chaps.first()).toBeVisible({ timeout: 15_000 });
+  await expect(chaps).toHaveCount(9); // 7 chapitres + 2 annexes
+  const alts = await page.$$eval("#courseGeo img.fig", is => is.map(i => i.alt));
+  expect(alts.length).toBe(20);
+  for (const a of alts) expect(a).not.toMatch(/^Figure \d+ du cours$/);
+  await chaps.first().locator("> summary").click();
+  await expect(chaps.first().locator("mjx-container").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#pdfGeo").getByRole("link", { name: /Télécharger/ }))
+    .toHaveAttribute("href", "pdfs/maths-3e-activites-geometriques.pdf");
 });
 
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {

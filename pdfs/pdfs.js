@@ -21,4 +21,5 @@ window.PDFS = [
   { fichier: "maths-4e-activites-numeriques.pdf", titre: "Maths 4e – activités numériques : le programme complet", classe: "4e", partie: "num", type: "Manuel · 79 pages · 8 chapitres, devoirs et corrigés", taille: "393 Ko" },
   { fichier: "maths-4e-activites-geometriques.pdf", titre: "Maths 4e – activités géométriques : le programme complet", classe: "4e", partie: "geo", type: "Manuel · 114 pages · 8 chapitres, devoirs et corrigés", taille: "901 Ko" },
   { fichier: "maths-3e-activites-numeriques.pdf", titre: "Maths 3e – activités numériques : le programme complet", classe: "3e", partie: "num", type: "Manuel · 81 pages · 6 chapitres, devoirs et corrigés", taille: "787 Ko" },
+  { fichier: "maths-3e-activites-geometriques.pdf", titre: "Maths 3e – activités géométriques : le programme complet", classe: "3e", partie: "geo", type: "Manuel · 83 pages · 7 chapitres, devoirs et corrigés", taille: "828 Ko" },
 ];
