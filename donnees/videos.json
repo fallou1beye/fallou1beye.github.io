@@ -1,0 +1,26 @@
+[
+  {
+    "titre": "Convergence des suites : méthode et pièges",
+    "lien": "https://www.youtube.com/",
+    "duree": "6 min",
+    "niveau": "L1",
+    "symbole": "uₙ → ℓ",
+    "accessibilite": ["Sous-titres", "Transcription"]
+  },
+  {
+    "titre": "L’équation d’Euler-Lagrange pas à pas",
+    "lien": "https://www.youtube.com/",
+    "duree": "12 min",
+    "niveau": "M2",
+    "symbole": "δJ(u) = 0",
+    "accessibilite": ["Sous-titres", "Audiodescription"]
+  },
+  {
+    "titre": "Qu’est-ce qu’un espace de Banach ?",
+    "lien": "https://www.youtube.com/",
+    "duree": "9 min",
+    "niveau": "L3",
+    "symbole": "‖x‖",
+    "accessibilite": ["Sous-titres", "Transcription"]
+  }
+]

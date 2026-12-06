@@ -78,12 +78,13 @@ test("les cartes vidéo ont un nom accessible égal au titre", async ({ page }) 
   await expect(page.locator("#videos").getByRole("link", { name: "Qu’est-ce qu’un espace de Banach ?" })).toBeVisible();
 });
 
-test("les PDF déclarés dans pdfs/pdfs.js sont téléchargeables dans la bonne classe", async ({ page }) => {
-  await page.route("**/pdfs/pdfs.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PDFS=[
-    {fichier:"td 1.pdf",titre:"Fiche de TD n°1",classe:"6e",partie:"num",type:"Fiche de TD",taille:"350 Ko",badges:["Gros caractères"]},
-    {fichier:"geo.pdf",titre:"Devoir de géométrie",classe:"6e",partie:"geo"},
-    {fichier:"l1.pdf",titre:"Suites numériques",classe:"L1"},
-    {titre:"incomplet"}]` }));
+test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la bonne classe", async ({ page }) => {
+  // formats de chemin possibles : nom seul, « pdfs/… » ou « /pdfs/… » (Pages CMS)
+  await page.route("**/donnees/pdfs.json", r => r.fulfill({ json: [
+    { fichier: "td 1.pdf", titre: "Fiche de TD n°1", classe: "6e", partie: "num", type: "Fiche de TD", taille: "350 Ko", badges: ["Gros caractères"] },
+    { fichier: "/pdfs/geo.pdf", titre: "Devoir de géométrie", classe: "6e", partie: "geo" },
+    { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L1" },
+    { titre: "incomplet" }] }));
   await page.goto("/");
   await expect(page.locator("#stDocs")).toHaveText("11"); // 8 parties de cours + 3 PDF valides
   await openClass(page, "Collège", "6e");
@@ -97,6 +98,33 @@ test("les PDF déclarés dans pdfs/pdfs.js sont téléchargeables dans la bonne 
   await expect(page.locator("#pdfGeo .doc")).toContainText("Devoir de géométrie");
   await openClass(page, "Université", "L1");
   await expect(page.locator("#pdfNum .doc")).toContainText("Suites numériques");
+});
+
+test("la taille d'un PDF non renseignée s'affiche toute seule", async ({ page }) => {
+  await page.route("**/donnees/pdfs.json", r => r.fulfill({ json: [
+    { fichier: "/pdfs/maths-3e-activites-geometriques.pdf", titre: "Manuel", classe: "3e", partie: "num", type: "Manuel" }] }));
+  await page.goto("/");
+  await openClass(page, "Collège", "3e");
+  await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Manuel · \d+ Ko$/);
+});
+
+test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", async ({ page }) => {
+  await page.route("**/donnees/profil.json", r => r.fulfill({ json: {
+    lead: "Phrase d’accueil de test.", about1: "Paragraphe de test.", about2: "Thèse : sujet de test\nLigne sans libellé",
+    email: "test@example.org", youtube: "https://www.youtube.com/@test", instagram: "", tiktok: "", linkedin: "javascript:alert(1)" } }));
+  await page.route("**/donnees/videos.json", r => r.fulfill({ json: [
+    { titre: "Vidéo de test", lien: "https://www.youtube.com/watch?v=x", duree: "4 min", niveau: "L2", symbole: "∑", accessibilite: ["Sous-titres"] }] }));
+  await page.goto("/");
+  await expect(page.locator(".hero .lead")).toHaveText("Phrase d’accueil de test.");
+  const facts = page.locator("#presentation .about p").nth(1);
+  await expect(facts.locator("strong")).toHaveText("Thèse :");
+  await expect(facts).toContainText("Ligne sans libellé");
+  const social = page.locator(".social a");
+  await expect(social).toHaveCount(2); // lien vide masqué, lien non https refusé
+  await expect(social.first()).toHaveAttribute("href", "https://www.youtube.com/@test");
+  await expect(page.locator("#videos .vid")).toHaveCount(1);
+  await expect(page.locator("#videos .vid")).toContainText("4 min · L2");
+  await expect(page.locator("#stVids")).toHaveText("1");
 });
 
 test("le manuel PDF de la classe est en bas du programme et se télécharge", async ({ page, request }) => {

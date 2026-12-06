@@ -29,7 +29,8 @@ export function start(port = PORT) {
       if (/gzip/.test(req.headers["accept-encoding"] || "") && /text|json|svg|javascript/.test(type)) {
         body = gzipSync(body); headers["Content-Encoding"] = "gzip";
       }
-      res.writeHead(200, headers).end(body);
+      headers["Content-Length"] = body.length;
+      res.writeHead(200, headers).end(req.method === "HEAD" ? undefined : body);
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("404");
     }

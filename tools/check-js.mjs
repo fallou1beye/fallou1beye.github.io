@@ -1,10 +1,9 @@
 // Vérifie la syntaxe de tous les scripts du site (node --check), l'absence de secrets évidents
-// et la cohérence de la liste des PDF (pdfs/pdfs.js) avec les fichiers présents.
+// et la cohérence des données modifiables (donnees/*.json, éditées par Pages CMS) avec les fichiers présents.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
-import vm from "node:vm";
 
-const files = ["js/site.js", "pdfs/pdfs.js", ...readdirSync(".").filter(f => /^corr-.*\.js$/.test(f)), ...readdirSync("courses").map(f => "courses/" + f)];
+const files = ["js/site.js", ...readdirSync(".").filter(f => /^corr-.*\.js$/.test(f)), ...readdirSync("courses").map(f => "courses/" + f)];
 let bad = 0;
 for (const f of files) {
   try { execFileSync(process.execPath, ["--check", f], { stdio: "pipe" }); }
@@ -14,28 +13,50 @@ for (const f of files) {
 }
 console.log(`${files.length - bad}/${files.length} scripts valides`);
 
-/* ---- PDF ---- */
+/* ---- Données (donnees/*.json) ---- */
 const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"];
-const ctx = { window: {} };
-vm.runInNewContext(readFileSync("pdfs/pdfs.js", "utf8"), ctx);
-const list = ctx.window.PDFS;
-let pdfBad = 0;
-const err = m => { pdfBad++; console.error("✘ pdfs/pdfs.js : " + m); };
-if (!Array.isArray(list)) err("window.PDFS doit être une liste [ … ]");
-else list.forEach((d, i) => {
-  const at = `entrée ${i + 1}${d && d.titre ? ` (« ${d.titre} »)` : ""}`;
-  if (!d || !d.fichier || !d.titre || !d.classe) return err(`${at} : « fichier », « titre » et « classe » sont obligatoires`);
-  if (!CLASSES.includes(d.classe)) err(`${at} : classe « ${d.classe} » inconnue (attendu : ${CLASSES.join(", ")})`);
-  if (d.partie && !["num", "geo"].includes(d.partie)) err(`${at} : partie « ${d.partie} » inconnue (« num » ou « geo »)`);
-  if (/[\\/]|\.\./.test(d.fichier)) err(`${at} : « fichier » doit être un simple nom de fichier, sans dossier`);
-  const p = "pdfs/" + d.fichier;
-  if (!existsSync(p)) return err(`${at} : fichier ${p} introuvable`);
-  const head = readFileSync(p).subarray(0, 5).toString("latin1");
-  if (head !== "%PDF-") err(`${at} : ${p} n'est pas un PDF valide`);
+let dataBad = 0;
+const fail = (f, m) => { dataBad++; console.error(`✘ ${f} : ${m}`); };
+const load = f => { try { return JSON.parse(readFileSync(f, "utf8")); } catch (e) { fail(f, "JSON invalide (" + e.message + ")"); return undefined; } };
+/* Pages CMS enregistre « /pdfs/x.pdf » ; on accepte aussi « pdfs/x.pdf » et « x.pdf ». */
+const pdfName = v => { const s = String(v || "").replace(/^\/+/, "").replace(/^pdfs\//, ""); return /[\\/]|\.\./.test(s) ? null : s; };
+
+const list = load("donnees/pdfs.json");
+if (list !== undefined && !Array.isArray(list)) fail("donnees/pdfs.json", "doit être une liste [ … ]");
+const listed = new Set();
+(Array.isArray(list) ? list : []).forEach((d, i) => {
+  const F = "donnees/pdfs.json", at = `entrée ${i + 1}${d && d.titre ? ` (« ${d.titre} »)` : ""}`;
+  if (!d || !d.fichier || !d.titre || !d.classe) return fail(F, `${at} : « fichier », « titre » et « classe » sont obligatoires`);
+  if (!CLASSES.includes(d.classe)) fail(F, `${at} : classe « ${d.classe} » inconnue (attendu : ${CLASSES.join(", ")})`);
+  if (d.partie && !["num", "geo"].includes(d.partie)) fail(F, `${at} : partie « ${d.partie} » inconnue (« num » ou « geo »)`);
+  const n = pdfName(d.fichier);
+  if (!n) return fail(F, `${at} : « ${d.fichier} » doit être un fichier du dossier pdfs/`);
+  listed.add(n);
+  const p = "pdfs/" + n;
+  if (!existsSync(p)) return fail(F, `${at} : fichier ${p} introuvable`);
+  if (readFileSync(p).subarray(0, 5).toString("latin1") !== "%PDF-") fail(F, `${at} : ${p} n'est pas un PDF valide`);
   const mo = statSync(p).size / 1048576;
   if (mo > 20) console.warn(`⚠ ${p} pèse ${mo.toFixed(1)} Mo : lourd à télécharger sur mobile`);
 });
-const listed = new Set((list || []).map(d => d && d.fichier));
-for (const f of readdirSync("pdfs").filter(f => /\.pdf$/i.test(f) && !listed.has(f))) console.warn(`⚠ pdfs/${f} n'est pas déclaré dans pdfs/pdfs.js (il ne s'affichera pas)`);
-console.log(`${(list || []).length - pdfBad}/${(list || []).length} PDF déclarés valides`);
-process.exit(bad || pdfBad ? 1 : 0);
+for (const f of readdirSync("pdfs").filter(f => /\.pdf$/i.test(f) && !listed.has(f))) console.warn(`⚠ pdfs/${f} n'est pas déclaré dans donnees/pdfs.json (il ne s'affichera pas)`);
+console.log(`${listed.size}/${Array.isArray(list) ? list.length : 0} PDF déclarés valides`);
+
+const prof = load("donnees/profil.json");
+if (prof !== undefined) {
+  if (!prof || typeof prof !== "object" || Array.isArray(prof)) fail("donnees/profil.json", "doit être un objet { … }");
+  else {
+    for (const k of ["youtube", "instagram", "tiktok", "linkedin"]) if (prof[k] && !String(prof[k]).startsWith("https://")) fail("donnees/profil.json", `le lien « ${k} » doit commencer par https://`);
+    if (prof.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(prof.email)) fail("donnees/profil.json", "e-mail invalide");
+  }
+}
+const vids = load("donnees/videos.json");
+if (vids !== undefined) {
+  if (!Array.isArray(vids)) fail("donnees/videos.json", "doit être une liste [ … ]");
+  else vids.forEach((v, i) => {
+    if (!v || !v.titre) fail("donnees/videos.json", `vidéo ${i + 1} : titre obligatoire`);
+    else if (v.lien && !String(v.lien).startsWith("https://")) fail("donnees/videos.json", `« ${v.titre} » : le lien doit commencer par https://`);
+  });
+}
+if (!dataBad) console.log("Données donnees/*.json valides");
+process.exit(bad || dataBad ? 1 : 0);
+

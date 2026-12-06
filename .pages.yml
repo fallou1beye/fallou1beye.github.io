@@ -1,0 +1,129 @@
+# Configuration de l'espace d'administration Pages CMS (https://app.pagescms.org).
+# Chaque enregistrement dans Pages CMS crée un commit dans ce dépôt ;
+# GitHub Pages republie ensuite le site en 1 à 2 minutes.
+
+media:
+  input: pdfs
+  output: /pdfs
+  extensions: [pdf]
+  rename: safe
+
+content:
+  - name: pdfs
+    label: Documents PDF
+    description: Les PDF proposés au téléchargement, en bas du programme de chaque classe.
+    type: file
+    path: donnees/pdfs.json
+    list: true
+    fields:
+      - name: titre
+        label: Titre affiché
+        type: string
+        required: true
+      - name: fichier
+        label: Fichier PDF
+        type: file
+        required: true
+        options:
+          extensions: [pdf]
+      - name: classe
+        label: Classe
+        type: select
+        required: true
+        options:
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+      - name: partie
+        label: Partie du cours
+        type: select
+        required: true
+        default: num
+        options:
+          values:
+            - { value: num, label: Activités numériques }
+            - { value: geo, label: Activités géométriques }
+      - name: type
+        label: Description courte
+        description: "Facultatif. Ex. : Fiche de TD, Devoir corrigé, Manuel · 83 pages"
+        type: string
+      - name: taille
+        label: Taille du fichier
+        description: "Facultatif : si vide, le site l'affiche tout seul. Ex. : 828 Ko"
+        type: string
+      - name: badges
+        label: Accessibilité
+        type: select
+        options:
+          multiple: true
+          values: ["Lecteur d’écran", "Gros caractères", "Police adaptée dyslexie", "Braille", "Formules en LaTeX"]
+
+  - name: videos
+    label: Vidéos
+    description: Les capsules affichées dans la section « Vidéos ».
+    type: file
+    path: donnees/videos.json
+    list: true
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+      - name: lien
+        label: Lien de la vidéo
+        description: Adresse complète, commençant par https://
+        type: string
+        required: true
+        pattern: ^https://
+      - name: duree
+        label: Durée
+        description: "Ex. : 6 min"
+        type: string
+      - name: niveau
+        label: Niveau
+        type: select
+        options:
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+      - name: symbole
+        label: Symbole sur la vignette
+        description: "Facultatif. Ex. : uₙ → ℓ ; si vide, le niveau est affiché."
+        type: string
+      - name: accessibilite
+        label: Accessibilité
+        type: select
+        options:
+          multiple: true
+          values: ["Sous-titres", "Transcription", "Audiodescription"]
+
+  - name: profil
+    label: Ma présentation et mes liens
+    type: file
+    path: donnees/profil.json
+    fields:
+      - name: lead
+        label: Phrase d’accueil (sous le grand titre)
+        type: text
+      - name: about1
+        label: À propos, premier paragraphe
+        type: text
+      - name: about2
+        label: À propos, thèse et formation
+        description: "Une information par ligne. « Libellé : texte » met le libellé en gras."
+        type: text
+      - name: email
+        label: E-mail
+        type: string
+      - name: youtube
+        label: Lien YouTube
+        description: Commence par https:// ; laisser vide pour masquer le bouton.
+        type: string
+      - name: instagram
+        label: Lien Instagram
+        description: Commence par https:// ; laisser vide pour masquer le bouton.
+        type: string
+      - name: tiktok
+        label: Lien TikTok
+        description: Commence par https:// ; laisser vide pour masquer le bouton.
+        type: string
+      - name: linkedin
+        label: Lien LinkedIn
+        description: Commence par https:// ; laisser vide pour masquer le bouton.
+        type: string

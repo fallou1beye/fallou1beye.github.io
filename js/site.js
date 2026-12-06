@@ -70,18 +70,35 @@ const fb = $("#filters");
 let builtFor = "";
 function pdfCard(d, i) {
   const url = safeUrl(d.url);
-  return `<article class="card doc" style="--i:${i}"><h4>${esc(d.t)}</h4><p class="meta">${esc(d.f || "PDF")}</p><ul class="badges">${(d.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${url ? `<div class="doc-actions">${d.dl ? `<a class="btn btn-primary" href="${esc(url)}" download>Télécharger<span class="sr"> : ${esc(d.t)}</span></a>` : ""}<a class="link-cta" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le PDF<span class="sr"> : ${esc(d.t)} (nouvel onglet)</span></a></div>` : ""}${ADMIN && d.id ? `<button type="button" class="btn btn-danger pdel" data-id="${esc(d.id)}" data-asset="${esc(d.asset)}">Supprimer</button>` : ""}</article>`;
+  return `<article class="card doc" style="--i:${i}"><h4>${esc(d.t)}</h4><p class="meta"${d.sz && url ? ` data-size="${esc(url)}"` : ""}>${esc(d.f || "PDF")}</p><ul class="badges">${(d.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${url ? `<div class="doc-actions">${d.dl ? `<a class="btn btn-primary" href="${esc(url)}" download>Télécharger<span class="sr"> : ${esc(d.t)}</span></a>` : ""}<a class="link-cta" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le PDF<span class="sr"> : ${esc(d.t)} (nouvel onglet)</span></a></div>` : ""}${ADMIN && d.id ? `<button type="button" class="btn btn-danger pdel" data-id="${esc(d.id)}" data-asset="${esc(d.asset)}">Supprimer</button>` : ""}</article>`;
 }
-/* PDF déposés dans le dossier pdfs/ et déclarés dans pdfs/pdfs.js */
-const STATIC_PDFS = (Array.isArray(window.PDFS) ? window.PDFS : [])
-  .filter(d => d && d.fichier && d.titre && d.classe)
-  .map(d => ({ t: d.titre, n: d.classe, part: d.partie === "geo" ? "geo" : "num", b: d.badges || [],
-    f: [d.type || "PDF", d.taille].filter(Boolean).join(" · "), url: "pdfs/" + encodeURIComponent(d.fichier), dl: true }));
+/* Contenu modifiable (Pages CMS) : donnees/pdfs.json, donnees/profil.json, donnees/videos.json.
+   Le CMS enregistre « /pdfs/x.pdf » ou « pdfs/x.pdf » : on ne garde que le nom du fichier,
+   pour que le lien reste relatif (le site peut vivre dans un sous-dossier, ex. GitHub Pages). */
+const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error(u + " : " + r.status)));
+const pdfName = f => String(f || "").split(/[\\/]/).pop();
+let STATIC_PDFS = [];
+const toPdf = d => ({ t: d.titre, n: d.classe, part: d.partie === "geo" ? "geo" : "num", b: Array.isArray(d.badges) ? d.badges : [],
+  f: [d.type || "PDF", d.taille].filter(Boolean).join(" · "), url: "pdfs/" + encodeURIComponent(pdfName(d.fichier)), dl: true, sz: !d.taille });
+/* Taille non renseignée : on la lit sur le serveur (requête HEAD, sans télécharger le fichier). */
+const fmtSize = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " Ko" : (n / 1048576).toFixed(1).replace(".", ",") + " Mo";
+function fillSizes(box) {
+  box.querySelectorAll("[data-size]").forEach(el => {
+    const u = el.dataset.size; el.removeAttribute("data-size");
+    fetch(u, { method: "HEAD" }).then(r => { const n = +r.headers.get("content-length"); if (r.ok && n) el.textContent += " · " + fmtSize(n); }).catch(() => {});
+  });
+}
+getJSON("donnees/pdfs.json").then(a => {
+  STATIC_PDFS = (Array.isArray(a) ? a : []).filter(d => d && pdfName(d.fichier) && d.titre && d.classe).map(toPdf);
+  if (sub) renderPdfs();
+  updStats();
+}).catch(() => {});
 function renderPdfs() {
   [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
     const box = document.getElementById(id); if (!box) return;
     const L = STATIC_PDFS.concat(LIVE).filter(d => d.n === sub && (d.part || "num") === p);
     box.innerHTML = L.length ? '<h4 class="pdfh">Télécharger en PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
+    fillSizes(box);
   });
 }
 function syncClass() {
@@ -310,6 +327,50 @@ if (!RM && "IntersectionObserver" in window && Element.prototype.animate) {
   else setVis(true);
 })();
 
+/* ---------- Présentation et vidéos (depuis donnees/*.json ou l'espace Claude) ---------- */
+/* Paragraphe « faits » : une ligne par information, « Libellé : valeur » met le libellé en gras. */
+function setFacts(el, v) {
+  el.textContent = "";
+  v.trim().split(/\r?\n/).forEach((line, i) => {
+    if (i) el.appendChild(document.createElement("br"));
+    const m = line.match(/^([^:]{1,40}?)\s*:\s+(.*)$/);
+    if (m) { const s = document.createElement("strong"); s.textContent = m[1] + " :"; el.append(s, " " + m[2]); } else el.append(line);
+  });
+}
+function applyProfile(p) {
+  if (!p || typeof p !== "object") return;
+  const set = (el, v) => { if (el && typeof v === "string" && v.trim()) el.textContent = v.trim(); };
+  set($(".hero .lead"), p.lead);
+  const ps = $$("#presentation .about p"); set(ps[0], p.about1);
+  if (ps[1] && typeof p.about2 === "string" && p.about2.trim()) setFacts(ps[1], p.about2);
+  if ("youtube" in p) {
+    const ul = $(".social"); ul.innerHTML = "";
+    [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin], ["E-mail", p.email ? "mailto:" + String(p.email).trim() : ""]].forEach(([n, u]) => {
+      u = String(u || "").trim();
+      if (!u || !(u.startsWith("https://") || u.startsWith("mailto:"))) return;
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = u; a.dataset.net = n;
+      if (n === "E-mail") a.textContent = u.slice(7);
+      else { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
+      li.appendChild(a); ul.appendChild(li);
+    });
+  }
+}
+const vg = $("#videos .grid"), vDef = vg ? vg.innerHTML : "";
+let VL = [], vFromData = false;
+function renderVideos() {
+  if (!vg) return;
+  if (!VL.length) { vg.innerHTML = vFromData ? '<p class="meta">De nouvelles vidéos arrivent bientôt.</p>' : vDef; return; }
+  vg.innerHTML = VL.map(v => `<article class="card vid"><span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>${esc(v.s || v.n)}</span></span></span><h3><a href="${v.url && v.url.startsWith("https://") ? esc(v.url) : "#videos"}" target="_blank" rel="noopener">${esc(v.t)}<span class="sr"> (nouvel onglet)</span></a></h3><p class="meta">${[v.d, v.n].filter(Boolean).map(esc).join(" · ")}</p><ul class="badges">${(v.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${ADMIN && v.id ? `<div class="row"><button type="button" class="btn mod" data-id="${esc(v.id)}">Modifier</button> <button type="button" class="btn btn-danger rm" data-id="${esc(v.id)}">Supprimer</button></div>` : ""}</article>`).join("");
+}
+getJSON("donnees/profil.json").then(applyProfile).catch(() => {});
+getJSON("donnees/videos.json").then(a => {
+  if (!Array.isArray(a)) return;
+  vFromData = true;
+  VL = a.filter(v => v && v.titre).map(v => ({ t: v.titre, d: v.duree || "", n: v.niveau || "", s: v.symbole || "", url: String(v.lien || "").trim(), b: Array.isArray(v.accessibilite) ? v.accessibilite : [] }));
+  renderVideos(); VCNT = VL.length; updStats();
+}).catch(() => {});
+
 /* ---------- Espace d'administration (environnement Claude uniquement) ---------- */
 (async () => {
   if (!window.claude) return;
@@ -351,31 +412,13 @@ if (!RM && "IntersectionObserver" in window && Element.prototype.animate) {
 
 async function siteInit() {
   const g = id => document.getElementById(id);
-  const vg = $("#videos .grid"), vDef = vg.innerHTML; let VL = [], edit = null;
+  let edit = null;
   const link = n => { const a = $$(".social a").find(x => x.dataset.net === n || x.textContent.trim() === n); return a ? a.href : ""; };
   const mail = () => { const a = $('.social a[href^="mailto:"]'); return a ? a.getAttribute("href").slice(7) : ""; };
-  const apply = p => {
-    const set = (el, v) => { if (el && typeof v === "string" && v.trim()) el.textContent = v; };
-    set($(".hero .lead"), p.lead);
-    const ps = $$("#presentation .about p"); set(ps[0], p.about1); set(ps[1], p.about2); if (p.about2 && p.about2.trim()) ps[1].style.whiteSpace = "pre-line";
-    if ("youtube" in p) {
-      const ul = $(".social"); ul.innerHTML = "";
-      [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin], ["E-mail", p.email ? "mailto:" + p.email : ""]].forEach(([n, u]) => {
-        if (!u || !(u.startsWith("https://") || u.startsWith("mailto:"))) return;
-        const li = document.createElement("li"), a = document.createElement("a");
-        a.href = u; a.dataset.net = n;
-        if (n === "E-mail") a.textContent = u.slice(7);
-        else { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
-        li.appendChild(a); ul.appendChild(li);
-      });
-    }
-  };
-  const rv = () => {
-    if (!VL.length) { vg.innerHTML = vDef; return; }
-    vg.innerHTML = VL.map(v => `<article class="card vid"><span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>${esc(v.n)}</span></span></span><h3><a href="${v.url && v.url.startsWith("https://") ? esc(v.url) : "#videos"}" target="_blank" rel="noopener">${esc(v.t)}<span class="sr"> (nouvel onglet)</span></a></h3><p class="meta">${esc(v.d)} · ${esc(v.n)}</p><ul class="badges">${(v.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${ADMIN ? `<div class="row"><button type="button" class="btn mod" data-id="${esc(v.id)}">Modifier</button> <button type="button" class="btn btn-danger rm" data-id="${esc(v.id)}">Supprimer</button></div>` : ""}</article>`).join("");
-  };
+  const apply = applyProfile, rv = renderVideos;
   DB.doc("site/profile").onSnapshot(s => { if (s.exists) apply(s.data()); }, () => {});
-  DB.collection("videos").orderBy("order", "desc").onSnapshot(s => { VL = s.docs.map(x => Object.assign({ id: x.id }, x.data())); rv(); VCNT = VL.length || 3; updStats(); }, () => {});
+  /* une collection vide dans Claude ne masque pas les vidéos de donnees/videos.json */
+  DB.collection("videos").orderBy("order", "desc").onSnapshot(s => { if (!s.docs.length && vFromData) return; VL = s.docs.map(x => Object.assign({ id: x.id }, x.data())); rv(); VCNT = VL.length || 3; updStats(); }, () => {});
   if (!ADMIN) return;
   try { const s0 = await DB.doc("site/profile").get(); if (s0.exists) apply(s0.data()); } catch (e) { /* profil par défaut */ }
   const P = document.createElement("div"); P.className = "card adm";

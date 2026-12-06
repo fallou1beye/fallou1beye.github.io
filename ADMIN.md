@@ -1,0 +1,49 @@
+# Modifier le site sans toucher au code (Pages CMS)
+
+Le site est hébergé sur **GitHub Pages**. Pour le modifier, on passe par **Pages CMS**, un panneau d'administration gratuit qui enregistre les changements directement dans le dépôt GitHub. Le site se met à jour tout seul en 1 à 2 minutes.
+
+## Se connecter (la première fois)
+
+1. Va sur **https://app.pagescms.org** et clique sur « Sign in with GitHub ».
+2. Accepte d'installer l'application **Pages CMS** sur ton compte GitHub. Choisis « Only select repositories », puis le dépôt du site.
+3. Ouvre le dépôt dans Pages CMS. Le menu de gauche affiche trois rubriques.
+
+Ensuite, garde simplement app.pagescms.org dans tes favoris.
+
+## Ce que tu peux modifier
+
+| Rubrique | Ce qu'elle contient | Fichier dans le dépôt |
+|---|---|---|
+| **Documents PDF** | Les PDF à télécharger en bas du programme de chaque classe | `donnees/pdfs.json` + dossier `pdfs/` |
+| **Vidéos** | Les capsules de la section « Vidéos » | `donnees/videos.json` |
+| **Ma présentation et mes liens** | Phrase d'accueil, « À propos », e-mail, YouTube, Instagram, TikTok, LinkedIn | `donnees/profil.json` |
+
+### Ajouter un PDF
+
+1. **Documents PDF** → « Add an entry », en bas de la liste.
+2. **Fichier PDF** : clique, puis « Upload » et choisis ton fichier. Les espaces et les accents du nom sont corrigés automatiquement.
+3. Remplis le **titre**, la **classe** et la **partie** (numérique ou géométrique). La **description courte** est facultative, par exemple « Fiche de TD ». La **taille** aussi : si tu la laisses vide, le site l'affiche tout seul.
+4. Clique sur **Save**. Le PDF apparaît sur le site 1 à 2 minutes plus tard.
+
+Pour retirer un PDF de la liste, supprime son entrée puis clique sur Save. Le fichier lui-même reste dans **Media**, d'où tu peux aussi le supprimer.
+
+### Liens des réseaux sociaux
+
+Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@ton-pseudo`. **Si tu laisses un champ vide, le bouton disparaît du site.**
+
+### « À propos : thèse et formation »
+
+Écris une information par ligne. Si une ligne a la forme `Libellé : texte`, le libellé s'affiche en gras, par exemple `Thèse : « … »`.
+
+## Ce qui passe toujours par Claude
+
+- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Le manuel PDF du cours, lui, peut être ajouté par Pages CMS.
+- Les changements de mise en page ou de design.
+
+## En cas de problème
+
+- **Le site n'a pas changé** : attends 2 minutes et recharge la page. L'onglet **Actions** du dépôt GitHub montre la publication en cours (rond orange), réussie (coche verte) ou échouée (croix rouge).
+- **Une erreur de saisie** : chaque enregistrement est un « commit ». On peut toujours revenir en arrière depuis l'historique du dépôt.
+- **Vérification technique**, en local : `npm run lint` contrôle les fichiers `donnees/*.json` (champs obligatoires, PDF présents et valides, liens en https).
+
+> L'ancien espace d'ajout intégré au site ne fonctionne que si le site est ouvert dans Claude. Sur GitHub Pages, il reste masqué : c'est Pages CMS qui le remplace.
