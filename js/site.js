@@ -70,12 +70,17 @@ const fb = $("#filters");
 let builtFor = "";
 function pdfCard(d, i) {
   const url = safeUrl(d.url);
-  return `<article class="card doc" style="--i:${i}"><h4>${esc(d.t)}</h4><p class="meta">${esc(d.f || "PDF")}</p><ul class="badges">${(d.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${url ? `<a class="link-cta" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le PDF<span class="sr"> : ${esc(d.t)} (nouvel onglet)</span></a>` : ""}${ADMIN && d.id ? `<button type="button" class="btn btn-danger pdel" data-id="${esc(d.id)}" data-asset="${esc(d.asset)}">Supprimer</button>` : ""}</article>`;
+  return `<article class="card doc" style="--i:${i}"><h4>${esc(d.t)}</h4><p class="meta">${esc(d.f || "PDF")}</p><ul class="badges">${(d.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${url ? `<div class="doc-actions">${d.dl ? `<a class="btn btn-primary" href="${esc(url)}" download>Télécharger<span class="sr"> : ${esc(d.t)}</span></a>` : ""}<a class="link-cta" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le PDF<span class="sr"> : ${esc(d.t)} (nouvel onglet)</span></a></div>` : ""}${ADMIN && d.id ? `<button type="button" class="btn btn-danger pdel" data-id="${esc(d.id)}" data-asset="${esc(d.asset)}">Supprimer</button>` : ""}</article>`;
 }
+/* PDF déposés dans le dossier pdfs/ et déclarés dans pdfs/pdfs.js */
+const STATIC_PDFS = (Array.isArray(window.PDFS) ? window.PDFS : [])
+  .filter(d => d && d.fichier && d.titre && d.classe)
+  .map(d => ({ t: d.titre, n: d.classe, part: d.partie === "geo" ? "geo" : "num", b: d.badges || [],
+    f: [d.type || "PDF", d.taille].filter(Boolean).join(" · "), url: "pdfs/" + encodeURIComponent(d.fichier), dl: true }));
 function renderPdfs() {
   [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
     const box = document.getElementById(id); if (!box) return;
-    const L = LIVE.filter(d => d.n === sub && (d.part || "num") === p);
+    const L = STATIC_PDFS.concat(LIVE).filter(d => d.n === sub && (d.part || "num") === p);
     box.innerHTML = L.length ? '<h4 class="pdfh">Documents PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
   });
 }
@@ -212,7 +217,7 @@ $$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
 /* ---------- Chiffres clés ---------- */
 let VCNT = 3;
 function updStats() {
-  const m = { stDocs: LIVE.length + (window.COURSE_N || 0), stVids: VCNT };
+  const m = { stDocs: STATIC_PDFS.length + LIVE.length + (window.COURSE_N || 0), stVids: VCNT };
   for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = m[k]; }
 }
 updStats();

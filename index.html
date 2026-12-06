@@ -236,8 +236,9 @@ main{counter-reset:sec}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.spin{animation:spin 1s linear infinite}}
 .soon h4{margin-bottom:var(--s-2)}.soon p{color:var(--muted)}
-.pdfh{font-size:var(--fs-h3);margin:var(--s-6) 0 var(--s-3)}
+.pdfh{font-size:var(--fs-h3);margin:0 0 var(--s-3)}.pdfs{margin-bottom:var(--s-6)}
 .doc{display:flex;flex-direction:column;gap:var(--s-2)}.doc h4{margin:0}
+.doc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin-top:auto;padding-top:var(--s-2)}.doc-actions .link-cta{align-self:auto}
 
 details.chap{margin:0 0 var(--s-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh-1)}
 details.chap[open]{border-color:var(--accent)}
@@ -355,6 +356,7 @@ footer p{margin:0 auto;max-width:60ch}
   #reseaux{background:none;color:#000}
 }
 </style>
+<script src="pdfs/pdfs.js" defer></script>
 <script src="js/site.js" defer></script>
 </head>
 <body>
@@ -473,8 +475,8 @@ footer p{margin:0 auto;max-width:60ch}
       <button type="button" class="chip tab" role="tab" id="tabNum" aria-selected="true" aria-controls="panNum">Activités numériques</button>
       <button type="button" class="chip tab" role="tab" id="tabGeo" aria-selected="false" aria-controls="panGeo" tabindex="-1">Activités géométriques</button>
     </div>
-    <div id="panNum" role="tabpanel" aria-labelledby="tabNum"><div id="courseNum"></div><div id="pdfNum"></div></div>
-    <div id="panGeo" role="tabpanel" aria-labelledby="tabGeo" hidden><div id="courseGeo"></div><div id="pdfGeo"></div></div>
+    <div id="panNum" role="tabpanel" aria-labelledby="tabNum"><div id="pdfNum"></div><div id="courseNum"></div></div>
+    <div id="panGeo" role="tabpanel" aria-labelledby="tabGeo" hidden><div id="pdfGeo"></div><div id="courseGeo"></div></div>
   </div>
 </section>
 

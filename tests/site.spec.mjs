@@ -78,6 +78,27 @@ test("les cartes vidéo ont un nom accessible égal au titre", async ({ page }) 
   await expect(page.locator("#videos").getByRole("link", { name: "Qu’est-ce qu’un espace de Banach ?" })).toBeVisible();
 });
 
+test("les PDF déclarés dans pdfs/pdfs.js sont téléchargeables dans la bonne classe", async ({ page }) => {
+  await page.route("**/pdfs/pdfs.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PDFS=[
+    {fichier:"td 1.pdf",titre:"Fiche de TD n°1",classe:"6e",partie:"num",type:"Fiche de TD",taille:"350 Ko",badges:["Gros caractères"]},
+    {fichier:"geo.pdf",titre:"Devoir de géométrie",classe:"6e",partie:"geo"},
+    {fichier:"l1.pdf",titre:"Suites numériques",classe:"L1"},
+    {titre:"incomplet"}]` }));
+  await page.goto("/");
+  await expect(page.locator("#stDocs")).toHaveText("10"); // 7 parties de cours + 3 PDF valides
+  await openClass(page, "Collège", "6e");
+  const card = page.locator("#pdfNum .doc");
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("Fiche de TD · 350 Ko");
+  const dl = card.getByRole("link", { name: /Télécharger/ });
+  await expect(dl).toHaveAttribute("download", "");
+  await expect(dl).toHaveAttribute("href", "pdfs/td%201.pdf");
+  await page.getByRole("tab", { name: "Activités géométriques" }).click();
+  await expect(page.locator("#pdfGeo .doc")).toContainText("Devoir de géométrie");
+  await openClass(page, "Université", "L1");
+  await expect(page.locator("#pdfNum .doc")).toContainText("Suites numériques");
+});
+
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
   await page.goto("/");
   await openClass(page, "Université", "L1");
