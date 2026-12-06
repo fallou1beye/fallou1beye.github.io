@@ -228,7 +228,13 @@ render();
   const dd = $(".dd"), btn = $("#coursBtn"); if (!dd || !btn) return;
   const isOpen = () => btn.getAttribute("aria-expanded") === "true";
   const set = open => { dd.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
-  btn.addEventListener("click", () => set(!isOpen()));
+  /* Sur ordinateur (souris), le menu s'ouvre au survol ; au clavier ou au doigt, au clic. */
+  const hoverMQ = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)");
+  let tClose = 0;
+  dd.addEventListener("mouseenter", () => { if (!hoverMQ.matches) return; clearTimeout(tClose); set(true); });
+  dd.addEventListener("mouseleave", () => { if (!hoverMQ.matches) return; clearTimeout(tClose); tClose = setTimeout(() => set(false), 220); });
+  /* clic souris quand le survol l'a déjà ouvert : on le laisse ouvert ; clavier (detail 0) : bascule */
+  btn.addEventListener("click", e => set(hoverMQ.matches && e.detail > 0 ? true : !isOpen()));
   /* Échap ferme d'abord ce menu (et pas tout le menu mobile) */
   dd.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) { e.stopPropagation(); set(false); btn.focus(); } });
   dd.addEventListener("focusout", e => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) set(false); });

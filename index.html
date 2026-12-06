@@ -138,6 +138,8 @@ main:focus{outline:none}
 .ddbtn[aria-expanded="true"] .chev{transform:translateY(2px) rotate(-135deg)}
 .ddpanel{position:absolute;z-index:45;top:calc(100% + var(--s-3));left:50%;width:min(36rem,calc(100vw - 2rem));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);padding:var(--s-4);border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-2);visibility:hidden;opacity:0;transform:translate(-50%,-6px)}
 .dd.open .ddpanel,html:not(.js) .dd:hover .ddpanel,html:not(.js) .dd:focus-within .ddpanel{visibility:visible;opacity:1;transform:translate(-50%,0)}
+/* pont invisible entre « Cours » et le panneau : le survol ne se perd pas dans l'espace */
+.ddpanel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--s-3) + 4px)}
 .ddcol{display:flex;flex-direction:column;gap:var(--s-2);min-width:0}
 .bar nav .ddlv{min-height:44px;padding:0 var(--s-2);font-family:var(--font-math,inherit);font-size:1.05rem;font-weight:700;color:var(--mark)}
 .bar nav .ddlv:hover{text-decoration:underline;text-underline-offset:4px}
@@ -169,6 +171,7 @@ main:focus{outline:none}
   .js .ddbtn.on,.js .ddbtn[aria-expanded="true"]{background:var(--surface-2)}
   .js .ddpanel{position:static;width:auto;display:none;grid-template-columns:1fr;gap:var(--s-3);padding:var(--s-2) var(--s-2) var(--s-3) var(--s-4);border:0;border-left:2px solid var(--accent);border-radius:0;margin:var(--s-1) 0 var(--s-2) var(--s-4);box-shadow:none;background:none;transform:none;visibility:visible;opacity:1}
   .js .dd.open .ddpanel{display:grid;transform:none}
+  .js .ddpanel::before{display:none}
   html:not(.js) .bar{flex-wrap:wrap}
   html:not(.js) .bar nav ul{flex-wrap:wrap}
 }
@@ -547,10 +550,8 @@ footer p{margin:0 auto;max-width:60ch}
   <h2 id="t-reseaux">Me retrouver</h2>
   <p class="intro">Astuces, défis et nouvelles ressources, publiés régulièrement.</p>
   <ul class="social">
-    <li><a href="https://www.youtube.com/" data-net="YouTube">YouTube</a></li>
-    <li><a href="https://www.instagram.com/" data-net="Instagram">Instagram</a></li>
-    <li><a href="https://www.tiktok.com/" data-net="TikTok">TikTok</a></li>
-    <li><a href="https://www.linkedin.com/" data-net="LinkedIn">LinkedIn</a></li>
+    <li><a href="https://www.tiktok.com/@sen_maths" data-net="TikTok" target="_blank" rel="noopener">TikTok<span class="sr"> (nouvel onglet)</span></a></li>
+    <li><a href="https://www.linkedin.com/in/falloubeye" data-net="LinkedIn" target="_blank" rel="noopener">LinkedIn<span class="sr"> (nouvel onglet)</span></a></li>
     <li><a href="mailto:fallou1.beye@uadb.edu.sn">fallou1.beye@uadb.edu.sn</a></li>
   </ul>
 </section>

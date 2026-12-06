@@ -105,6 +105,33 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(menu).toBeHidden();
 });
 
+test("menu « Cours » : s'ouvre au survol de la souris sur ordinateur", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const btn = page.locator("#coursBtn"), menu = page.locator("#coursMenu");
+  await btn.hover();
+  await expect(menu).toBeVisible();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  // descendre vers le panneau sans le perdre, puis choisir une classe
+  await menu.getByRole("link", { name: "L2", exact: true }).hover();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "L2", exact: true }).click();
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de L2");
+  // quitter la zone referme le menu
+  await btn.hover();
+  await expect(menu).toBeVisible();
+  await page.mouse.move(640, 600);
+  await expect(menu).toBeHidden();
+});
+
+test("liens des réseaux : TikTok et LinkedIn seulement", async ({ page }) => {
+  await page.goto("/");
+  const social = page.locator(".social");
+  await expect(social.getByRole("link", { name: /TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@sen_maths");
+  await expect(social.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/falloubeye");
+  await expect(social.getByRole("link", { name: /YouTube|Instagram/ })).toHaveCount(0);
+});
+
 test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
