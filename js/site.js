@@ -223,6 +223,32 @@ render();
   if (sub && builtFor === sub) window.buildCourses();
 })();
 
+/* ---------- Menu « Cours » : Collège / Lycée / Université → classes ---------- */
+(() => {
+  const dd = $(".dd"), btn = $("#coursBtn"); if (!dd || !btn) return;
+  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
+  const set = open => { dd.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+  btn.addEventListener("click", () => set(!isOpen()));
+  /* Échap ferme d'abord ce menu (et pas tout le menu mobile) */
+  dd.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) { e.stopPropagation(); set(false); btn.focus(); } });
+  dd.addEventListener("focusout", e => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) set(false); });
+  document.addEventListener("click", e => { if (!dd.contains(e.target)) set(false); });
+  /* fait défiler sous l'en-tête collant */
+  const goTo = el => {
+    const y = el.getBoundingClientRect().top + scrollY - ($("header.bar").offsetHeight + 24);
+    scrollTo({ top: Math.max(0, y), behavior: RM ? "auto" : "smooth" });
+  };
+  dd.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault(); set(false);
+    const cls = a.dataset.cls || "", cyc = a.dataset.cycGo || Object.keys(CYC).find(k => CYC[k].includes(cls));
+    if (!cyc) return;
+    level = cyc; sub = cls; render();
+    if (sub) { const h = $("#clsTitle"); goTo($("#classPanel")); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    else { goTo($("#filters")); const t = [...fb.querySelectorAll("button")].find(x => x.textContent === level); if (t) t.focus({ preventScroll: true }); }
+  });
+})();
+
 /* ---------- Cartes de niveau du héros ---------- */
 $$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
   level = b.dataset.cyc; sub = ""; render();
@@ -259,7 +285,7 @@ updStats();
 
 /* ---------- En-tête, progression, retour en haut, lien actif ---------- */
 (() => {
-  const hb = $("header.bar"), prog = $(".prog"), top = $(".top"), links = $$('#mainNav a[href^="#"]:not(.cta)');
+  const hb = $("header.bar"), prog = $(".prog"), top = $(".top"), links = $$('#mainNav > ul > li > a[href^="#"]:not(.cta), #coursBtn');
   let tk = false;
   const onScroll = () => {
     tk = false;
@@ -268,9 +294,9 @@ updStats();
     prog.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
     top.classList.toggle("show", scrollY > 600);
     let cur = null;
-    links.forEach(a => { const s = $(a.getAttribute("href")); if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = a; });
+    links.forEach(a => { const s = $(a.dataset.target || a.getAttribute("href")); if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = a; });
     if (max > 0 && scrollY >= max - 4) cur = links[links.length - 1];
-    links.forEach(a => { a.classList.toggle("on", a === cur); if (a === cur) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    links.forEach(a => { a.classList.toggle("on", a === cur); if (a === cur && a.tagName === "A") a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
   };
   addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener("resize", onScroll);

@@ -73,6 +73,55 @@ test("menu mobile : ouverture, fermeture par Échap, liens utilisables", async (
   await expect(page.locator("#mainNav")).toBeHidden();
 });
 
+test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavier)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const btn = page.locator("#coursBtn"), menu = page.locator("#coursMenu");
+  await expect(menu).toBeHidden();
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  for (const l of ["Collège", "Lycée", "Université", "6e", "3e", "2nde S", "Tle S", "L1", "M2"]) await expect(menu.getByRole("link", { name: l, exact: true })).toBeVisible();
+  // Échap ferme le menu et rend le focus au bouton
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(btn).toBeFocused();
+  // au clavier : Entrée ouvre, Tab parcourt, Entrée choisit la classe
+  await page.keyboard.press("Enter");
+  await menu.getByRole("link", { name: "3e", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
+  await expect(page.locator("#clsTitle")).toBeFocused();
+  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  // choisir un niveau affiche ses classes
+  await btn.click();
+  await menu.getByRole("link", { name: "Lycée", exact: true }).click();
+  await expect(page.locator("#filters").getByRole("button", { name: "Lycée", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#filters").getByRole("button", { name: "1ère S", exact: true })).toBeVisible();
+  await expect(page.locator("#classPanel")).toBeHidden();
+  // un clic ailleurs referme le menu
+  await btn.click();
+  await page.locator("h1").click();
+  await expect(menu).toBeHidden();
+});
+
+test("menu « Cours » dans le menu mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.locator("#menuBtn").click();
+  await page.locator("#coursBtn").click();
+  const menu = page.locator("#coursMenu");
+  await expect(menu.getByRole("link", { name: "M1", exact: true })).toBeVisible();
+  // Échap ferme seulement le sous-menu
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#mainNav")).toBeVisible();
+  await page.locator("#coursBtn").click();
+  await menu.getByRole("link", { name: "5e", exact: true }).click();
+  await expect(page.locator("#mainNav")).toBeHidden();
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de 5e");
+});
+
 test("les cartes vidéo ont un nom accessible égal au titre", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#videos").getByRole("link", { name: "Qu’est-ce qu’un espace de Banach ?" })).toBeVisible();

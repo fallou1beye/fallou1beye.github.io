@@ -129,6 +129,23 @@ main:focus{outline:none}
 .bar nav a:not(.cta):hover::after,.bar nav a.on::after{transform:scaleX(1)}
 .bar nav a.cta{background:var(--accent);color:var(--on-accent);font-weight:600;padding-inline:var(--s-5);margin-left:var(--s-2)}
 .bar nav a.cta:hover{background:var(--accent-strong)}
+/* Menu déroulant « Cours » : Collège / Lycée / Université → classes */
+.dd{position:relative}
+.ddbtn{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:0 var(--s-3);border:0;border-radius:var(--r-pill);background:none;color:var(--heading);font:inherit;font-weight:500;font-size:.95rem;cursor:pointer;position:relative}
+.ddbtn::after{content:"";position:absolute;left:var(--s-3);right:var(--s-3);bottom:8px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+.ddbtn:hover::after,.ddbtn.on::after,.ddbtn[aria-expanded="true"]::after{transform:scaleX(1)}
+.chev{width:.42em;height:.42em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.ddbtn[aria-expanded="true"] .chev{transform:translateY(2px) rotate(-135deg)}
+.ddpanel{position:absolute;z-index:45;top:calc(100% + var(--s-3));left:50%;width:min(36rem,calc(100vw - 2rem));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);padding:var(--s-4);border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-2);visibility:hidden;opacity:0;transform:translate(-50%,-6px)}
+.dd.open .ddpanel,html:not(.js) .dd:hover .ddpanel,html:not(.js) .dd:focus-within .ddpanel{visibility:visible;opacity:1;transform:translate(-50%,0)}
+.ddcol{display:flex;flex-direction:column;gap:var(--s-2);min-width:0}
+.bar nav .ddlv{min-height:44px;padding:0 var(--s-2);font-family:var(--font-math,inherit);font-size:1.05rem;font-weight:700;color:var(--mark)}
+.bar nav .ddlv:hover{text-decoration:underline;text-underline-offset:4px}
+.bar nav .ddpanel .ddcol ul{display:flex;flex-direction:row;flex-wrap:wrap;gap:var(--s-2)}
+.bar nav .ddcol li a{min-width:52px;justify-content:center;padding:0 var(--s-3);border:1px solid var(--border);background:var(--surface-2);font-size:.9rem;transition:background .15s,color .15s,border-color .15s}
+.bar nav .ddcol li a:hover,.bar nav .ddcol li a:focus-visible{background:var(--brand);border-color:var(--accent);color:#fff}
+.bar nav .ddpanel a::after{display:none}
+@media (prefers-reduced-motion:no-preference){.ddpanel{transition:opacity .18s,transform .18s,visibility .18s}}
 .bar-actions{display:flex;gap:var(--s-2);align-items:center}
 #menuBtn{display:none}
 .burger{width:18px;height:12px;position:relative;display:block}
@@ -146,6 +163,12 @@ main:focus{outline:none}
   .js .bar nav a:not(.cta)::after{display:none}
   .js .bar nav a.on{background:var(--surface-2)}
   .js .bar nav a.cta{margin:var(--s-2) 0 0;justify-content:center}
+  .js .bar nav{max-height:calc(100dvh - 6rem);overflow-y:auto;overscroll-behavior:contain}
+  .js .ddbtn{width:100%;justify-content:space-between;padding-inline:var(--s-4)}
+  .js .ddbtn::after{display:none}
+  .js .ddbtn.on,.js .ddbtn[aria-expanded="true"]{background:var(--surface-2)}
+  .js .ddpanel{position:static;width:auto;display:none;grid-template-columns:1fr;gap:var(--s-3);padding:var(--s-2) var(--s-2) var(--s-3) var(--s-4);border:0;border-left:2px solid var(--accent);border-radius:0;margin:var(--s-1) 0 var(--s-2) var(--s-4);box-shadow:none;background:none;transform:none;visibility:visible;opacity:1}
+  .js .dd.open .ddpanel{display:grid;transform:none}
   html:not(.js) .bar{flex-wrap:wrap}
   html:not(.js) .bar nav ul{flex-wrap:wrap}
 }
@@ -374,7 +397,23 @@ footer p{margin:0 auto;max-width:60ch}
   <nav id="mainNav" aria-label="Navigation principale">
     <ul>
       <li><a href="#recherche">Recherche</a></li>
-      <li><a href="#ressources">Ressources</a></li>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#ressources">Cours<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel" id="coursMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="#ressources" data-cyc-go="Collège">Collège</a>
+            <ul aria-label="Classes du collège"><li><a href="#ressources" data-cls="6e">6e</a></li><li><a href="#ressources" data-cls="5e">5e</a></li><li><a href="#ressources" data-cls="4e">4e</a></li><li><a href="#ressources" data-cls="3e">3e</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="#ressources" data-cyc-go="Lycée">Lycée</a>
+            <ul aria-label="Classes du lycée"><li><a href="#ressources" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="#ressources" data-cls="1ère S">1ère&nbsp;S</a></li><li><a href="#ressources" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="#ressources" data-cyc-go="Université">Université</a>
+            <ul aria-label="Classes de l’université"><li><a href="#ressources" data-cls="L1">L1</a></li><li><a href="#ressources" data-cls="L2">L2</a></li><li><a href="#ressources" data-cls="L3">L3</a></li><li><a href="#ressources" data-cls="M1">M1</a></li><li><a href="#ressources" data-cls="M2">M2</a></li></ul>
+          </div>
+        </div>
+      </li>
       <li><a href="#videos">Vidéos</a></li>
       <li><a href="#reseaux">Réseaux</a></li>
       <li><a class="cta" href="#reseaux">Contact</a></li>
