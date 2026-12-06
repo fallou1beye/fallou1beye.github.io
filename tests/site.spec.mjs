@@ -99,6 +99,22 @@ test("les PDF déclarés dans pdfs/pdfs.js sont téléchargeables dans la bonne 
   await expect(page.locator("#pdfNum .doc")).toContainText("Suites numériques");
 });
 
+test("le manuel PDF de la classe est en bas du programme et se télécharge", async ({ page, request }) => {
+  await page.goto("/");
+  await openClass(page, "Collège", "3e");
+  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  const link = page.locator("#pdfNum").getByRole("link", { name: /Télécharger/ });
+  await expect(link).toHaveAttribute("href", "pdfs/maths-3e-activites-numeriques.pdf");
+  const after = await page.evaluate(() => {
+    const last = [...document.querySelectorAll("#panNum details.chap")].pop();
+    return !!(last.compareDocumentPosition(document.querySelector("#pdfNum .doc")) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(after).toBe(true);
+  const res = await request.get("/pdfs/maths-3e-activites-numeriques.pdf");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("application/pdf");
+});
+
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
   await page.goto("/");
   await openClass(page, "Université", "L1");

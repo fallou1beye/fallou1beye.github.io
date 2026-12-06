@@ -14,5 +14,11 @@
    // { fichier: "6e-nombres-decimaux-td1.pdf", titre: "Fiche de TD n°1 : nombres décimaux", classe: "6e", partie: "num", type: "Fiche de TD", taille: "350 Ko", badges: ["Gros caractères"] },
 */
 window.PDFS = [
-
+  { fichier: "maths-6e-activites-numeriques.pdf", titre: "Maths 6e – activités numériques : le programme complet", classe: "6e", partie: "num", type: "Manuel · 90 pages · 10 chapitres, devoirs et corrigés", taille: "745 Ko" },
+  { fichier: "maths-6e-activites-geometriques.pdf", titre: "Maths 6e – activités géométriques : le programme complet", classe: "6e", partie: "geo", type: "Manuel · 102 pages · 9 chapitres, devoirs et corrigés", taille: "807 Ko" },
+  { fichier: "maths-5e-activites-numeriques.pdf", titre: "Maths 5e – activités numériques : le programme complet", classe: "5e", partie: "num", type: "Manuel · 105 pages · 10 chapitres, devoirs et corrigés", taille: "840 Ko" },
+  { fichier: "maths-5e-activites-geometriques.pdf", titre: "Maths 5e – activités géométriques : le programme complet", classe: "5e", partie: "geo", type: "Manuel · 94 pages · 8 chapitres, devoirs et corrigés", taille: "445 Ko" },
+  { fichier: "maths-4e-activites-numeriques.pdf", titre: "Maths 4e – activités numériques : le programme complet", classe: "4e", partie: "num", type: "Manuel · 79 pages · 8 chapitres, devoirs et corrigés", taille: "393 Ko" },
+  { fichier: "maths-4e-activites-geometriques.pdf", titre: "Maths 4e – activités géométriques : le programme complet", classe: "4e", partie: "geo", type: "Manuel · 114 pages · 8 chapitres, devoirs et corrigés", taille: "901 Ko" },
+  { fichier: "maths-3e-activites-numeriques.pdf", titre: "Maths 3e – activités numériques : le programme complet", classe: "3e", partie: "num", type: "Manuel · 81 pages · 6 chapitres, devoirs et corrigés", taille: "787 Ko" },
 ];

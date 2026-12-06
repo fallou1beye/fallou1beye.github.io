@@ -81,7 +81,7 @@ function renderPdfs() {
   [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
     const box = document.getElementById(id); if (!box) return;
     const L = STATIC_PDFS.concat(LIVE).filter(d => d.n === sub && (d.part || "num") === p);
-    box.innerHTML = L.length ? '<h4 class="pdfh">Documents PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
+    box.innerHTML = L.length ? '<h4 class="pdfh">Télécharger en PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
   });
 }
 function syncClass() {
