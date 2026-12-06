@@ -226,6 +226,10 @@ main:focus{outline:none}
 /* chiffres clés */
 .stats{display:grid;gap:var(--s-3);grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:0;padding:0}
 @media (min-width:768px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vempty{grid-column:1/-1;margin:0}
+/* sans vidéo, la carte « vidéos » est masquée : 3 cartes au lieu de 4 */
+@media (min-width:768px){.stats:has(#stVidsCard[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:767px){.stats:has(#stVidsCard[hidden]) li:nth-child(3){grid-column:1/-1}}
 .stats li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-5) var(--s-3);border-top:3px solid var(--accent)}
 .stats strong{font-size:clamp(2.2rem,1.7rem + 2vw,3rem);font-weight:800;line-height:1;color:var(--heading);font-variant-numeric:tabular-nums}
 .stats span{color:var(--muted);font-size:var(--fs-sm);margin-top:var(--s-2)}
@@ -462,7 +466,7 @@ footer p{margin:0 auto;max-width:60ch}
   <li class="card"><strong data-n="2">2</strong><span>universités</span></li>
   <li class="card"><strong data-n="4">4</strong><span>domaines de recherche</span></li>
   <li class="card"><strong id="stDocs" data-n="16">16</strong><span>documents</span></li>
-  <li class="card"><strong id="stVids" data-n="3">3</strong><span>vidéos</span></li>
+  <li class="card" id="stVidsCard" hidden><strong id="stVids" data-n="0">0</strong><span>vidéos</span></li>
 </ul>
 
 <section id="presentation" class="sec" aria-labelledby="t-presentation">
@@ -525,24 +529,7 @@ footer p{margin:0 auto;max-width:60ch}
   <h2 id="t-videos">Vidéos</h2>
   <p class="intro">Des capsules courtes, sous-titrées, avec transcription écrite.</p>
   <div class="grid">
-    <article class="card vid">
-      <span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span aria-hidden="true">uₙ → ℓ</span></span></span>
-      <h3><a href="https://www.youtube.com/">Convergence des suites : méthode et pièges</a></h3>
-      <p class="meta">6 min · L1</p>
-      <ul class="badges"><li>Sous-titres</li><li>Transcription</li></ul>
-    </article>
-    <article class="card vid">
-      <span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span aria-hidden="true">δJ(u) = 0</span></span></span>
-      <h3><a href="https://www.youtube.com/">L’équation d’Euler-Lagrange pas à pas</a></h3>
-      <p class="meta">12 min · M2</p>
-      <ul class="badges"><li>Sous-titres</li><li>Audiodescription</li></ul>
-    </article>
-    <article class="card vid">
-      <span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span aria-hidden="true">‖x‖</span></span></span>
-      <h3><a href="https://www.youtube.com/">Qu’est-ce qu’un espace de Banach ?</a></h3>
-      <p class="meta">9 min · L3</p>
-      <ul class="badges"><li>Sous-titres</li><li>Transcription</li></ul>
-    </article>
+    <p class="meta vempty">De nouvelles vidéos arrivent bientôt. En attendant, <a href="#reseaux">retrouve-moi sur les réseaux</a>.</p>
   </div>
 </section>
 

@@ -28,7 +28,7 @@ test("la page d'accueil se charge sans erreur et reste légère", async ({ page,
 
 test("les chiffres clés ont leur valeur réelle sans animation", async ({ page }) => {
   await page.goto("/");
-  const values = await page.locator(".stats strong").allTextContents();
+  const values = await page.locator(".stats li:not([hidden]) strong").allTextContents();
   expect(values.map(Number).every(n => n > 0)).toBe(true);
 });
 
@@ -149,9 +149,12 @@ test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 5e");
 });
 
-test("les cartes vidéo ont un nom accessible égal au titre", async ({ page }) => {
+test("sans vidéo publiée, la section affiche un message d'attente", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#videos").getByRole("link", { name: "Qu’est-ce qu’un espace de Banach ?" })).toBeVisible();
+  // aucune vidéo publiée : message d'attente, pas de carte, compteur « vidéos » masqué
+  await expect(page.locator("#videos .vid")).toHaveCount(0);
+  await expect(page.locator("#videos .vempty")).toContainText("De nouvelles vidéos arrivent bientôt");
+  await expect(page.locator("#stVidsCard")).toBeHidden();
 });
 
 test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la bonne classe", async ({ page }) => {
@@ -200,6 +203,8 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
   await expect(social.first()).toHaveAttribute("href", "https://www.youtube.com/@test");
   await expect(page.locator("#videos .vid")).toHaveCount(1);
   await expect(page.locator("#videos .vid")).toContainText("4 min · L2");
+  await expect(page.locator("#stVidsCard")).toBeVisible();
+  await page.locator(".stats").scrollIntoViewIfNeeded();
   await expect(page.locator("#stVids")).toHaveText("1");
 });
 

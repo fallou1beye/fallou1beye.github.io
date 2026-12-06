@@ -264,10 +264,11 @@ $$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
 }));
 
 /* ---------- Chiffres clés ---------- */
-let VCNT = 3;
+let VCNT = 0;
 function updStats() {
   const m = { stDocs: STATIC_PDFS.length + LIVE.length + (window.COURSE_N || 0), stVids: VCNT };
   for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = m[k]; }
+  const vc = document.getElementById("stVidsCard"); if (vc) vc.hidden = !VCNT;
 }
 updStats();
 (() => {
@@ -392,7 +393,7 @@ const vg = $("#videos .grid"), vDef = vg ? vg.innerHTML : "";
 let VL = [], vFromData = false;
 function renderVideos() {
   if (!vg) return;
-  if (!VL.length) { vg.innerHTML = vFromData ? '<p class="meta">De nouvelles vidéos arrivent bientôt.</p>' : vDef; return; }
+  if (!VL.length) { vg.innerHTML = vDef; return; }
   vg.innerHTML = VL.map(v => `<article class="card vid"><span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>${esc(v.s || v.n)}</span></span></span><h3><a href="${v.url && v.url.startsWith("https://") ? esc(v.url) : "#videos"}" target="_blank" rel="noopener">${esc(v.t)}<span class="sr"> (nouvel onglet)</span></a></h3><p class="meta">${[v.d, v.n].filter(Boolean).map(esc).join(" · ")}</p><ul class="badges">${(v.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${ADMIN && v.id ? `<div class="row"><button type="button" class="btn mod" data-id="${esc(v.id)}">Modifier</button> <button type="button" class="btn btn-danger rm" data-id="${esc(v.id)}">Supprimer</button></div>` : ""}</article>`).join("");
 }
 getJSON("donnees/profil.json").then(applyProfile).catch(() => {});
@@ -450,7 +451,7 @@ async function siteInit() {
   const apply = applyProfile, rv = renderVideos;
   DB.doc("site/profile").onSnapshot(s => { if (s.exists) apply(s.data()); }, () => {});
   /* une collection vide dans Claude ne masque pas les vidéos de donnees/videos.json */
-  DB.collection("videos").orderBy("order", "desc").onSnapshot(s => { if (!s.docs.length && vFromData) return; VL = s.docs.map(x => Object.assign({ id: x.id }, x.data())); rv(); VCNT = VL.length || 3; updStats(); }, () => {});
+  DB.collection("videos").orderBy("order", "desc").onSnapshot(s => { if (!s.docs.length && vFromData) return; VL = s.docs.map(x => Object.assign({ id: x.id }, x.data())); rv(); VCNT = VL.length; updStats(); }, () => {});
   if (!ADMIN) return;
   try { const s0 = await DB.doc("site/profile").get(); if (s0.exists) apply(s0.data()); } catch (e) { /* profil par défaut */ }
   const P = document.createElement("div"); P.className = "card adm";
