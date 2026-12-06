@@ -1,0 +1,353 @@
+"""Convertit un cours LaTeX (format des manuels de Fallou BÉYE) en données de cours du site.
+
+Usage :
+    python -I tools/tex2course.py <dossier_sources_tex> <classe> <partie> [--alts alts.json]
+
+  <dossier_sources_tex>  dossier contenant main.tex, n1.tex…, annexes.tex, k1.tex… (corrigés)
+  <classe>               ex. 3e        <partie>  num | geo
+
+Effet : ajoute (ou remplace) la partie dans courses/<classe>.js, sans toucher aux autres parties.
+Les figures TikZ sont compilées en SVG (latex + dvisvgm, MiKTeX ou TeX Live requis) et intégrées
+en data URI. Les textes alternatifs des figures se donnent dans un fichier JSON {"1": "…", "2": "…"}
+(numérotation des figures dans l'ordre du cours) ; sans lui, un texte générique est utilisé.
+"""
+import base64, html, json, os, re, shutil, subprocess, sys, tempfile
+
+sys.stdout.reconfigure(encoding="utf-8")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+BOXES = {  # environnement LaTeX -> (classe CSS, titre par défaut)
+    "objectifs": ("cb-obj", "Ce que tu dois savoir faire"),
+    "activite": ("cb-act", "Activité de découverte"),
+    "definition": ("cb-def", "Définition"),
+    "propriete": ("cb-prop", "Propriété"),
+    "methode": ("cb-meth", "Méthode"),
+    "attention": ("cb-att", "Attention !"),
+    "astuce": ("cb-ast", "Astuce"),
+    "exemple": ("cb-ex", "Exemple"),
+    "savais": ("cb-sav", "Le savais-tu ?"),
+    "retenir": ("cb-ret", "À retenir"),
+}
+MATH_MACROS = [  # macros du préambule, développées pour MathJax
+    (re.compile(r"\\para(?![a-zA-Z])"), r"\\mathbin{/\\!/}"),
+    (re.compile(r"\\ag(?![a-zA-Z])"), r"\\widehat"),
+    (re.compile(r"\\arc(?![a-zA-Z])"), r"\\overset{\\frown}"),
+]
+NBSP, NNBSP = "\u00a0", "\u202f"
+
+
+# ---------------------------------------------------------------- lecture
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def strip_comments(t):
+    return re.sub(r"(?<!\\)%.*", "", t)
+
+
+def group(t, i, open_="{", close="}"):
+    """t[i] == open_ ; renvoie (contenu, index après la fermante), avec imbrication."""
+    assert t[i] == open_, (t[i:i + 40])
+    depth, j = 0, i
+    while j < len(t):
+        c = t[j]
+        if c == "\\":
+            j += 2
+            continue
+        if c == open_:
+            depth += 1
+        elif c == close:
+            depth -= 1
+            if depth == 0:
+                return t[i + 1:j], j + 1
+        j += 1
+    raise ValueError("accolade non fermée : " + t[i:i + 60])
+
+
+def skip_ws(t, i):
+    while i < len(t) and t[i] in " \t\n":
+        i += 1
+    return i
+
+
+def opt_arg(t, i):
+    """Argument optionnel [..] (accolades permises à l'intérieur)."""
+    j = skip_ws(t, i)
+    if j < len(t) and t[j] == "[":
+        depth, k = 0, j
+        while k < len(t):
+            if t[k] == "{":
+                depth += 1
+            elif t[k] == "}":
+                depth -= 1
+            elif t[k] == "]" and depth == 0:
+                a = t[j + 1:k]
+                if a.startswith("{") and a.endswith("}"):
+                    a = a[1:-1]
+                return a, k + 1
+            k += 1
+    return None, i
+
+
+def env_body(t, i, name):
+    """t[i:] juste après \\begin{name}; renvoie (corps, index après \\end{name})."""
+    depth, j = 1, i
+    pat = re.compile(r"\\(begin|end)\{" + re.escape(name) + r"\}")
+    while True:
+        m = pat.search(t, j)
+        if not m:
+            raise ValueError("\\end{%s} manquant" % name)
+        depth += 1 if m.group(1) == "begin" else -1
+        if depth == 0:
+            return t[i:m.start()], m.end()
+        j = m.end()
+
+
+# ---------------------------------------------------------------- texte en ligne
+def math_html(m):
+    for p, r in MATH_MACROS:
+        m = p.sub(r, m)
+    return html.escape(m, quote=False)
+
+
+def inline(t):
+    """LaTeX en ligne -> HTML (les maths restent en \\( \\) / \\[ \\] pour MathJax)."""
+    maths = []
+
+    def keep(m):
+        maths.append(math_html(m.group(0)))
+        return "\x00%d\x00" % (len(maths) - 1)
+
+    t = re.sub(r"\\\((.*?)\\\)|\\\[(.*?)\\\]", keep, t, flags=re.S)
+    t = html.escape(t, quote=False)
+    t = re.sub(r"\\\\(\[[^\]]*\])?", "<br>", t)
+    t = re.sub(r"\\(noindent|bigskip|medskip|smallskip|clearpage|newpage|centering|small|footnotesize|normalsize|large|Large|hfill|strut)(?![a-zA-Z])\s*", "", t)
+    t = re.sub(r"\\needspace\{[^}]*\}|\\vspace\*?\{[^}]*\}|\\renewcommand\{\\arraystretch\}\{[^}]*\}|\\rowcolor\{[^}]*\}", "", t)
+    simple = {"textbf": "b", "emph": "i", "textit": "i", "textsuperscript": "sup", "textsubscript": "sub"}
+    for _ in range(6):  # commandes imbriquées : de l'intérieur vers l'extérieur
+        t = re.sub(r"\\(textbf|emph|textit|textsuperscript|textsubscript)\{([^{}]*)\}",
+                   lambda m: "<%s>%s</%s>" % (simple[m.group(1)], m.group(2), simple[m.group(1)]), t)
+        t = re.sub(r"\\colorbox\{[^{}]*\}\{([^{}]*)\}", r"\1", t)
+        t = re.sub(r"\\textcolor\{[^{}]*\}\{([^{}]*)\}", r"\1", t)
+        t = re.sub(r"(?<!\\)\{([^{}]*)\}", r"\1", t)  # accolades de groupe restantes
+    t = re.sub(r"\\color\{[^}]*\}", "", t)
+    t = t.replace("\\dots", "…").replace("\\ldots", "…").replace("\\qquad", "\u2003\u2003").replace("\\quad", "\u2003")
+    t = t.replace("---", "—").replace("--", "–").replace("\\,", NNBSP).replace("\\ ", " ").replace("~", NBSP)
+    t = t.replace("\\&", "&amp;").replace("\\%", "%").replace("\\_", "_").replace("\\#", "#")
+    t = re.sub(r"(?<=\w)'|'(?=\w)", "’", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if re.search(r"\\[a-zA-Z]+", t):
+        raise ValueError("commande LaTeX non gérée : " + re.search(r"\\[a-zA-Z]+.{0,40}", t).group(0))
+    return re.sub("\x00(\\d+)\x00", lambda m: maths[int(m.group(1))], t)
+
+
+# ---------------------------------------------------------------- figures
+class Figures:
+    def __init__(self, preamble, alts, scale=1.6):
+        self.preamble, self.alts, self.scale, self.n = preamble, alts, scale, 0
+        self.tmp = tempfile.mkdtemp(prefix="tex2course-")
+        self.missing = []
+
+    def render(self, body):
+        self.n += 1
+        doc = "\\documentclass[border=3pt]{standalone}\n" + self.preamble + "\n\\begin{document}\n" + body.strip() + "\n\\end{document}\n"
+        name = "fig%02d" % self.n
+        with open(os.path.join(self.tmp, name + ".tex"), "w", encoding="utf-8") as f:
+            f.write(doc)
+        r = subprocess.run(["latex", "-interaction=nonstopmode", "-halt-on-error", name + ".tex"], cwd=self.tmp, capture_output=True, text=True, errors="replace")
+        if r.returncode:
+            raise RuntimeError("figure %d : échec LaTeX\n%s" % (self.n, r.stdout[-1500:]))
+        r = subprocess.run(["dvisvgm", "--no-fonts", "--exact", "-o", name + ".svg", name + ".dvi"], cwd=self.tmp, capture_output=True, text=True, errors="replace")
+        if r.returncode:
+            raise RuntimeError("figure %d : échec dvisvgm\n%s" % (self.n, r.stderr[-800:]))
+        svg = read(os.path.join(self.tmp, name + ".svg"))
+        w = float(re.search(r"width=['\"]([\d.]+)", svg).group(1))
+        alt = self.alts.get(str(self.n))
+        if not alt:
+            self.missing.append(self.n)
+            alt = "Figure %d du cours" % self.n
+        data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+        return '<div class="center"><p><img alt="%s" class="fig" src="data:image/svg+xml;base64,%s" width="%d"/></p></div>' % (
+            html.escape(alt), data, round(w * self.scale))
+
+    def close(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- blocs
+class Converter:
+    def __init__(self, figs, corr):
+        self.figs, self.corr = figs, corr
+        self.sec = 0
+
+    def lst(self, body, tag):
+        items = re.split(r"\\item(?![a-zA-Z])", body)
+        lis = []
+        for it in items[1:]:
+            lis.append("<li>%s</li>" % self.blocks(it, para=False))
+        return "<%s>%s</%s>" % (tag, "".join(lis), tag)
+
+    def table(self, body):
+        body = re.sub(r"\\renewcommand\{\\arraystretch\}\{[^}]*\}", "", body)
+        _, i = group(body, skip_ws(body, 0))  # spécification de colonnes
+        rows = [r for r in re.split(r"\\\\", body[i:]) if r.replace("\\hline", "").strip()]
+        out = []
+        for k, r in enumerate(rows):
+            head = "\\rowcolor" in r or k == 0
+            cells = [inline(c) for c in re.split(r"(?<!\\)&", r.replace("\\hline", ""))]
+            tag = "th" if head else "td"
+            out.append("<tr>%s</tr>" % "".join("<%s>%s</%s>" % (tag, c, tag) for c in cells))
+        return '<div class="center"><div class="tw"><table>%s</table></div></div>' % "".join(out)
+
+    def blocks(self, t, para=True):
+        """Convertit une suite de blocs ; para=False : contenu d'item (pas de <p> si un seul paragraphe)."""
+        out, buf = [], []
+
+        def flush():
+            s = "".join(buf).strip()
+            buf.clear()
+            if s:
+                h = inline(s)
+                if h:
+                    out.append(("p", h))
+
+        i = 0
+        tok = re.compile(r"\\begin\{(\w+)\}|\\section\*?\{|\\serie\{|\\par(?![a-zA-Z])|\n[ \t]*\n|\\begin\{tikzpicture\}")
+        maths = [(m.start(), m.end()) for m in re.finditer(r"\\\(.*?\\\)|\\\[.*?\\\]", t, flags=re.S)]
+        while True:
+            m = tok.search(t, i)
+            if not m:
+                buf.append(t[i:])
+                break
+            inside = next((e for s, e in maths if s < m.start() < e), None)
+            if inside:  # environnement à l'intérieur d'une formule (gathered…) : laissé à MathJax
+                buf.append(t[i:inside])
+                i = inside
+                continue
+            buf.append(t[i:m.start()])
+            g = m.group(0)
+            if g.startswith("\\par") or g.strip() == "":
+                flush()
+                i = m.end()
+                continue
+            flush()
+            if g.startswith("\\section"):
+                title, i = group(t, m.end() - 1)
+                self.sec += 1
+                out.append(("b", '<h4 class="sec"><span class="sn">%d</span> %s</h4>' % (self.sec, inline(title))))
+            elif g.startswith("\\serie"):
+                title, j = group(t, m.end() - 1)
+                _, j = group(t, j)
+                _, i = group(t, j)
+                out.append(("b", '<h4 class="serie">%s</h4>' % inline(title)))
+            else:
+                name = m.group(1)
+                if name in BOXES:
+                    opt, j = opt_arg(t, m.end())
+                    body, i = env_body(t, j, name)
+                    cls, default = BOXES[name]
+                    out.append(("b", '<div class="cb %s"><div class="cb-t">%s</div>%s</div>' % (cls, inline(opt or default), self.blocks(body))))
+                elif name == "exercice":
+                    num, j = group(t, skip_ws(t, m.end()))
+                    body, i = env_body(t, j, name)
+                    out.append(("b", '<div class="cb cb-exo"><div class="cb-t">Exercice %s</div>%s</div>' % (inline(num), self.blocks(body))))
+                    c = self.corr.pop(num.strip(), None)
+                    if c is None:
+                        print("⚠ pas de corrigé pour l'exercice", num)
+                    else:
+                        out.append(("b", '<details class="corr-one"><summary><span class="ck">✓</span> Voir la correction</summary><div class="cxb1">%s</div></details>' % self.blocks(c, para=False)))
+                elif name in ("itemize", "enumerate"):
+                    _, j = opt_arg(t, m.end())
+                    body, i = env_body(t, j, name)
+                    out.append(("b", self.lst(body, "ul" if name == "itemize" else "ol")))
+                elif name == "center":
+                    body, i = env_body(t, m.end(), name)
+                    if "tikzpicture" in body:
+                        out.append(("b", self.figs.render(body)))
+                    else:
+                        out.append(("b", self.blocks(body)))
+                elif name == "tikzpicture":
+                    body, i = env_body(t, m.end(), name)
+                    out.append(("b", self.figs.render("\\begin{tikzpicture}" + body + "\\end{tikzpicture}")))
+                elif name == "tabular":
+                    body, i = env_body(t, m.end(), name)
+                    out.append(("b", self.table(body)))
+                else:
+                    raise ValueError("environnement non géré : " + name)
+        flush()
+        if not para and len(out) == 1 and out[0][0] == "p":
+            return out[0][1]
+        return "".join(("<p>%s</p>" % h) if k == "p" else h for k, h in out)
+
+
+def load_corr(src):
+    corr = {}
+    for f in sorted(x for x in os.listdir(src) if re.fullmatch(r"k\d+\.tex", x)):
+        t = strip_comments(read(os.path.join(src, f)))
+        t = re.sub(r"\\serie\{.*", "", t, count=1)  # titre de la série de corrigés (ligne 1)
+        parts = re.split(r"\\corr\{([^}]*)\}", t)
+        for k in range(1, len(parts), 2):
+            corr[parts[k].strip()] = parts[k + 1].strip()
+    return corr
+
+
+def preamble_for_figures(main):
+    keep = ["\\usepackage[utf8]{inputenc}", "\\usepackage[T1]{fontenc}", "\\usepackage{lmodern}", "\\usepackage{amsmath,amssymb}",
+            "\\usepackage{xcolor}", "\\usepackage{tikz}"]
+    lib = re.search(r"\\usetikzlibrary\{([^}]*)\}", main)
+    if lib:
+        keep.append("\\usetikzlibrary{%s}" % ",".join(x for x in lib.group(1).split(",") if x.strip() != "babel"))
+    keep += re.findall(r"\\definecolor\{.*|\\colorlet\{.*", main)
+    keep += [l for l in main.splitlines() if re.match(r"\\newcommand\{\\(para|ag|arc|pt|droit)\}", l)]
+    return "\n".join(keep)
+
+
+def main():
+    args = sys.argv[1:]
+    alts = {}
+    if "--alts" in args:
+        k = args.index("--alts")
+        alts = json.loads(read(args[k + 1]))
+        del args[k:k + 2]
+    src, cls, part = args
+    main_tex = strip_comments(read(os.path.join(src, "main.tex")))
+    figs = Figures(preamble_for_figures(main_tex), alts)
+    corr = load_corr(src)
+    chapters = []
+    try:
+        for name in re.findall(r"\\input\{(n\d+)\}", main_tex):
+            t = strip_comments(read(os.path.join(src, name + ".tex")))
+            m = re.search(r"\\chapter\{", t)
+            title, i = group(t, m.end() - 1)
+            conv = Converter(figs, corr)
+            chapters.append({"n": len(chapters) + 1, "title": inline(title), "html": conv.blocks(t[i:])})
+            print("chapitre %d : %s (%d Ko)" % (len(chapters), chapters[-1]["title"], len(chapters[-1]["html"]) // 1024))
+        if os.path.exists(os.path.join(src, "annexes.tex")):
+            t = strip_comments(read(os.path.join(src, "annexes.tex")))
+            pieces = re.split(r"\\annexe\{", t)[1:]
+            for p in pieces:
+                title, i = group("{" + p, 0)
+                label, j = group("{" + p, i)
+                chapters.append({"label": "%s · %s" % (inline(label), inline(title)), "html": Converter(figs, corr).blocks(("{" + p)[j:])})
+                print(chapters[-1]["label"])
+    finally:
+        figs.close()
+    if corr:
+        print("⚠ corrigés sans exercice :", ", ".join(sorted(corr)))
+    if figs.missing:
+        print("⚠ figures sans texte alternatif :", figs.missing)
+    path = os.path.join(ROOT, "courses", cls + ".js")
+    data = {}
+    if os.path.exists(path):
+        s = read(path)
+        data = json.loads(s[s.index("]=") + 2:len(s.rstrip().rstrip(";"))])
+    data[part] = {"chapters": chapters, "corr": ""}
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("window.COURSES=window.COURSES||{};window.COURSES[" + json.dumps(cls, ensure_ascii=False) + "]=" + body + ";\n")
+    print("écrit :", path, "(%d figures)" % figs.n)
+
+
+if __name__ == "__main__":
+    main()
