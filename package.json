@@ -1,0 +1,19 @@
+{
+  "name": "site-fallou-beye",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site personnel de Fallou BÉYE : cours de mathématiques accessibles (site statique)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "lint": "html-validate index.html && node tools/check-js.mjs",
+    "test": "playwright test",
+    "shots": "node tools/shots.mjs",
+    "lighthouse": "node tools/lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "html-validate": "^11.26.0",
+    "lighthouse": "^13.7.0",
+    "playwright": "^1.65.2"
+  }
+}
