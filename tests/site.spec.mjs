@@ -1,0 +1,160 @@
+import { test, expect } from "@playwright/test";
+
+/** Collecte les erreurs console / réseau d'une page. */
+function watch(page) {
+  const errors = [];
+  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", e => errors.push(String(e)));
+  page.on("response", r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
+  return errors;
+}
+
+async function openClass(page, cycle, cls) {
+  await page.locator("#filters").getByRole("button", { name: cycle, exact: true }).click();
+  await page.locator("#filters").getByRole("button", { name: cls, exact: true }).click();
+}
+
+test("la page d'accueil se charge sans erreur et reste légère", async ({ page, request }) => {
+  const errors = watch(page);
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Fallou BÉYE/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{50,}/);
+  const html = await (await request.get("/")).text();
+  expect(html.length).toBeLessThan(200_000); // C1 : les cours ne sont plus inline
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+});
+
+test("les chiffres clés ont leur valeur réelle sans animation", async ({ page }) => {
+  await page.goto("/");
+  const values = await page.locator(".stats strong").allTextContents();
+  expect(values.map(Number).every(n => n > 0)).toBe(true);
+});
+
+test("parcours : niveau → classe → chapitre avec formules et corrigé détaillé", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/");
+  await openClass(page, "Collège", "3e");
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
+  const chap = page.locator("#courseNum > details.chap").first();
+  await expect(chap).toBeVisible({ timeout: 15_000 });
+  await chap.locator(":scope > summary").click();
+  // MathJax chargé à la demande puis rendu
+  await expect(chap.locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  // C2 : le corrigé détaillé (corr-3e.js) a remplacé le corrigé court
+  const corr = await page.evaluate(() => {
+    const o = window.CORR && window.CORR["3e|num"];
+    return !!o && Object.keys(o).length > 0;
+  });
+  expect(corr).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
+  await page.goto("/");
+  await openClass(page, "Université", "L1");
+  await expect(page.locator("#courseNum")).toContainText("Bientôt disponible");
+});
+
+test("un échec de chargement du cours propose de réessayer", async ({ page }) => {
+  await page.route("**/courses/4e.js", r => r.abort());
+  await page.goto("/");
+  await openClass(page, "Collège", "4e");
+  await expect(page.getByRole("alert")).toContainText("n’a pas pu être chargé");
+  await page.unroute("**/courses/4e.js");
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.locator("#courseNum details.chap").first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("le focus clavier reste sur le filtre choisi (I4)", async ({ page }) => {
+  await page.goto("/");
+  const college = page.locator("#filters").getByRole("button", { name: "Collège", exact: true });
+  await college.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#filters").getByRole("button", { name: "Collège", exact: true })).toBeFocused();
+  await expect(page.locator("#filters").getByRole("button", { name: "Collège", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("onglets accessibles au clavier (I5)", async ({ page }) => {
+  await page.goto("/");
+  await openClass(page, "Collège", "5e");
+  const num = page.getByRole("tab", { name: "Activités numériques" });
+  const geo = page.getByRole("tab", { name: "Activités géométriques" });
+  await num.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(geo).toBeFocused();
+  await expect(geo).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#panGeo")).toBeVisible();
+  await expect(num).toHaveAttribute("tabindex", "-1");
+  await page.keyboard.press("Home");
+  await expect(num).toBeFocused();
+  await expect(page.locator("#panNum")).toBeVisible();
+});
+
+test("le bouton de thème bascule et mémorise le choix", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const btn = page.locator("#themeBtn");
+  await expect(btn).toHaveAccessibleName(/thème clair/);
+  await btn.click();
+  await expect(page.locator("html")).toHaveClass(/\blt\b/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/\blt\b/);
+  await expect(page.locator("#themeBtn")).toHaveAccessibleName(/thème sombre/);
+});
+
+test("le curseur d'optimisation met à jour le rapport isopérimétrique", async ({ page }) => {
+  await page.goto("/");
+  const range = page.locator("#opt");
+  await range.fill("100");
+  await expect(page.locator("#ratio")).toHaveText("1,00");
+  await expect(page.locator("#verdict")).toContainText("Optimum atteint");
+});
+
+test("les boutons Collège / Lycée / Université du héros ouvrent le bon niveau", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Voir les classes : Lycée" }).click();
+  await expect(page.locator("#filters").getByRole("button", { name: "Lycée", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#filters").getByRole("button", { name: "1ère S", exact: true })).toBeVisible();
+});
+
+test("liens d'ancrage de la navigation et lien d'évitement", async ({ page }) => {
+  await page.goto("/");
+  for (const href of await page.locator("header nav a").evaluateAll(as => as.map(a => a.getAttribute("href")))) {
+    if (href.startsWith("#")) expect(await page.locator(href).count(), href).toBe(1);
+  }
+  const skip = page.locator("a.skip");
+  expect(await page.locator(await skip.getAttribute("href")).evaluate(e => e.tagName)).toBe("MAIN");
+});
+
+for (const width of [320, 360, 768, 1024, 1440, 2560]) {
+  test(`aucun débordement horizontal à ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await openClass(page, "Collège", "6e");
+    await page.locator("#courseNum > details.chap").first().locator(":scope > summary").click();
+    await page.waitForTimeout(300);
+    const res = await page.evaluate(() => {
+      const W = document.documentElement.clientWidth, bad = [];
+      for (const el of document.querySelectorAll("body *")) {
+        if (el.closest(".bg,.band,.chbody,.skip,.top,.prog")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width && (r.right > W + 1 || r.left < -1)) bad.push(el.tagName + "." + el.className);
+      }
+      return { sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, W, bad: bad.slice(0, 5) };
+    });
+    expect(res.bad).toEqual([]);
+    expect(res.sw).toBeLessThanOrEqual(res.W);
+  });
+}
+
+test("cibles tactiles de 44 px minimum sur mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const small = await page.evaluate(() => [...document.querySelectorAll("header a, header button, .hero a, .hero button, #filters button, .social a")]
+    .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden")
+    .map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim() || e.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height) }; })
+    .filter(x => x.w < 44 || x.h < 44));
+  expect(small).toEqual([]);
+});
