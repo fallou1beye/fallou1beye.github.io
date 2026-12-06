@@ -1,0 +1,422 @@
+/* Site de Fallou BÉYE : interactions (script classique, chargé en `defer`).
+   Les noms globaux (LIVE, ADMIN, DB, ASSETS, esc, level, sub, CYC, render…) sont partagés
+   avec l'espace d'administration qui ne s'active que dans l'environnement Claude (window.claude). */
+"use strict";
+
+const R = document.documentElement;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+window.MathJax = {
+  tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]], macros: { N: "\\mathbb{N}", D: "\\mathbb{D}", Z: "\\mathbb{Z}", Q: "\\mathbb{Q}" } },
+  svg: { fontCache: "global" }, options: { enableMenu: false }, startup: { typeset: false },
+};
+
+let LIVE = [], ADMIN = false, DB = null, ASSETS = null;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* I9 : n'accepte que des liens sûrs (https, blob, chemins relatifs) */
+const safeUrl = u => { u = String(u || "").trim(); return /^(https:|blob:)/i.test(u) || (!/^[a-z][\w+.-]*:/i.test(u) && !u.startsWith("//")) ? u : ""; };
+const frList = a => a.length > 1 ? a.slice(0, -1).join(", ") + " et " + a[a.length - 1] : (a[0] || "");
+
+/* ---------- Thème clair / sombre ---------- */
+const ICON_SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+(() => {
+  const b = $("#themeBtn"), mq = matchMedia("(prefers-color-scheme: light)");
+  const isLight = () => R.classList.contains("lt") || (!R.classList.contains("dk") && mq.matches);
+  const upd = () => {
+    const lt = isLight(), t = lt ? "Passer au thème sombre" : "Passer au thème clair";
+    b.querySelector("[data-icon]").innerHTML = lt ? ICON_MOON : ICON_SUN;
+    b.setAttribute("aria-label", t); b.title = t;
+    $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", lt ? "#f6f1e3" : "#0a2a24"));
+  };
+  b.addEventListener("click", () => {
+    const lt = !isLight();
+    R.classList.toggle("lt", lt); R.classList.toggle("dk", !lt);
+    try { localStorage.setItem("mode", lt ? "light" : "dark"); } catch (e) { /* stockage indisponible */ }
+    upd();
+  });
+  mq.addEventListener && mq.addEventListener("change", upd);
+  upd();
+})();
+
+/* ---------- Menu mobile ---------- */
+(() => {
+  const btn = $("#menuBtn"), nav = $("#mainNav");
+  const set = open => { btn.setAttribute("aria-expanded", open); nav.classList.toggle("open", open); };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } });
+  document.addEventListener("click", e => { if (!e.target.closest(".bar")) set(false); });
+})();
+
+/* ---------- Décor : formules en filigrane (purement décoratif) ---------- */
+(() => {
+  const bg = $(".bg .fxs"); if (!bg) return;
+  const F = [["a² + b² = c²", 4, 10, 1, -6], ["x = (−b ± √Δ) / 2a", 38, 6, .9, 3], ["e<sup>iπ</sup> + 1 = 0", 70, 12, 1.1, -4], ["Σ 1/n² = π²/6", 82, 27, .9, 5],
+    ["P² ≥ 4πA", 11, 28, 1.2, -8], ["Δ<sub>p</sub>u = div(|∇u|<sup>p−2</sup>∇u)", 47, 21, .85, 2], ["δJ(u) = 0", 25, 45, 1.3, -5], ["∫₀¹ x dx = ½", 72, 41, 1, 6],
+    ["sin²x + cos²x = 1", 7, 57, .9, 4], ["lim (1 + 1/n)ⁿ = e", 38, 51, .85, -3], ["P = 2πr", 61, 59, 1.1, -7], ["A = πr²", 87, 53, 1, 4],
+    ["(a + b)² = a² + 2ab + b²", 15, 73, .85, -2], ["ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ", 51, 71, 1, 5], ["∀ ε > 0, ∃ δ > 0", 78, 69, .85, -5], ["x² − 1 = (x − 1)(x + 1)", 28, 85, .85, 3],
+    ["‖x‖ ≤ 1", 65, 87, 1, -4], ["√2 ≈ 1,414", 5, 87, 1, 6], ["∂u/∂x", 33, 35, 1, -6], ["J(Ω) = ∫ F(x, u, ∇u) dx", 55, 95, .85, -2],
+    ["∞", 92, 8, 2.4, 0], ["θ", 57, 36, 2, -10], ["Ω", 2, 41, 2.2, 8], ["∮", 93, 88, 2.2, 0], ["λ", 45, 91, 2, -6], ["π", 15, 5, 2, -4]];
+  bg.innerHTML = F.map(([t, x, y, s, r], i) => `<span style="--x:${x}%;--y:${y}%;--s:${s};--r:${r}deg;--d:${-(i % 11)}s">${t}</span>`).join("");
+})();
+
+/* ---------- Filtres niveau / classe ---------- */
+let level = "", sub = "";
+const CYC = { "Collège": ["6e", "5e", "4e", "3e"], "Lycée": ["2nde S", "1ère S", "Tle S"], "Université": ["L1", "L2", "L3", "M1", "M2"] };
+const fb = $("#filters");
+let builtFor = "";
+function pdfCard(d, i) {
+  const url = safeUrl(d.url);
+  return `<article class="card doc" style="--i:${i}"><h4>${esc(d.t)}</h4><p class="meta">${esc(d.f || "PDF")}</p><ul class="badges">${(d.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${url ? `<a class="link-cta" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le PDF<span class="sr"> : ${esc(d.t)} (nouvel onglet)</span></a>` : ""}${ADMIN && d.id ? `<button type="button" class="btn btn-danger pdel" data-id="${esc(d.id)}" data-asset="${esc(d.asset)}">Supprimer</button>` : ""}</article>`;
+}
+function renderPdfs() {
+  [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
+    const box = document.getElementById(id); if (!box) return;
+    const L = LIVE.filter(d => d.n === sub && (d.part || "num") === p);
+    box.innerHTML = L.length ? '<h4 class="pdfh">Documents PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
+  });
+}
+function syncClass() {
+  const pn = $("#classPanel"), h = $("#pickHint");
+  pn.hidden = !sub;
+  h.hidden = !!sub;
+  h.textContent = !level ? "Choisis un niveau (Collège, Lycée ou Université), puis ta classe." : "Choisis maintenant ta classe.";
+  if (sub) {
+    $("#clsTitle").textContent = "Classe de " + sub;
+    if (builtFor !== sub) { builtFor = sub; if (window.buildCourses) window.buildCourses(); }
+    renderPdfs();
+  }
+}
+function render() {
+  /* I4 : mémorise le bouton qui avait le focus pour le lui rendre après reconstruction */
+  const a = document.activeElement, keep = a && fb.contains(a) ? a.textContent : null;
+  fb.innerHTML = "";
+  const mk = (label, on, fn, parent) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    b.setAttribute("aria-pressed", on); b.onclick = fn; parent.appendChild(b);
+  };
+  const lv = document.createElement("div");
+  lv.className = "chips"; lv.setAttribute("role", "group"); lv.setAttribute("aria-label", "Niveau");
+  Object.keys(CYC).forEach(c => mk(c, c === level, () => { level = c; sub = ""; render(); }, lv));
+  fb.appendChild(lv);
+  if (level) {
+    const row = document.createElement("div");
+    row.className = "chips chips-sm"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Classe (" + level + ")");
+    CYC[level].forEach(n => mk(n, sub === n, () => { sub = n; render(); }, row));
+    fb.appendChild(row);
+  }
+  if (keep) { const t = [...fb.querySelectorAll("button")].find(b => b.textContent === keep); if (t) t.focus({ preventScroll: true }); }
+  syncClass();
+}
+render();
+
+/* ---------- Cours : chargés à la demande ---------- */
+(() => {
+  /* Manifeste léger : le contenu de chaque classe est dans courses/<classe>.js,
+     chargé seulement quand l'élève choisit sa classe (avec ses corrigés détaillés). */
+  const INDEX = JSON.parse($("#courseIndex").textContent);
+  const CORR_FILES = ["3e", "4e", "5e", "6e"], loading = {};
+  window.COURSES = window.COURSES || {}; window.CORR = window.CORR || {};
+  const loadScript = src => new Promise((ok, ko) => {
+    const s = document.createElement("script"); s.src = src; s.async = true;
+    s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); }; document.head.appendChild(s);
+  });
+  const loadClass = k => {
+    if (window.COURSES[k]) return Promise.resolve();
+    if (!loading[k]) {
+      const corr = CORR_FILES.includes(k) ? loadScript("corr-" + k + ".js").catch(() => {}) : null;
+      loading[k] = Promise.all([loadScript("courses/" + encodeURIComponent(k) + ".js"), corr]).catch(e => { delete loading[k]; throw e; });
+    }
+    return loading[k];
+  };
+  let mjx = null;
+  const loadMathJax = () => mjx || (mjx = loadScript("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js")
+    .then(() => MathJax.startup.promise).catch(e => { mjx = null; throw e; }));
+  function applyOv(b, p, k) {
+    const o = window.CORR[k + "|" + p]; if (!o) return;
+    b.querySelectorAll(".cb-exo").forEach(e => {
+      const t = e.querySelector(".cb-t"), m = t && t.textContent.match(/(\d+\.\d+)/); if (!m) return;
+      const h = o[m[1]]; if (!h) return;
+      const nx = e.nextElementSibling;
+      if (nx && nx.classList.contains("corr-one")) { const x = nx.querySelector(".cxb1"); if (x) x.innerHTML = h; }
+    });
+  }
+  let n = 0; for (const c in INDEX) n += INDEX[c].length;
+  window.COURSE_N = n;
+  const typeset = x => loadMathJax().then(() => MathJax.typesetPromise([x])).catch(() => x.classList.add("nomath"));
+  function mk(box, title, html, p, k) {
+    const d = document.createElement("details"); d.className = "chap";
+    const s = document.createElement("summary"); s.textContent = title; d.appendChild(s);
+    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; applyOv(b, p, k); d.appendChild(b);
+    b.querySelectorAll("img").forEach(i => { i.decoding = "async"; });
+    b.querySelectorAll("table").forEach(t => { if (!t.parentElement.classList.contains("tw")) { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); } });
+    d.addEventListener("toggle", () => { if (d.open && !d.dataset.t) { d.dataset.t = "1"; typeset(b); } });
+    box.appendChild(d);
+  }
+  /* I5 : onglets ARIA complets (clic, flèches, Début/Fin) */
+  const tabs = [$("#tabNum"), $("#tabGeo")], panels = [$("#panNum"), $("#panGeo")];
+  const show = (i, focus) => {
+    tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
+    if (focus) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => show(i));
+    t.addEventListener("keydown", e => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault(); show((k + tabs.length) % tabs.length, true);
+    });
+  });
+  const boxes = { num: $("#courseNum"), geo: $("#courseGeo") };
+  function fill(k) {
+    ["num", "geo"].forEach(p => {
+      const box = boxes[p]; box.innerHTML = "";
+      const d = window.COURSES[k] && window.COURSES[k][p];
+      if (!d) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
+      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html, p, k));
+      if (d.corr) mk(box, "Corrections des exercices", d.corr, p, k);
+    });
+  }
+  window.buildCourses = () => {
+    const k = sub; show(0);
+    if (!INDEX[k]) { fill(k); return; }
+    boxes.geo.innerHTML = "";
+    boxes.num.innerHTML = '<p class="status" role="status"><span class="spin" aria-hidden="true"></span>Chargement du cours…</p>';
+    loadClass(k).then(() => { if (sub === k) fill(k); }, () => {
+      if (sub !== k) return;
+      boxes.num.innerHTML = '<div class="card soon" role="alert"><h4>Le cours n’a pas pu être chargé</h4><p>Vérifie ta connexion, puis réessaie.</p><button type="button" class="btn btn-primary">Réessayer</button></div>';
+      boxes.num.querySelector("button").onclick = () => window.buildCourses();
+    });
+  };
+  /* Classes disponibles en ligne, affichées sur les cartes de niveau */
+  $$("[data-info]").forEach(el => {
+    const on = CYC[el.dataset.info].filter(c => INDEX[c]);
+    if (on.length) el.textContent = "Cours en ligne : " + frList(on);
+  });
+  /* Le cours a pu être choisi avant le chargement de ce bloc */
+  if (sub && builtFor === sub) window.buildCourses();
+})();
+
+/* ---------- Cartes de niveau du héros ---------- */
+$$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
+  level = b.dataset.cyc; sub = ""; render();
+  $("#filters").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" });
+  const t = [...fb.querySelectorAll("button")].find(x => x.textContent === level);
+  if (t) t.focus({ preventScroll: true });
+}));
+
+/* ---------- Chiffres clés ---------- */
+let VCNT = 3;
+function updStats() {
+  const m = { stDocs: LIVE.length + (window.COURSE_N || 0), stVids: VCNT };
+  for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = m[k]; }
+}
+updStats();
+(() => {
+  /* I8 : la valeur réelle est dans le HTML ; l'animation part de 0 seulement si le mouvement est autorisé */
+  const st = $(".stats"); if (!st || RM || !("IntersectionObserver" in window)) { $$(".stats strong").forEach(e => { e.textContent = e.dataset.n; e.dataset.done = "1"; }); return; }
+  const els = $$(".stats strong");
+  const count = el => {
+    const to = +el.dataset.n, t0 = performance.now(), D = 1100; el.dataset.done = "1";
+    const step = t => { const p = Math.min(1, (t - t0) / D); el.textContent = p < 1 ? Math.round(to * (1 - Math.pow(1 - p, 3))) : el.dataset.n; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const o = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    o.disconnect(); els.forEach(count);
+  }, { threshold: .4 });
+  const r = st.getBoundingClientRect();
+  if (r.top < innerHeight && r.bottom > 0) { els.forEach(e => { e.textContent = e.dataset.n; e.dataset.done = "1"; }); return; }
+  els.forEach(e => { e.textContent = "0"; });
+  o.observe(st);
+})();
+
+/* ---------- En-tête, progression, retour en haut, lien actif ---------- */
+(() => {
+  const hb = $("header.bar"), prog = $(".prog"), top = $(".top"), links = $$('#mainNav a[href^="#"]:not(.cta)');
+  let tk = false;
+  const onScroll = () => {
+    tk = false;
+    const max = R.scrollHeight - innerHeight;
+    hb.classList.toggle("compact", scrollY > 40);
+    prog.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
+    top.classList.toggle("show", scrollY > 600);
+    let cur = null;
+    links.forEach(a => { const s = $(a.getAttribute("href")); if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = a; });
+    if (max > 0 && scrollY >= max - 4) cur = links[links.length - 1];
+    links.forEach(a => { a.classList.toggle("on", a === cur); if (a === cur) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+  };
+  addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("resize", onScroll);
+  top.addEventListener("click", () => { scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); $("#contenu").focus({ preventScroll: true }); });
+  onScroll();
+})();
+
+/* ---------- Apparition discrète des cartes (le contenu reste visible sans animation) ---------- */
+if (!RM && "IntersectionObserver" in window && Element.prototype.animate) {
+  const io = new IntersectionObserver(es => {
+    let i = 0;
+    es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      e.target.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: i++ * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    });
+  }, { threshold: .15 });
+  $$(".stats li,#recherche .card,#videos .vid,.social li").forEach(x => io.observe(x));
+}
+
+/* ---------- Démo : forme d'aire constante qui tend vers le disque ---------- */
+(() => {
+  const r = $("#opt"), p = $("#shp"), out = $("#ratio"), v = $("#verdict"), fm = $("#fm");
+  if (!r || !p) return;
+  function draw(t) {
+    const N = 360, k = 1 - t, pts = []; let A = 0, P = 0;
+    for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N, q = 1 + k * (.26 * Math.cos(3 * a) + .12 * Math.sin(5 * a)); pts.push([q * Math.cos(a), q * Math.sin(a)]); }
+    for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; A += (a[0] * b[1] - b[0] * a[1]) / 2; P += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+    const s = 80 * Math.sqrt(Math.PI / A);
+    p.setAttribute("d", "M" + pts.map(c => (c[0] * s).toFixed(1) + " " + (c[1] * s).toFixed(1)).join("L") + "Z");
+    const q2 = t === 1 ? 1 : P * P / (4 * Math.PI * A);
+    out.textContent = q2.toFixed(2).replace(".", ",");
+    v.textContent = t === 1 ? "Optimum atteint : c’est le disque !" : "Minimum possible : 1 (le disque)";
+  }
+  let auto = !RM, t0 = null, vis = true, raf = 0;
+  const stop = () => { auto = false; cancelAnimationFrame(raf); };
+  r.addEventListener("pointerdown", stop); r.addEventListener("keydown", stop);
+  r.addEventListener("input", () => { stop(); draw(r.value / 100); });
+  draw(0);
+  const step = now => {
+    if (!auto || !vis) { raf = 0; return; }
+    if (t0 === null) t0 = now;
+    const x = ((now - t0) / 1000) % 9, t = x < 1 ? 0 : x < 4.5 ? (1 - Math.cos(Math.PI * (x - 1) / 3.5)) / 2 : x < 6.5 ? 1 : (1 + Math.cos(Math.PI * (x - 6.5) / 2.5)) / 2;
+    r.value = Math.round(t * 100); draw(t);
+    raf = requestAnimationFrame(step);
+  };
+  /* M5 : animation et formule tournante en pause hors écran */
+  const F = ["x² + y² = r²", "Δ<sub>p</sub>u + Δ<sub>q</sub>u = f", "δJ(u) = 0", "J(Ω) = ∫ F dx"]; let k = 0, iv = 0;
+  const rotate = on => {
+    clearInterval(iv);
+    if (on && !RM && fm) iv = setInterval(() => { k = (k + 1) % F.length; fm.classList.add("fade"); setTimeout(() => { fm.innerHTML = F[k]; fm.classList.remove("fade"); }, 300); }, 3200);
+  };
+  const setVis = on => { vis = on; rotate(on); if (on && auto && !raf) raf = requestAnimationFrame(step); };
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => setVis(e[0].isIntersecting)).observe(p.ownerSVGElement);
+  else setVis(true);
+})();
+
+/* ---------- Espace d'administration (environnement Claude uniquement) ---------- */
+(async () => {
+  if (!window.claude) return;
+  try { const u = await claude.use("user"); ADMIN = !!(u && ((await u.canEdit()) || (await u.isOwner()))); } catch (e) { /* lecture seule */ }
+  try {
+    DB = await claude.use("db");
+    if (DB) DB.collection("docs").orderBy("order", "desc").onSnapshot(s => { LIVE = s.docs.map(x => Object.assign({ id: x.id }, x.data())); render(); updStats(); }, () => {});
+  } catch (e) { DB = null; }
+  if (ADMIN) { try { ASSETS = await claude.use("assets"); } catch (e) { ASSETS = null; } }
+  if (ADMIN && ASSETS && DB) $("#admin").hidden = false;
+  if (DB) siteInit();
+  render();
+})();
+(() => {
+  const fFile = $("#fFile"), fTitle = $("#fTitle"), fStatus = $("#fStatus"), fAdd = $("#fAdd"), fLevel = $("#fLevel"), fPart = $("#fPart");
+  fAdd.addEventListener("click", async () => {
+    const f = fFile.files[0], t = fTitle.value.trim();
+    if (!f || !t) { fStatus.textContent = "Choisis un fichier et écris un titre."; return; }
+    if (f.size > 20 * 1024 * 1024) { fStatus.textContent = "Le fichier dépasse 20 Mo."; return; }
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { fStatus.textContent = "Seuls les fichiers PDF sont acceptés."; return; }
+    if (!ASSETS || !DB) { fStatus.textContent = "Espace d’ajout indisponible."; return; }
+    fAdd.disabled = true; fStatus.textContent = "Envoi en cours…";
+    try {
+      const up = await ASSETS.upload(f);
+      const b = $$("#admin .chk input:checked").map(x => x.value);
+      const ext = (f.name.split(".").pop() || "").toUpperCase();
+      await DB.collection("docs").add({ t, n: fLevel.value, part: fPart.value, f: ext, b, url: up.url, asset: up.id, order: Date.now() });
+      fStatus.textContent = "Document ajouté."; fFile.value = ""; fTitle.value = "";
+      $$("#admin .chk input").forEach(x => { x.checked = false; });
+    } catch (e) { fStatus.textContent = "Échec : " + ((e && e.message) || "erreur inconnue"); }
+    fAdd.disabled = false;
+  });
+  $("#classPanel").addEventListener("click", async e => {
+    const b = e.target.closest(".pdel"); if (!b || !DB) return;
+    if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Confirmer la suppression"; return; }
+    try { await DB.collection("docs").doc(b.dataset.id).delete(); if (b.dataset.asset && ASSETS) await ASSETS.delete(b.dataset.asset); } catch (x) { b.textContent = "Suppression impossible"; }
+  });
+})();
+
+async function siteInit() {
+  const g = id => document.getElementById(id);
+  const vg = $("#videos .grid"), vDef = vg.innerHTML; let VL = [], edit = null;
+  const link = n => { const a = $$(".social a").find(x => x.dataset.net === n || x.textContent.trim() === n); return a ? a.href : ""; };
+  const mail = () => { const a = $('.social a[href^="mailto:"]'); return a ? a.getAttribute("href").slice(7) : ""; };
+  const apply = p => {
+    const set = (el, v) => { if (el && typeof v === "string" && v.trim()) el.textContent = v; };
+    set($(".hero .lead"), p.lead);
+    const ps = $$("#presentation .about p"); set(ps[0], p.about1); set(ps[1], p.about2); if (p.about2 && p.about2.trim()) ps[1].style.whiteSpace = "pre-line";
+    if ("youtube" in p) {
+      const ul = $(".social"); ul.innerHTML = "";
+      [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin], ["E-mail", p.email ? "mailto:" + p.email : ""]].forEach(([n, u]) => {
+        if (!u || !(u.startsWith("https://") || u.startsWith("mailto:"))) return;
+        const li = document.createElement("li"), a = document.createElement("a");
+        a.href = u; a.dataset.net = n;
+        if (n === "E-mail") a.textContent = u.slice(7);
+        else { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
+        li.appendChild(a); ul.appendChild(li);
+      });
+    }
+  };
+  const rv = () => {
+    if (!VL.length) { vg.innerHTML = vDef; return; }
+    vg.innerHTML = VL.map(v => `<article class="card vid"><span class="cover" aria-hidden="true"><span class="thumb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>${esc(v.n)}</span></span></span><h3><a href="${v.url && v.url.startsWith("https://") ? esc(v.url) : "#videos"}" target="_blank" rel="noopener">${esc(v.t)}<span class="sr"> (nouvel onglet)</span></a></h3><p class="meta">${esc(v.d)} · ${esc(v.n)}</p><ul class="badges">${(v.b || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${ADMIN ? `<div class="row"><button type="button" class="btn mod" data-id="${esc(v.id)}">Modifier</button> <button type="button" class="btn btn-danger rm" data-id="${esc(v.id)}">Supprimer</button></div>` : ""}</article>`).join("");
+  };
+  DB.doc("site/profile").onSnapshot(s => { if (s.exists) apply(s.data()); }, () => {});
+  DB.collection("videos").orderBy("order", "desc").onSnapshot(s => { VL = s.docs.map(x => Object.assign({ id: x.id }, x.data())); rv(); VCNT = VL.length || 3; updStats(); }, () => {});
+  if (!ADMIN) return;
+  try { const s0 = await DB.doc("site/profile").get(); if (s0.exists) apply(s0.data()); } catch (e) { /* profil par défaut */ }
+  const P = document.createElement("div"); P.className = "card adm";
+  P.innerHTML = `<h3>Modifier mes informations (visible seulement par toi)</h3>
+  <label for="pLead">Phrase d’accueil</label><textarea id="pLead" rows="4"></textarea>
+  <label for="pA1">À propos : premier paragraphe</label><textarea id="pA1" rows="5"></textarea>
+  <label for="pA2">À propos : thèse et formation</label><textarea id="pA2" rows="6"></textarea>
+  <label for="pMail">E-mail</label><input id="pMail" type="email" autocomplete="email">
+  <label for="pYt">Lien YouTube (vide = masqué)</label><input id="pYt" type="url" placeholder="https://…">
+  <label for="pIg">Lien Instagram</label><input id="pIg" type="url" placeholder="https://…">
+  <label for="pTt">Lien TikTok</label><input id="pTt" type="url" placeholder="https://…">
+  <label for="pLi">Lien LinkedIn</label><input id="pLi" type="url" placeholder="https://…">
+  <div class="row"><button type="button" class="btn btn-primary" id="pSave">Enregistrer</button></div><p id="pStat" class="meta" aria-live="polite"></p>`;
+  $("#presentation").insertAdjacentElement("beforebegin", P);
+  g("pLead").value = $(".hero .lead").textContent.trim();
+  const ps = $$("#presentation .about p"); g("pA1").value = ps[0].textContent.trim(); g("pA2").value = ps[1].innerText.trim();
+  g("pMail").value = mail(); [["pYt", "YouTube"], ["pIg", "Instagram"], ["pTt", "TikTok"], ["pLi", "LinkedIn"]].forEach(([i, n]) => { g(i).value = link(n); });
+  g("pSave").onclick = async () => {
+    const o = { lead: g("pLead").value.trim(), about1: g("pA1").value.trim(), about2: g("pA2").value.trim(), email: g("pMail").value.trim(), youtube: g("pYt").value.trim(), instagram: g("pIg").value.trim(), tiktok: g("pTt").value.trim(), linkedin: g("pLi").value.trim() };
+    if (["youtube", "instagram", "tiktok", "linkedin"].some(k => o[k] && !o[k].startsWith("https://"))) { g("pStat").textContent = "Les liens doivent commencer par https://"; return; }
+    if (o.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) { g("pStat").textContent = "E-mail invalide."; return; }
+    try { await DB.doc("site/profile").set(o); apply(o); g("pStat").textContent = "Enregistré."; } catch (e) { g("pStat").textContent = "Échec : " + ((e && e.message) || "erreur"); }
+  };
+  const V = document.createElement("div"); V.className = "card adm";
+  V.innerHTML = `<h3>Ajouter ou modifier une vidéo</h3>
+  <label for="vT">Titre</label><input id="vT" type="text">
+  <label for="vD">Durée (ex. : 6 min)</label><input id="vD" type="text">
+  <label for="vN">Niveau</label><select id="vN"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1ère S</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
+  <label for="vU">Lien de la vidéo (https://…)</label><input id="vU" type="url">
+  <fieldset class="chk"><legend>Accessibilité</legend><label><input class="vb" type="checkbox" value="Sous-titres">Sous-titres</label><label><input class="vb" type="checkbox" value="Transcription">Transcription</label><label><input class="vb" type="checkbox" value="Audiodescription">Audiodescription</label></fieldset>
+  <div class="row"><button type="button" class="btn btn-primary" id="vSave">Ajouter la vidéo</button><button type="button" class="btn" id="vCancel">Annuler</button></div><p id="vStat" class="meta" aria-live="polite"></p>`;
+  vg.parentElement.insertBefore(V, vg);
+  const reset = () => { edit = null; ["vT", "vD", "vU"].forEach(i => { g(i).value = ""; }); V.querySelectorAll(".vb").forEach(x => { x.checked = false; }); g("vSave").textContent = "Ajouter la vidéo"; };
+  g("vCancel").onclick = reset;
+  g("vSave").onclick = async () => {
+    const o = { t: g("vT").value.trim(), d: g("vD").value.trim(), n: g("vN").value, url: g("vU").value.trim(), b: [...V.querySelectorAll(".vb:checked")].map(x => x.value) };
+    if (!o.t || !o.url.startsWith("https://")) { g("vStat").textContent = "Titre et lien en https:// obligatoires."; return; }
+    try {
+      if (edit) { const old = VL.find(x => x.id === edit); o.order = (old && old.order) || Date.now(); await DB.doc("videos/" + edit).set(o); }
+      else { o.order = Date.now(); await DB.collection("videos").add(o); }
+      g("vStat").textContent = "Enregistré."; reset();
+    } catch (e) { g("vStat").textContent = "Échec : " + ((e && e.message) || "erreur"); }
+  };
+  vg.addEventListener("click", async e => {
+    const m = e.target.closest(".mod"), r = e.target.closest(".rm");
+    if (m) { const v = VL.find(x => x.id === m.dataset.id); if (!v) return; edit = v.id; g("vT").value = v.t || ""; g("vD").value = v.d || ""; g("vN").value = v.n || "L1"; g("vU").value = v.url || ""; V.querySelectorAll(".vb").forEach(x => { x.checked = (v.b || []).includes(x.value); }); g("vSave").textContent = "Mettre à jour la vidéo"; V.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); return; }
+    if (r) { if (r.dataset.arm !== "1") { r.dataset.arm = "1"; r.textContent = "Confirmer"; return; } try { await DB.doc("videos/" + r.dataset.id).delete(); } catch (x) { r.textContent = "Suppression impossible"; } }
+  });
+}
