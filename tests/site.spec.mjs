@@ -51,6 +51,33 @@ test("parcours : niveau → classe → chapitre avec formules et corrigé détai
   expect(errors).toEqual([]);
 });
 
+test("les liens de PDF dangereux sont refusés (I9)", async ({ page }) => {
+  await page.goto("/");
+  const r = await page.evaluate(() => [safeUrl("javascript:alert(1)"), safeUrl("https://ok.test/a.pdf"), safeUrl("docs/a.pdf"), safeUrl("//evil.test/x"), safeUrl(" JavaScript:x")]);
+  expect(r).toEqual(["", "https://ok.test/a.pdf", "docs/a.pdf", "", ""]);
+});
+
+test("menu mobile : ouverture, fermeture par Échap, liens utilisables", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const btn = page.locator("#menuBtn");
+  await expect(page.locator("#mainNav")).toBeHidden();
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#mainNav").getByRole("link", { name: "Vidéos" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mainNav")).toBeHidden();
+  await expect(btn).toBeFocused();
+  await btn.click();
+  await page.locator("#mainNav").getByRole("link", { name: "Vidéos" }).click();
+  await expect(page.locator("#mainNav")).toBeHidden();
+});
+
+test("les cartes vidéo ont un nom accessible égal au titre", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#videos").getByRole("link", { name: "Qu’est-ce qu’un espace de Banach ?" })).toBeVisible();
+});
+
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
   await page.goto("/");
   await openClass(page, "Université", "L1");

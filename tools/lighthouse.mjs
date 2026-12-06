@@ -20,7 +20,7 @@ for (const formFactor of ["mobile", "desktop"]) {
   const c = r.lhr.categories;
   results[formFactor] = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.round(v.score * 100)]));
   const fails = Object.values(r.lhr.audits).filter(a => a.score !== null && a.score < 0.9 && a.scoreDisplayMode !== "informative" && a.scoreDisplayMode !== "manual")
-    .map(a => `${a.id}: ${a.displayValue || a.score}`);
+    .map(a => `${a.id}: ${a.displayValue || a.score}` + ((a.details && a.details.items || []).filter(i => i.node).slice(0, 4).map(i => ` | ${i.node.selector}`).join("")));
   results[formFactor + "_echecs"] = fails;
   const m = r.lhr.audits;
   results[formFactor + "_metriques"] = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index"].map(k => `${k}=${m[k].displayValue}`);
