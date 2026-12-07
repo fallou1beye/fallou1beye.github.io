@@ -23,6 +23,20 @@ Ensuite, garde simplement app.pagescms.org dans tes favoris.
 
 Les manuels vendus ne sont **jamais** mis sur le site : tout ce qui est dans `pdfs/` est téléchargeable par tout le monde.
 
+#### Vente automatique avec Chariow (recommandé)
+
+L'élève paie en ligne (Wave, Orange Money ou carte) et reçoit son PDF tout seul : tu n'as rien à faire.
+
+1. Crée ton compte sur [chariow.com](https://www.chariow.com/) et ta boutique, puis renseigne comment tu veux recevoir l'argent (retraits).
+2. Crée un **produit numérique** par manuel : titre, prix, et **dépose le PDF** du manuel. Fais de même pour chaque pack de classe (les 2 PDF) et pour le pack complet (les 8 PDF), si tu les proposes.
+3. Copie l'**adresse de la page de chaque produit** (elle commence par `https://`).
+4. Dans Pages CMS, **Manuels à vendre** : colle chaque adresse dans le champ **Lien Chariow** du manuel, du pack de classe ou du pack complet, puis **Save**.
+5. Sur le site, le bouton devient « Acheter » et ouvre la page de paiement. Quand tous les liens sont remplis, « Comment acheter » explique le paiement en ligne. Fais un premier achat test pour vérifier.
+
+Un produit sans lien garde le bouton « Commander » (WhatsApp) décrit ci-dessous. Pense à garder les **mêmes prix** sur le site et sur Chariow.
+
+#### Commande par WhatsApp (sans Chariow)
+
 1. **Manuels à vendre** : renseigne le **numéro WhatsApp** qui reçoit les commandes (ex. `77 123 45 67`). Tant qu'il est vide, le bouton « Commander » ouvre un e-mail vers l'adresse de « Ma présentation ».
 2. Renseigne les numéros **Wave** et **Orange Money** pour qu'ils s'affichent dans « Comment acheter » (facultatif).
 3. Les **prix** (manuel, 2 manuels d'une classe, pack complet) et la liste des manuels se modifient au même endroit.

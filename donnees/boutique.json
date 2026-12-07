@@ -5,14 +5,21 @@
   "prix_manuel": 2000,
   "prix_pack_classe": 3000,
   "prix_pack_complet": 10000,
+  "lien_pack_complet": "",
+  "packs_classe": [
+    { "classe": "6e", "lien": "" },
+    { "classe": "5e", "lien": "" },
+    { "classe": "4e", "lien": "" },
+    { "classe": "3e", "lien": "" }
+  ],
   "manuels": [
-    { "titre": "Maths 6e – activités numériques", "classe": "6e", "partie": "num", "pages": 125, "chapitres": 10 },
-    { "titre": "Maths 6e – activités géométriques", "classe": "6e", "partie": "geo", "pages": 123, "chapitres": 9 },
-    { "titre": "Maths 5e – activités numériques", "classe": "5e", "partie": "num", "pages": 145, "chapitres": 10 },
-    { "titre": "Maths 5e – activités géométriques", "classe": "5e", "partie": "geo", "pages": 116, "chapitres": 8 },
-    { "titre": "Maths 4e – activités numériques", "classe": "4e", "partie": "num", "pages": 94, "chapitres": 8 },
-    { "titre": "Maths 4e – activités géométriques", "classe": "4e", "partie": "geo", "pages": 145, "chapitres": 8 },
-    { "titre": "Maths 3e – activités numériques", "classe": "3e", "partie": "num", "pages": 98, "chapitres": 6 },
-    { "titre": "Maths 3e – activités géométriques", "classe": "3e", "partie": "geo", "pages": 103, "chapitres": 7 }
+    { "titre": "Maths 6e – activités numériques", "classe": "6e", "partie": "num", "pages": 125, "chapitres": 10, "lien": "" },
+    { "titre": "Maths 6e – activités géométriques", "classe": "6e", "partie": "geo", "pages": 123, "chapitres": 9, "lien": "" },
+    { "titre": "Maths 5e – activités numériques", "classe": "5e", "partie": "num", "pages": 145, "chapitres": 10, "lien": "" },
+    { "titre": "Maths 5e – activités géométriques", "classe": "5e", "partie": "geo", "pages": 116, "chapitres": 8, "lien": "" },
+    { "titre": "Maths 4e – activités numériques", "classe": "4e", "partie": "num", "pages": 94, "chapitres": 8, "lien": "" },
+    { "titre": "Maths 4e – activités géométriques", "classe": "4e", "partie": "geo", "pages": 145, "chapitres": 8, "lien": "" },
+    { "titre": "Maths 3e – activités numériques", "classe": "3e", "partie": "num", "pages": 98, "chapitres": 6, "lien": "" },
+    { "titre": "Maths 3e – activités géométriques", "classe": "3e", "partie": "geo", "pages": 103, "chapitres": 7, "lien": "" }
   ]
 }

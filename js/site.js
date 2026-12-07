@@ -112,7 +112,11 @@ const fcfa = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F
 /* Numéro sénégalais à 9 chiffres : on ajoute l'indicatif 221 */
 const waNum = s => { const d = String(s || "").replace(/\D/g, ""); return d.length === 9 ? "221" + d : d.length >= 11 ? d : ""; };
 const telFmt = s => { const d = String(s || "").replace(/\D/g, "").slice(-9); return d.length === 9 ? d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4") : String(s || "").trim(); };
-function orderLink(what, prix, cls) {
+/* Lien de paiement en ligne (Chariow) : le PDF est livré automatiquement après paiement */
+const payUrl = u => { u = String(u || "").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; };
+function orderLink(what, prix, cls, lien) {
+  const pay = payUrl(lien);
+  if (pay) return `<a class="${cls || "btn btn-primary"}" href="${esc(pay)}" target="_blank" rel="noopener" data-pay>Acheter<span class="sr"> : ${esc(what)} (paiement en ligne, nouvel onglet)</span></a>`;
   const msg = `Bonjour, je souhaite acheter : ${what} (${fcfa(prix)}). Je paie par Wave ou Orange Money.`;
   const w = SHOP && waNum(SHOP.whatsapp);
   const href = w ? "https://wa.me/" + w + "?text=" + encodeURIComponent(msg)
@@ -124,7 +128,7 @@ const mMeta = m => [m.pages && m.pages + " pages", m.chapitres && m.chapitres + 
 function buyCard(m) {
   const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
   return `<div class="card buy"><div class="buy-info"><p class="kicker">Manuel PDF</p><h4>${esc(mTitle(m))}</h4><p class="meta">${esc(mMeta(m))}</p></div>`
-    + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel)}`
+    + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel, "", m.lien)}`
     + (both ? `<a class="link-cta" href="manuels.html?classe=${encodeURIComponent(m.classe).replace(/%20/g, "+")}">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
 }
 /* Page Manuels : filtre par classe (manuels.html?classe=6e), aussi via le menu « Manuels PDF » */
@@ -134,6 +138,7 @@ function setShopCls(c) {
   const q = SHOPCLS ? "?classe=" + encodeURIComponent(SHOPCLS).replace(/%20/g, "+") : "";
   if (location.search !== q) history.replaceState(null, "", location.pathname + q);
 }
+const packLink = c => { const p = Array.isArray(SHOP.packs_classe) && SHOP.packs_classe.find(x => x && x.classe === c); return p ? p.lien : ""; };
 function renderShop() {
   const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
   const all = [...new Set(SHOP.manuels.map(m => m.classe))];
@@ -148,13 +153,23 @@ function renderShop() {
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
     return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
-      + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn")}</span></li>`).join("")
-      + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe)}</div>` : "") + `</article>`;
+      + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn", m.lien)}</span></li>`).join("")
+      + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
   }).join("")
-    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet)}</article>` : "");
+    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>` : "");
   if (how) {
+    /* Tout est en vente sur Chariow : achat direct ; sinon (ou en partie) commande par WhatsApp */
+    const links = SHOP.manuels.map(m => m.lien).concat(SHOP.manuels.length > 1 ? [...new Set(SHOP.manuels.map(m => m.classe))].map(packLink) : [], SHOP.prix_pack_complet ? [SHOP.lien_pack_complet] : []);
+    const nPay = links.filter(payUrl).length;
+    if (nPay && nPay === links.length) {
+      how.innerHTML = `<li><strong>Clique</strong> sur « Acheter » : la page de paiement sécurisée s’ouvre.</li>`
+        + `<li><strong>Paie</strong> par Wave, Orange Money ou carte bancaire.</li>`
+        + `<li><strong>Reçois</strong> ton PDF tout de suite : le lien de téléchargement s’affiche après le paiement et arrive aussi par e-mail.</li>`;
+      return;
+    }
     const nums = [["Wave", SHOP.wave], ["Orange Money", SHOP.orange_money]].filter(x => String(x[1] || "").trim());
-    how.innerHTML = `<li><strong>Commande</strong> le manuel ou le pack avec le bouton « Commander »${waNum(SHOP.whatsapp) ? " : WhatsApp s’ouvre avec ton message déjà écrit" : " : ton message part par e-mail"}.</li>`
+    how.innerHTML = (nPay ? `<li><strong>Bouton « Acheter »</strong> : paiement en ligne (Wave, Orange Money ou carte) et PDF reçu tout de suite.</li>` : "")
+      + `<li><strong>${nPay ? "Bouton « Commander » : commande" : "Commande"}</strong> le manuel ou le pack avec le bouton « Commander »${waNum(SHOP.whatsapp) ? " : WhatsApp s’ouvre avec ton message déjà écrit" : " : ton message part par e-mail"}.</li>`
       + `<li><strong>Paie</strong> par Wave ou Orange Money${nums.length ? " : " + nums.map(([n, v]) => `${n} au <b>${esc(telFmt(v))}</b>`).join(", ") : " ; je t’indique le numéro en réponse"}.</li>`
       + `<li><strong>Reçois</strong> ton PDF dès que le paiement est confirmé.</li>`;
   }

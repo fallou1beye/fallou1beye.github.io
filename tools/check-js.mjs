@@ -57,6 +57,16 @@ if (vids !== undefined) {
     else if (v.lien && !String(v.lien).startsWith("https://")) fail("donnees/videos.json", `« ${v.titre} » : le lien doit commencer par https://`);
   });
 }
+const shop = load("donnees/boutique.json");
+if (shop !== undefined) {
+  const F = "donnees/boutique.json", lien = (u, at) => { if (u && !/^https:\/\/\S+$/.test(String(u).trim())) fail(F, `${at} : le lien de paiement doit commencer par https://`); };
+  if (!shop || !Array.isArray(shop.manuels)) fail(F, "doit contenir la liste « manuels »");
+  else {
+    shop.manuels.forEach((m, i) => lien(m && m.lien, `manuel ${i + 1}${m && m.titre ? ` (« ${m.titre} »)` : ""}`));
+    (shop.packs_classe || []).forEach(p => lien(p && p.lien, `pack ${p && p.classe}`));
+    lien(shop.lien_pack_complet, "pack complet");
+  }
+}
 if (!dataBad) console.log("Données donnees/*.json valides");
 process.exit(bad || dataBad ? 1 : 0);
 

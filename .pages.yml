@@ -15,6 +15,24 @@ content:
     type: file
     path: donnees/boutique.json
     fields:
+      - name: lien_pack_complet
+        label: Lien Chariow du pack complet
+        description: "Adresse de la page du produit sur Chariow (https://…). Vide : commande par WhatsApp."
+        type: string
+      - name: packs_classe
+        label: Liens Chariow des packs de classe (2 manuels)
+        type: object
+        list: true
+        fields:
+          - name: classe
+            label: Classe
+            type: select
+            options:
+              values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          - name: lien
+            label: Lien Chariow du pack
+            description: "Vide : commande par WhatsApp."
+            type: string
       - name: whatsapp
         label: Numéro WhatsApp pour les commandes
         description: "Ex. : 77 123 45 67. Vide : les commandes partent par e-mail."
@@ -66,6 +84,10 @@ content:
           - name: chapitres
             label: Nombre de chapitres
             type: number
+          - name: lien
+            label: Lien Chariow du manuel
+            description: "Adresse de la page du produit sur Chariow (https://…). Rempli : bouton « Acheter », PDF livré automatiquement. Vide : commande par WhatsApp."
+            type: string
 
   - name: pdfs
     label: Documents PDF gratuits

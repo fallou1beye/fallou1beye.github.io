@@ -476,3 +476,35 @@ test("menu « Manuels PDF » : une classe n'affiche que ses manuels", async ({ p
   await expect(page.locator("#shopFilters").getByRole("button", { name: "5e", exact: true })).toBeFocused();
   expect(errors).toEqual([]);
 });
+
+test("Chariow : un lien rempli remplace « Commander » par « Acheter » (paiement en ligne)", async ({ page }) => {
+  const shopWith = fill => page.route("**/donnees/boutique.json", async r => {
+    const j = await (await r.fetch()).json(); fill(j); r.fulfill({ json: j });
+  });
+  // 1) tous les liens remplis : achat direct partout
+  await shopWith(j => {
+    j.manuels.forEach((m, i) => { m.lien = "https://exemple.mychariow.shop/prd_" + i; });
+    j.packs_classe.forEach(p => { p.lien = "https://exemple.mychariow.shop/pack-" + p.classe; });
+    j.lien_pack_complet = "https://exemple.mychariow.shop/pack-complet";
+  });
+  await page.goto("/manuels.html");
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
+  await expect(page.locator("#shopGrid").getByRole("link", { name: /^Commander/ })).toHaveCount(0);
+  const buy = page.getByRole("link", { name: /Acheter : Maths 6e – activités numériques/ });
+  await expect(buy).toHaveAttribute("href", "https://exemple.mychariow.shop/prd_0");
+  await expect(buy).toHaveAttribute("target", "_blank");
+  await expect(page.getByRole("link", { name: /Acheter : pack complet/ })).toHaveAttribute("href", "https://exemple.mychariow.shop/pack-complet");
+  await expect(page.locator("#shopHow")).toContainText("Wave, Orange Money ou carte");
+  await expect(page.locator("#shopHow")).not.toContainText("WhatsApp");
+  // dans le cours d'une classe aussi
+  await page.goto("/cours.html?classe=4e");
+  await expect(page.locator("#pdfNum .buy").getByRole("link", { name: /Acheter/ })).toHaveAttribute("href", "https://exemple.mychariow.shop/prd_4");
+  // 2) un seul lien, et un lien dangereux refusé : le reste se commande par WhatsApp
+  await page.unrouteAll();
+  await shopWith(j => { j.manuels[0].lien = "https://exemple.mychariow.shop/prd_0"; j.manuels[1].lien = "javascript:alert(1)"; });
+  await page.goto("/manuels.html?classe=6e");
+  await expect(page.locator("#shopGrid").getByRole("link", { name: /^Acheter/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Commander : Maths 6e – activités géométriques/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+  await expect(page.locator("#shopHow")).toContainText("Bouton « Acheter »");
+  await expect(page.locator("#shopHow")).toContainText("Bouton « Commander »");
+});
