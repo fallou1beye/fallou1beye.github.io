@@ -235,12 +235,8 @@ main:focus{outline:none}
 .stats span{color:var(--muted);font-size:var(--fs-sm);margin-top:var(--s-2)}
 
 /* ---------- Sections ---------- */
-main{counter-reset:sec}
 .sec{padding-block:clamp(3rem,2rem + 3vw,5rem) 0}
-.sec>h2{counter-increment:sec;font-size:var(--fs-h2);font-weight:800;letter-spacing:-.025em;margin-bottom:var(--s-3)}
-.sec>h2::before{content:"§ " counter(sec);display:block;margin-bottom:var(--s-2);font:500 var(--fs-sm)/1 var(--font-math);letter-spacing:.08em;color:var(--accent)}
-.lt .sec>h2::before{color:#8a5a00}
-@media (prefers-color-scheme:light){:root:not(.dk) .sec>h2::before{color:#8a5a00}}
+.sec>h2{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.025em;margin-bottom:var(--s-3)}
 .sec>h2::after{content:"";display:block;width:4rem;height:4px;border-radius:4px;margin-top:var(--s-3);background:var(--accent)}
 .intro{max-width:60ch;color:var(--muted);margin-bottom:var(--s-6)}
 
