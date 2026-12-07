@@ -520,12 +520,12 @@ test("boutique réelle : tous les manuels et packs s'achètent sur Chariow", asy
   await expect(page.locator("#shopGrid .shop")).toHaveCount(6);
   const j = await (await page.request.get("/donnees/boutique.json")).json();
   const nLiens = j.manuels.filter(m => m.lien).length + j.packs_classe.filter(p => p.lien).length + (j.lien_pack_complet ? 1 : 0);
-  expect(nLiens).toBeGreaterThanOrEqual(13); // les 8 manuels du collège, leurs 4 packs et le pack complet
+  expect(nLiens).toBeGreaterThanOrEqual(16); // 8 manuels du collège + 4 packs + pack complet, 2 manuels de 2nde S + leur pack
   const buys = page.locator("#shopGrid").getByRole("link", { name: /^Acheter/ });
   await expect(buys).toHaveCount(nLiens);
   for (const h of await buys.evaluateAll(a => a.map(x => x.href))) expect(h).toMatch(/^https:\/\/svbzomyw\.mychariow\.market\/prd_[a-z0-9]+$/);
-  // tout le collège s'achète en ligne
-  for (const c of ["6e", "5e", "4e", "3e"]) await expect(page.locator(`#m-${c}`).getByRole("link", { name: /^Commander/ })).toHaveCount(0);
+  // tout le collège et la 2nde S s’achètent en ligne
+  for (const c of ["6e", "5e", "4e", "3e", "2nde-S"]) await expect(page.locator(`#m-${c}`).getByRole("link", { name: /^Commander/ })).toHaveCount(0);
   await expect(page.locator(".shop.best")).toContainText("15 000 F CFA");
   expect(errors).toEqual([]);
 });
