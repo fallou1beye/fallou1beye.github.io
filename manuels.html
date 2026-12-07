@@ -58,7 +58,15 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           </div>
         </div>
       </li>
-      <li><a href="manuels.html" class="on" aria-current="page">Manuels PDF</a></li>
+      <li class="dd">
+        <button type="button" class="ddbtn on" id="manBtn" aria-expanded="false" aria-controls="manMenu" data-target="#manuels">Manuels PDF<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel dd1" id="manMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="manuels.html" data-mcls="">Tous les manuels</a>
+            <ul aria-label="Manuels par classe"><li><a href="manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
+          </div>
+        </div>
+      </li>
       <li><a href="index.html#videos">Vidéos</a></li>
       <li><a href="index.html#reseaux">Réseaux</a></li>
       <li><a class="cta" href="index.html#reseaux">Contact</a></li>
@@ -75,6 +83,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   <p class="eyebrow"><a href="index.html">Accueil</a> · Manuels</p>
   <h1 id="t-manuels">Manuels PDF</h1>
   <p class="intro">Un manuel par partie du programme : cours, méthodes, exemples, exercices et <strong>corrigés détaillés</strong> de chaque série et des devoirs types. À lire sur téléphone ou à imprimer. Les cours et les énoncés restent <a href="cours.html">en accès libre sur le site</a>.</p>
+  <div class="chips" id="shopFilters" role="group" aria-label="Classe"></div>
   <div class="grid shops" id="shopGrid"><p class="meta">Chargement des manuels…</p></div>
   <h2 class="howh">Comment acheter</h2>
   <ol class="how" id="shopHow">

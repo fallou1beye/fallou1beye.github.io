@@ -125,18 +125,33 @@ function buyCard(m) {
   const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
   return `<div class="card buy"><div class="buy-info"><p class="kicker">Manuel PDF</p><h4>${esc(mTitle(m))}</h4><p class="meta">${esc(mMeta(m))}</p></div>`
     + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel)}`
-    + (both ? `<a class="link-cta" href="manuels.html#m-${esc(m.classe.replace(/\s+/g, "-"))}">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
+    + (both ? `<a class="link-cta" href="manuels.html?classe=${encodeURIComponent(m.classe).replace(/%20/g, "+")}">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
+}
+/* Page Manuels : filtre par classe (manuels.html?classe=6e), aussi via le menu « Manuels PDF » */
+let SHOPCLS = new URLSearchParams(location.search).get("classe") || "";
+function setShopCls(c) {
+  SHOPCLS = c || ""; renderShop();
+  const q = SHOPCLS ? "?classe=" + encodeURIComponent(SHOPCLS).replace(/%20/g, "+") : "";
+  if (location.search !== q) history.replaceState(null, "", location.pathname + q);
 }
 function renderShop() {
   const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
-  const classes = [...new Set(SHOP.manuels.map(m => m.classe))];
+  const all = [...new Set(SHOP.manuels.map(m => m.classe))];
+  if (SHOPCLS && !all.includes(SHOPCLS)) SHOPCLS = "";
+  const classes = SHOPCLS ? [SHOPCLS] : all;
+  document.title = "Manuels PDF" + (SHOPCLS ? " " + SHOPCLS : "") + " – Fallou BÉYE";
+  const fl = $("#shopFilters");
+  if (fl) {
+    fl.innerHTML = [["", "Toutes les classes"]].concat(all.map(c => [c, c])).map(([c, l]) => `<button type="button" class="chip" data-mcls="${esc(c)}" aria-pressed="${c === SHOPCLS}">${esc(l)}</button>`).join("");
+    fl.onclick = e => { const b = e.target.closest("button"); if (b) { setShopCls(b.dataset.mcls); b.blur(); const n = fl.querySelector(`[data-mcls="${CSS.escape(SHOPCLS)}"]`); if (n) n.focus(); } };
+  }
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
     return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
       + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn")}</span></li>`).join("")
       + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe)}</div>` : "") + `</article>`;
   }).join("")
-    + (SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet)}</article>` : "");
+    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet)}</article>` : "");
   if (how) {
     const nums = [["Wave", SHOP.wave], ["Orange Money", SHOP.orange_money]].filter(x => String(x[1] || "").trim());
     how.innerHTML = `<li><strong>Commande</strong> le manuel ou le pack avec le bouton « Commander »${waNum(SHOP.whatsapp) ? " : WhatsApp s’ouvre avec ton message déjà écrit" : " : ton message part par e-mail"}.</li>`
@@ -273,9 +288,9 @@ render();
   if (sub && builtFor === sub) window.buildCourses();
 })();
 
-/* ---------- Menu « Cours » : Collège / Lycée / Université → classes ---------- */
-(() => {
-  const dd = $(".dd"), btn = $("#coursBtn"); if (!dd || !btn) return;
+/* ---------- Menus déroulants : « Cours » (niveau → classe) et « Manuels PDF » (classe) ---------- */
+$$(".dd").forEach(dd => {
+  const btn = dd.querySelector(".ddbtn"); if (!btn) return;
   const isOpen = () => btn.getAttribute("aria-expanded") === "true";
   const set = open => { dd.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
   /* Sur ordinateur (souris), le menu s'ouvre au survol ; au clavier ou au doigt, au clic. */
@@ -296,7 +311,12 @@ render();
   };
   dd.addEventListener("click", e => {
     const a = e.target.closest("a"); if (!a) return;
-    set(false); if (!fb) return; /* autre page : le lien ouvre cours.html */
+    set(false);
+    if ("mcls" in a.dataset) { /* Manuels PDF : sur la page des manuels, filtre sur place */
+      if (!$("#shopGrid")) return;
+      e.preventDefault(); setShopCls(a.dataset.mcls); goTo($("#manuels")); return;
+    }
+    if (!fb) return; /* autre page : le lien ouvre cours.html */
     e.preventDefault();
     const cls = a.dataset.cls || "", cyc = a.dataset.cycGo || Object.keys(CYC).find(k => CYC[k].includes(cls));
     if (!cyc) return;
@@ -304,7 +324,7 @@ render();
     if (sub) { const h = $("#clsTitle"); goTo($("#classPanel")); h.tabIndex = -1; h.focus({ preventScroll: true }); }
     else { goTo($("#filters")); const t = [...fb.querySelectorAll("button")].find(x => x.textContent === level); if (t) t.focus({ preventScroll: true }); }
   });
-})();
+});
 
 /* ---------- Chiffres clés ---------- */
 let VCNT = 0;
@@ -422,12 +442,13 @@ function applyProfile(p) {
   if (ps[1] && typeof p.about2 === "string" && p.about2.trim()) setFacts(ps[1], p.about2);
   if ("youtube" in p) {
     const ul = $(".social"); ul.innerHTML = "";
-    [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin]].forEach(([n, u]) => {
+    [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin], ["Email", /^[^\s@]+@[^\s@]+$/.test(String(p.email || "").trim()) ? "mailto:" + String(p.email).trim() : ""]].forEach(([n, u]) => {
       u = String(u || "").trim();
-      if (!u || !u.startsWith("https://")) return;
+      if (!u || !(u.startsWith("https://") || u.startsWith("mailto:"))) return;
       const li = document.createElement("li"), a = document.createElement("a");
       a.href = u; a.dataset.net = n;
-      { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
+      if (n === "Email") a.textContent = n;
+      else { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
       li.appendChild(a); ul.appendChild(li);
     });
   }

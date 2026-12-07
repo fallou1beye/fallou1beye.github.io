@@ -17,7 +17,7 @@ content:
     fields:
       - name: whatsapp
         label: Numéro WhatsApp pour les commandes
-        description: "Ex. : 77 123 45 67. Jamais affiché sur le site. Vide : les commandes partent par e-mail."
+        description: "Ex. : 77 123 45 67. Vide : les commandes partent par e-mail."
         type: string
       - name: wave
         label: Numéro Wave
@@ -167,7 +167,7 @@ content:
         description: "Une information par ligne. « Libellé : texte » met le libellé en gras."
         type: text
       - name: email
-        label: E-mail (jamais affiché sur le site)
+        label: E-mail (bouton « Email » ; l’adresse n’est pas écrite sur la page)
         type: string
       - name: youtube
         label: Lien YouTube

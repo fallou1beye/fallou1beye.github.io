@@ -130,16 +130,17 @@ test("liens des réseaux : TikTok et LinkedIn seulement", async ({ page }) => {
   await expect(social.getByRole("link", { name: /TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@sen_maths");
   await expect(social.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/falloubeye");
   await expect(social.getByRole("link", { name: /YouTube|Instagram/ })).toHaveCount(0);
+  // bouton « Email » : l'adresse est dans le lien, pas dans le texte
+  await expect(social.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", /^mailto:\S+@\S+$/);
 });
 
-test("l'adresse e-mail n'est affichée sur aucune page et le pied de page est court", async ({ page }) => {
+test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est court", async ({ page }) => {
   for (const u of ["/", "/cours.html", "/manuels.html"]) {
     await page.goto(u);
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
-    await expect(page.locator('a[href^="mailto:"]'), u).toHaveCount(0);
     await expect(page.locator("footer"), u).toHaveText("© 2026 Fallou BÉYE. Cours en ligne en accès libre.");
-    await expect(page.locator("header nav").getByRole("link", { name: "Manuels PDF" }), u).toHaveAttribute("href", "manuels.html");
+    await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
 
@@ -231,7 +232,9 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
   await expect(facts.locator("strong")).toHaveText("Thèse :");
   await expect(facts).toContainText("Ligne sans libellé");
   const social = page.locator(".social a");
-  await expect(social).toHaveCount(1); // lien vide masqué, lien non https refusé, e-mail jamais affiché
+  await expect(social).toHaveCount(2); // lien vide masqué, lien non https refusé
+  await expect(social.last()).toHaveText("Email");
+  await expect(social.last()).toHaveAttribute("href", "mailto:test@example.org");
   await expect(social.first()).toHaveAttribute("href", "https://www.youtube.com/@test");
   await expect(page.locator("#videos .vid")).toHaveCount(1);
   await expect(page.locator("#videos .vid")).toContainText("4 min · L2");
@@ -292,14 +295,15 @@ test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", 
 test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#manuels, #shopGrid, #filters")).toHaveCount(0);
-  await page.locator("header nav").getByRole("link", { name: "Manuels PDF" }).click({ force: true });
+  await page.locator("#manBtn").click();
+  await page.locator("#manMenu").getByRole("link", { name: "Tous les manuels" }).click();
   await expect(page).toHaveURL(/manuels\.html$/);
   await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
-  await expect(page.locator("header nav").getByRole("link", { name: "Manuels PDF" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#manBtn")).toHaveClass(/\bon\b/);
   // depuis le cours d'une classe, le lien du pack mène à la bonne classe sur la page Manuels
   await page.goto("/cours.html");
   await openClass(page, "Collège", "4e");
-  await expect(page.locator("#pdfNum .buy .link-cta")).toHaveAttribute("href", "manuels.html#m-4e");
+  await expect(page.locator("#pdfNum .buy .link-cta")).toHaveAttribute("href", "manuels.html?classe=4e");
   await expect(page.locator("#courseNum .cnote a")).toHaveAttribute("href", "manuels.html");
 });
 
@@ -443,4 +447,32 @@ test("page Manuels : pas de débordement sur petit écran", async ({ page }) => 
   await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(sw).toBeLessThanOrEqual(0);
+});
+
+test("menu « Manuels PDF » : une classe n'affiche que ses manuels", async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.locator("#manBtn").click();
+  await page.locator("#manMenu").getByRole("link", { name: "6e", exact: true }).click();
+  await expect(page).toHaveURL(/manuels\.html\?classe=6e$/);
+  const shops = page.locator("#shopGrid .shop");
+  await expect(shops).toHaveCount(1);
+  await expect(shops.first()).toContainText("Classe de 6e");
+  await expect(page.locator("#shopFilters [aria-pressed=true]")).toHaveText("6e");
+  await expect(page).toHaveTitle("Manuels PDF 6e – Fallou BÉYE");
+  // sur la page des manuels, le menu filtre sur place
+  await page.locator("#manBtn").click();
+  await page.locator("#manMenu").getByRole("link", { name: "3e", exact: true }).click();
+  await expect(page).toHaveURL(/\?classe=3e$/);
+  await expect(shops).toHaveCount(1);
+  await expect(shops.first()).toContainText("Classe de 3e");
+  // les boutons de la page aussi ; « Toutes les classes » remet le pack complet
+  await page.locator("#shopFilters").getByRole("button", { name: "Toutes les classes" }).click();
+  await expect(shops).toHaveCount(5);
+  await expect(page).toHaveURL(/manuels\.html$/);
+  await page.locator("#shopFilters").getByRole("button", { name: "5e", exact: true }).click();
+  await expect(shops).toHaveCount(1);
+  await expect(page.locator("#shopFilters").getByRole("button", { name: "5e", exact: true })).toBeFocused();
+  expect(errors).toEqual([]);
 });

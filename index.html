@@ -58,7 +58,15 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           </div>
         </div>
       </li>
-      <li><a href="manuels.html">Manuels PDF</a></li>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="manBtn" aria-expanded="false" aria-controls="manMenu" data-target="#manuels">Manuels PDF<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel dd1" id="manMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="manuels.html" data-mcls="">Tous les manuels</a>
+            <ul aria-label="Manuels par classe"><li><a href="manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
+          </div>
+        </div>
+      </li>
       <li><a href="#videos">Vidéos</a></li>
       <li><a href="#reseaux">Réseaux</a></li>
       <li><a class="cta" href="#reseaux">Contact</a></li>
@@ -140,6 +148,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   <ul class="social">
     <li><a href="https://www.tiktok.com/@sen_maths" data-net="TikTok" target="_blank" rel="noopener">TikTok<span class="sr"> (nouvel onglet)</span></a></li>
     <li><a href="https://www.linkedin.com/in/falloubeye" data-net="LinkedIn" target="_blank" rel="noopener">LinkedIn<span class="sr"> (nouvel onglet)</span></a></li>
+    <li><a href="mailto:fallou1.beye@uadb.edu.sn" data-net="Email">Email</a></li>
   </ul>
 </section>
 </main>

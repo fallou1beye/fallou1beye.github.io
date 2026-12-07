@@ -115,6 +115,7 @@ main:focus{outline:none}
 .dd.open .ddpanel,html:not(.js) .dd:hover .ddpanel,html:not(.js) .dd:focus-within .ddpanel{visibility:visible;opacity:1;transform:translate(-50%,0)}
 /* pont invisible entre « Cours » et le panneau : le survol ne se perd pas dans l'espace */
 .ddpanel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--s-3) + 4px)}
+.ddpanel.dd1{width:min(17rem,calc(100vw - 2rem));grid-template-columns:1fr}
 .ddcol{display:flex;flex-direction:column;gap:var(--s-2);min-width:0}
 .bar nav .ddlv{min-height:44px;padding:0 var(--s-2);font-family:var(--font-math,inherit);font-size:1.05rem;font-weight:700;color:var(--mark)}
 .bar nav .ddlv:hover{text-decoration:underline;text-underline-offset:4px}
@@ -255,7 +256,7 @@ main:focus{outline:none}
 .shop.best{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.shop.best p{margin:0}.shop.best .btn{align-self:flex-start}
 .howh{margin:var(--s-6) 0 var(--s-3)}
 .sec>h2.howh{font-size:1.45rem;letter-spacing:0}.sec>h2.howh::after{display:none}
-.shop-page{padding-top:var(--s-6)}.shop-page .eyebrow a{color:inherit}.shop:target{outline:2px solid var(--accent);outline-offset:3px}
+.shop-page{padding-top:var(--s-6)}#shopFilters{margin:0 0 var(--s-5)}.shop-page .eyebrow a{color:inherit}.shop:target{outline:2px solid var(--accent);outline-offset:3px}
 .how{margin:0;padding-left:1.4em;display:grid;gap:var(--s-2);max-width:60ch}
 .doc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin-top:auto;padding-top:var(--s-2)}.doc-actions .link-cta{align-self:auto}
 
