@@ -15,6 +15,13 @@ content:
     type: file
     path: donnees/boutique.json
     fields:
+      - name: classes_pack_complet
+        label: Classes comprises dans le pack complet
+        description: "Ex. : 6e, 5e, 4e, 3e (collège). Vide : tous les manuels."
+        type: select
+        options:
+          multiple: true
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
       - name: lien_pack_complet
         label: Lien Chariow du pack complet
         description: "Adresse de la page du produit sur Chariow (https://…). Vide : commande par WhatsApp."

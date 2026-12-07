@@ -147,6 +147,8 @@ function setShopCls(c) {
   if (location.search !== q) history.replaceState(null, "", location.pathname + q);
 }
 const packLink = c => { const p = Array.isArray(SHOP.packs_classe) && SHOP.packs_classe.find(x => x && x.classe === c); return p ? p.lien : ""; };
+/* Manuels du pack complet : classes de « classes_pack_complet » (par défaut, tous) */
+const packComplet = () => { const c = Array.isArray(SHOP.classes_pack_complet) && SHOP.classes_pack_complet.length ? SHOP.classes_pack_complet : null; return c ? SHOP.manuels.filter(m => c.includes(m.classe)) : SHOP.manuels; };
 function renderShop() {
   const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
   const all = [...new Set(SHOP.manuels.map(m => m.classe))];
@@ -164,7 +166,11 @@ function renderShop() {
       + L.map(m => `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn", m.lien)}</span></li>`).join("")
       + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
   }).join("")
-    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><div class="cover-strip" aria-hidden="true">${SHOP.manuels.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>` : "");
+    + (() => {
+      const PC = packComplet(); if (SHOPCLS || !SHOP.prix_pack_complet || PC.length <= 2) return "";
+      const de = PC[0].classe, a = PC[PC.length - 1].classe, n = PC.length;
+      return `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><div class="cover-strip" aria-hidden="true">${PC.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${n} manuels, de la ${esc(de)} à la ${esc(a)}.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + n + " manuels, " + de + " à " + a + ")", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>`;
+    })();
   g.querySelectorAll("img.cover, img.mini").forEach(i => i.addEventListener("error", () => i.remove(), { once: true }));
   if (how) {
     /* Tout est en vente sur Chariow : achat direct ; sinon (ou en partie) commande par WhatsApp */

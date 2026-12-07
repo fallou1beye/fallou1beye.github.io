@@ -115,6 +115,7 @@ main:focus{outline:none}
 .dd.open .ddpanel,html:not(.js) .dd:hover .ddpanel,html:not(.js) .dd:focus-within .ddpanel{visibility:visible;opacity:1;transform:translate(-50%,0)}
 /* pont invisible entre « Cours » et le panneau : le survol ne se perd pas dans l'espace */
 .ddpanel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--s-3) + 4px)}
+.ddsub{margin:var(--s-2) 0 0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .ddpanel.dd1{width:min(17rem,calc(100vw - 2rem));grid-template-columns:1fr}
 .ddcol{display:flex;flex-direction:column;gap:var(--s-2);min-width:0}
 .bar nav .ddlv{min-height:44px;padding:0 var(--s-2);font-family:var(--font-math,inherit);font-size:1.05rem;font-weight:700;color:var(--mark)}
@@ -256,7 +257,7 @@ main:focus{outline:none}
 .shop-list.docs li{flex-direction:column;align-items:stretch;justify-content:flex-start;border-bottom:0;padding-bottom:0}
 .shop-list.docs li>span:not(.shop-buy){flex:0 0 auto}.shop-list.docs .cover{margin-bottom:var(--s-2)}.shop-list.docs .shop-buy{flex-wrap:wrap;justify-content:space-between;white-space:normal;margin-top:auto}
 .cover{display:block;width:100%;height:auto;aspect-ratio:423/600;object-fit:cover;border-radius:6px;border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.14);background:var(--surface)}
-.cover-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.cover-strip .mini{display:block;width:100%;height:auto;aspect-ratio:423/600;border-radius:3px;border:1px solid var(--border)}
+.cover-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:4px}.cover-strip .mini{display:block;width:100%;height:auto;aspect-ratio:423/600;border-radius:3px;border:1px solid var(--border)}
 .shop-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);margin-top:auto}
 .shop.best{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.shop.best p{margin:0}.shop.best .btn{align-self:flex-start}
 .howh{margin:var(--s-6) 0 var(--s-3)}
