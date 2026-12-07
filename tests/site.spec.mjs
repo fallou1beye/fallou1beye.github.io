@@ -231,12 +231,15 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
   expect((await request.get("/pdfs/maths-3e-activites-numeriques.pdf")).status()).toBe(404);
 });
 
-test("section Manuels : prix, packs et commande WhatsApp avec message prérempli", async ({ page }) => {
+test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", async ({ page }) => {
+  const errors = watch(page);
   await page.route("**/donnees/boutique.json", async r => {
     const j = await (await r.fetch()).json();
     r.fulfill({ json: Object.assign(j, { whatsapp: "77 123 45 67", wave: "771234567", orange_money: "" }) });
   });
-  await page.goto("/");
+  await page.goto("/manuels.html");
+  await expect(page).toHaveTitle(/Manuels PDF/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manuels PDF");
   const shop = page.locator("#manuels");
   await expect(shop.locator(".shop")).toHaveCount(5); // 4 classes + pack complet
   await expect(shop.locator(".shop.best")).toContainText("10 000 F CFA");
@@ -248,10 +251,27 @@ test("section Manuels : prix, packs et commande WhatsApp avec message prérempli
   await expect(first).toHaveAttribute("target", "_blank");
   await expect(page.locator("#shopHow")).toContainText("Wave au 77 123 45 67");
   await expect(page.locator("#shopHow")).not.toContainText("Orange Money au");
+  await expect(page.locator("#m-6e")).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
+test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#manuels, #shopGrid")).toHaveCount(0);
+  await page.locator("header nav").getByRole("link", { name: "Manuels" }).click({ force: true });
+  await expect(page).toHaveURL(/manuels\.html$/);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
+  await expect(page.locator("header nav").getByRole("link", { name: "Manuels" })).toHaveAttribute("aria-current", "page");
+  // depuis le cours d'une classe, le lien du pack mène à la bonne classe sur la page Manuels
+  await page.goto("/");
+  await openClass(page, "Collège", "4e");
+  await expect(page.locator("#pdfNum .buy .link-cta")).toHaveAttribute("href", "manuels.html#m-4e");
+  await expect(page.locator("#courseNum .cnote a")).toHaveAttribute("href", "manuels.html");
 });
 
 test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/manuels.html");
   await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
   const href = await page.locator("#manuels").getByRole("link", { name: /Commander/ }).first().getAttribute("href");
   expect(href).toMatch(/^https:\/\/wa\.me\/221\d{9}\?text=/);
@@ -381,4 +401,12 @@ test("cibles tactiles de 44 px minimum sur mobile", async ({ page }) => {
     .map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim() || e.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height) }; })
     .filter(x => x.w < 44 || x.h < 44));
   expect(small).toEqual([]);
+});
+
+test("page Manuels : pas de débordement sur petit écran", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/manuels.html");
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(sw).toBeLessThanOrEqual(0);
 });

@@ -125,14 +125,14 @@ function buyCard(m) {
   const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
   return `<div class="card buy"><div class="buy-info"><p class="kicker">Manuel PDF</p><h4>${esc(mTitle(m))}</h4><p class="meta">${esc(mMeta(m))}</p></div>`
     + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel)}`
-    + (both ? `<a class="link-cta" href="#manuels">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
+    + (both ? `<a class="link-cta" href="manuels.html#m-${esc(m.classe.replace(/\s+/g, "-"))}">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
 }
 function renderShop() {
   const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
   const classes = [...new Set(SHOP.manuels.map(m => m.classe))];
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
-    return `<article class="card shop"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
+    return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
       + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn")}</span></li>`).join("")
       + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe)}</div>` : "") + `</article>`;
   }).join("")
@@ -161,6 +161,7 @@ function syncClass() {
   }
 }
 function render() {
+  if (!fb) return; /* page sans filtres (ex. manuels.html) */
   /* I4 : mémorise le bouton qui avait le focus pour le lui rendre après reconstruction */
   const a = document.activeElement, keep = a && fb.contains(a) ? a.textContent : null;
   fb.innerHTML = "";
@@ -188,7 +189,8 @@ render();
 (() => {
   /* Manifeste léger : le contenu de chaque classe est dans courses/<classe>.js,
      chargé seulement quand l'élève choisit sa classe. Les corrigés sont dans les manuels PDF. */
-  const INDEX = JSON.parse($("#courseIndex").textContent);
+  const ci = $("#courseIndex"); if (!ci) return;
+  const INDEX = JSON.parse(ci.textContent);
   const loading = {};
   window.COURSES = window.COURSES || {};
   const loadScript = src => new Promise((ok, ko) => {
@@ -236,7 +238,7 @@ render();
       const d = window.COURSES[k] && window.COURSES[k][p];
       if (!d) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
       const note = document.createElement("p"); note.className = "cnote";
-      note.innerHTML = 'Cours et énoncés en accès libre. Les <strong>corrigés détaillés</strong> des exercices et des devoirs sont dans le <a href="#manuels">manuel PDF</a>.';
+      note.innerHTML = 'Cours et énoncés en accès libre. Les <strong>corrigés détaillés</strong> des exercices et des devoirs sont dans le <a href="manuels.html">manuel PDF</a>.';
       box.appendChild(note);
       (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html));
     });
@@ -452,12 +454,13 @@ getJSON("donnees/videos.json").then(a => {
     if (DB) DB.collection("docs").orderBy("order", "desc").onSnapshot(s => { LIVE = s.docs.map(x => Object.assign({ id: x.id }, x.data())); render(); updStats(); }, () => {});
   } catch (e) { DB = null; }
   if (ADMIN) { try { ASSETS = await claude.use("assets"); } catch (e) { ASSETS = null; } }
-  if (ADMIN && ASSETS && DB) $("#admin").hidden = false;
-  if (DB) siteInit();
+  if (ADMIN && ASSETS && DB && $("#admin")) $("#admin").hidden = false;
+  if (DB && $("#presentation")) siteInit();
   render();
 })();
 (() => {
   const fFile = $("#fFile"), fTitle = $("#fTitle"), fStatus = $("#fStatus"), fAdd = $("#fAdd"), fLevel = $("#fLevel"), fPart = $("#fPart");
+  if (!fAdd) return;
   fAdd.addEventListener("click", async () => {
     const f = fFile.files[0], t = fTitle.value.trim();
     if (!f || !t) { fStatus.textContent = "Choisis un fichier et écris un titre."; return; }
