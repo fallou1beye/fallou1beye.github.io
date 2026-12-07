@@ -2,24 +2,24 @@
   "whatsapp": "+221764407894",
   "wave": "",
   "orange_money": "",
-  "prix_manuel": 2000,
-  "prix_pack_classe": 3000,
-  "prix_pack_complet": 10000,
-  "lien_pack_complet": "",
+  "prix_manuel": 2500,
+  "prix_pack_classe": 4000,
+  "prix_pack_complet": 15000,
+  "lien_pack_complet": "https://svbzomyw.mychariow.market/prd_h4ol746u",
   "packs_classe": [
-    { "classe": "6e", "lien": "" },
-    { "classe": "5e", "lien": "" },
-    { "classe": "4e", "lien": "" },
-    { "classe": "3e", "lien": "" }
+    { "classe": "6e", "lien": "https://svbzomyw.mychariow.market/prd_prhretc5" },
+    { "classe": "5e", "lien": "https://svbzomyw.mychariow.market/prd_pd9wunn0" },
+    { "classe": "4e", "lien": "https://svbzomyw.mychariow.market/prd_gzvev3eq" },
+    { "classe": "3e", "lien": "https://svbzomyw.mychariow.market/prd_s24bm0sp" }
   ],
   "manuels": [
-    { "titre": "Maths 6e – activités numériques", "classe": "6e", "partie": "num", "pages": 125, "chapitres": 10, "lien": "" },
-    { "titre": "Maths 6e – activités géométriques", "classe": "6e", "partie": "geo", "pages": 123, "chapitres": 9, "lien": "" },
-    { "titre": "Maths 5e – activités numériques", "classe": "5e", "partie": "num", "pages": 145, "chapitres": 10, "lien": "" },
-    { "titre": "Maths 5e – activités géométriques", "classe": "5e", "partie": "geo", "pages": 116, "chapitres": 8, "lien": "" },
-    { "titre": "Maths 4e – activités numériques", "classe": "4e", "partie": "num", "pages": 94, "chapitres": 8, "lien": "" },
-    { "titre": "Maths 4e – activités géométriques", "classe": "4e", "partie": "geo", "pages": 145, "chapitres": 8, "lien": "" },
-    { "titre": "Maths 3e – activités numériques", "classe": "3e", "partie": "num", "pages": 98, "chapitres": 6, "lien": "" },
-    { "titre": "Maths 3e – activités géométriques", "classe": "3e", "partie": "geo", "pages": 103, "chapitres": 7, "lien": "" }
+    { "titre": "Maths 6e – activités numériques", "classe": "6e", "partie": "num", "pages": 125, "chapitres": 10, "lien": "https://svbzomyw.mychariow.market/prd_mfm90dz7" },
+    { "titre": "Maths 6e – activités géométriques", "classe": "6e", "partie": "geo", "pages": 123, "chapitres": 9, "lien": "https://svbzomyw.mychariow.market/prd_e2dwy6ps" },
+    { "titre": "Maths 5e – activités numériques", "classe": "5e", "partie": "num", "pages": 145, "chapitres": 10, "lien": "https://svbzomyw.mychariow.market/prd_ql3takm1" },
+    { "titre": "Maths 5e – activités géométriques", "classe": "5e", "partie": "geo", "pages": 116, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_9yyn13gl" },
+    { "titre": "Maths 4e – activités numériques", "classe": "4e", "partie": "num", "pages": 94, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_ng7c1e9u" },
+    { "titre": "Maths 4e – activités géométriques", "classe": "4e", "partie": "geo", "pages": 145, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_5z3hcjt2" },
+    { "titre": "Maths 3e – activités numériques", "classe": "3e", "partie": "num", "pages": 98, "chapitres": 6, "lien": "https://svbzomyw.mychariow.market/prd_hok7qbpe" },
+    { "titre": "Maths 3e – activités géométriques", "classe": "3e", "partie": "geo", "pages": 103, "chapitres": 7, "lien": "https://svbzomyw.mychariow.market/prd_zjpn782y" }
   ]
 }

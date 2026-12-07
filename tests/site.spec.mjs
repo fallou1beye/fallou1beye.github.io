@@ -245,7 +245,7 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
 
 test("le manuel PDF de la classe se commande en bas du programme (sans téléchargement gratuit)", async ({ page, request }) => {
   await page.route("**/donnees/boutique.json", async r => {
-    const j = await (await r.fetch()).json();
+    const j = await (await r.fetch()).json(); j.manuels.forEach(m => { m.lien = ""; }); j.packs_classe.forEach(p => { p.lien = ""; }); j.lien_pack_complet = ""; 
     r.fulfill({ json: Object.assign(j, { whatsapp: "" }) });
   });
   await page.goto("/cours.html");
@@ -253,7 +253,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
   const buy = page.locator("#pdfNum .buy");
   await expect(buy).toContainText("Maths 3e – activités numériques");
-  await expect(buy.locator(".price")).toHaveText("2 000 F CFA");
+  await expect(buy.locator(".price")).toHaveText("2 500 F CFA");
   // sans numéro WhatsApp renseigné, la commande part par e-mail
   const order = buy.getByRole("link", { name: /Commander/ });
   await expect(order).toHaveAttribute("href", /^mailto:fallou1\.beye@uadb\.edu\.sn\?subject=Commande/);
@@ -270,7 +270,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
 test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", async ({ page }) => {
   const errors = watch(page);
   await page.route("**/donnees/boutique.json", async r => {
-    const j = await (await r.fetch()).json();
+    const j = await (await r.fetch()).json(); j.manuels.forEach(m => { m.lien = ""; }); j.packs_classe.forEach(p => { p.lien = ""; }); j.lien_pack_complet = ""; 
     r.fulfill({ json: Object.assign(j, { whatsapp: "77 123 45 67", wave: "771234567", orange_money: "" }) });
   });
   await page.goto("/manuels.html");
@@ -278,12 +278,12 @@ test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manuels PDF");
   const shop = page.locator("#manuels");
   await expect(shop.locator(".shop")).toHaveCount(5); // 4 classes + pack complet
-  await expect(shop.locator(".shop.best")).toContainText("10 000 F CFA");
-  await expect(shop.locator(".shop").first()).toContainText("3 000 F CFA");
+  await expect(shop.locator(".shop.best")).toContainText("15 000 F CFA");
+  await expect(shop.locator(".shop").first()).toContainText("4 000 F CFA");
   const first = shop.getByRole("link", { name: /Commander : Maths 6e – activités numériques/ });
   const href = await first.getAttribute("href");
   expect(href.startsWith("https://wa.me/221771234567?text=")).toBe(true);
-  expect(decodeURIComponent(href.split("text=")[1])).toContain("Maths 6e – activités numériques (2 000 F CFA)");
+  expect(decodeURIComponent(href.split("text=")[1])).toContain("Maths 6e – activités numériques (2 500 F CFA)");
   await expect(first).toHaveAttribute("target", "_blank");
   await expect(page.locator("#shopHow")).toContainText("Wave au 77 123 45 67");
   await expect(page.locator("#shopHow")).not.toContainText("Orange Money au");
@@ -308,6 +308,9 @@ test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", a
 });
 
 test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page", async ({ page }) => {
+  await page.route("**/donnees/boutique.json", async r => {
+    const j = await (await r.fetch()).json(); j.manuels.forEach(m => { m.lien = ""; }); j.packs_classe.forEach(p => { p.lien = ""; }); j.lien_pack_complet = ""; r.fulfill({ json: j });
+  });
   await page.goto("/manuels.html");
   await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
   const href = await page.locator("#manuels").getByRole("link", { name: /Commander/ }).first().getAttribute("href");
@@ -501,10 +504,23 @@ test("Chariow : un lien rempli remplace « Commander » par « Acheter » (paiem
   await expect(page.locator("#pdfNum .buy").getByRole("link", { name: /Acheter/ })).toHaveAttribute("href", "https://exemple.mychariow.shop/prd_4");
   // 2) un seul lien, et un lien dangereux refusé : le reste se commande par WhatsApp
   await page.unrouteAll();
-  await shopWith(j => { j.manuels[0].lien = "https://exemple.mychariow.shop/prd_0"; j.manuels[1].lien = "javascript:alert(1)"; });
+  await shopWith(j => { j.manuels.forEach(m => { m.lien = ""; }); j.packs_classe.forEach(p => { p.lien = ""; }); j.lien_pack_complet = ""; j.manuels[0].lien = "https://exemple.mychariow.shop/prd_0"; j.manuels[1].lien = "javascript:alert(1)"; });
   await page.goto("/manuels.html?classe=6e");
   await expect(page.locator("#shopGrid").getByRole("link", { name: /^Acheter/ })).toHaveCount(1);
   await expect(page.getByRole("link", { name: /Commander : Maths 6e – activités géométriques/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expect(page.locator("#shopHow")).toContainText("Bouton « Acheter »");
   await expect(page.locator("#shopHow")).toContainText("Bouton « Commander »");
+});
+
+test("boutique réelle : tous les manuels et packs s'achètent sur Chariow", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/manuels.html");
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
+  await expect(page.locator("#shopGrid").getByRole("link", { name: /^Commander/ })).toHaveCount(0);
+  const buys = page.locator("#shopGrid").getByRole("link", { name: /^Acheter/ });
+  await expect(buys).toHaveCount(13); // 8 manuels + 4 packs de classe + pack complet
+  for (const h of await buys.evaluateAll(a => a.map(x => x.href))) expect(h).toMatch(/^https:\/\/svbzomyw\.mychariow\.market\/prd_[a-z0-9]+$/);
+  await expect(page.locator(".shop.best")).toContainText("15 000 F CFA");
+  await expect(page.locator("#shopHow")).toContainText("Wave, Orange Money ou carte");
+  expect(errors).toEqual([]);
 });
