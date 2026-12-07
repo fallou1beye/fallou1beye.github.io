@@ -182,6 +182,15 @@ function render() {
   }
   if (keep) { const t = [...fb.querySelectorAll("button")].find(b => b.textContent === keep); if (t) t.focus({ preventScroll: true }); }
   syncClass();
+  /* chaque classe a sa propre adresse, à partager ou à mettre en favori */
+  const q = sub ? "?classe=" + encodeURIComponent(sub).replace(/%20/g, "+") : level ? "?niveau=" + encodeURIComponent(level) : "";
+  if (location.search !== q) history.replaceState(null, "", location.pathname + q + location.hash);
+  document.title = (sub ? "Cours de maths " + sub : level ? "Cours de maths : " + level : "Cours de maths") + " – Fallou BÉYE";
+}
+if (fb) {
+  const q = new URLSearchParams(location.search), c = q.get("classe"), n = q.get("niveau");
+  const cy = Object.keys(CYC).find(k => CYC[k].includes(c));
+  if (cy) { level = cy; sub = c; } else if (CYC[n]) level = n;
 }
 render();
 
@@ -207,6 +216,12 @@ render();
     .then(() => MathJax.startup.promise).catch(e => { mjx = null; throw e; }));
   let n = 0; for (const c in INDEX) n += INDEX[c].length;
   window.COURSE_N = n;
+  /* Classes disponibles en ligne, affichées sur les cartes de niveau de l'accueil */
+  $$("[data-info]").forEach(el => {
+    const on = CYC[el.dataset.info].filter(c => INDEX[c]);
+    if (on.length) el.textContent = "Cours en ligne : " + frList(on);
+  });
+  if (!fb) return; /* pas de cours sur cette page */
   const typeset = x => loadMathJax().then(() => MathJax.typesetPromise([x])).catch(() => x.classList.add("nomath"));
   function mk(box, title, html) {
     const d = document.createElement("details"); d.className = "chap";
@@ -254,11 +269,6 @@ render();
       boxes.num.querySelector("button").onclick = () => window.buildCourses();
     });
   };
-  /* Classes disponibles en ligne, affichées sur les cartes de niveau */
-  $$("[data-info]").forEach(el => {
-    const on = CYC[el.dataset.info].filter(c => INDEX[c]);
-    if (on.length) el.textContent = "Cours en ligne : " + frList(on);
-  });
   /* Le cours a pu être choisi avant le chargement de ce bloc */
   if (sub && builtFor === sub) window.buildCourses();
 })();
@@ -286,7 +296,8 @@ render();
   };
   dd.addEventListener("click", e => {
     const a = e.target.closest("a"); if (!a) return;
-    e.preventDefault(); set(false);
+    set(false); if (!fb) return; /* autre page : le lien ouvre cours.html */
+    e.preventDefault();
     const cls = a.dataset.cls || "", cyc = a.dataset.cycGo || Object.keys(CYC).find(k => CYC[k].includes(cls));
     if (!cyc) return;
     level = cyc; sub = cls; render();
@@ -294,14 +305,6 @@ render();
     else { goTo($("#filters")); const t = [...fb.querySelectorAll("button")].find(x => x.textContent === level); if (t) t.focus({ preventScroll: true }); }
   });
 })();
-
-/* ---------- Cartes de niveau du héros ---------- */
-$$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
-  level = b.dataset.cyc; sub = ""; render();
-  $("#filters").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" });
-  const t = [...fb.querySelectorAll("button")].find(x => x.textContent === level);
-  if (t) t.focus({ preventScroll: true });
-}));
 
 /* ---------- Chiffres clés ---------- */
 let VCNT = 0;
@@ -419,13 +422,12 @@ function applyProfile(p) {
   if (ps[1] && typeof p.about2 === "string" && p.about2.trim()) setFacts(ps[1], p.about2);
   if ("youtube" in p) {
     const ul = $(".social"); ul.innerHTML = "";
-    [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin], ["E-mail", p.email ? "mailto:" + String(p.email).trim() : ""]].forEach(([n, u]) => {
+    [["YouTube", p.youtube], ["Instagram", p.instagram], ["TikTok", p.tiktok], ["LinkedIn", p.linkedin]].forEach(([n, u]) => {
       u = String(u || "").trim();
-      if (!u || !(u.startsWith("https://") || u.startsWith("mailto:"))) return;
+      if (!u || !u.startsWith("https://")) return;
       const li = document.createElement("li"), a = document.createElement("a");
       a.href = u; a.dataset.net = n;
-      if (n === "E-mail") a.textContent = u.slice(7);
-      else { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
+      { a.textContent = n; a.target = "_blank"; a.rel = "noopener"; const s = document.createElement("span"); s.className = "sr"; s.textContent = " (nouvel onglet)"; a.appendChild(s); }
       li.appendChild(a); ul.appendChild(li);
     });
   }

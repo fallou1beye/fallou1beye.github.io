@@ -42,23 +42,23 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
     <ul>
       <li><a href="#recherche">Recherche</a></li>
       <li class="dd">
-        <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#ressources">Cours<span class="chev" aria-hidden="true"></span></button>
+        <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#cours">Cours<span class="chev" aria-hidden="true"></span></button>
         <div class="ddpanel" id="coursMenu">
           <div class="ddcol">
-            <a class="ddlv" href="#ressources" data-cyc-go="Collège">Collège</a>
-            <ul aria-label="Classes du collège"><li><a href="#ressources" data-cls="6e">6e</a></li><li><a href="#ressources" data-cls="5e">5e</a></li><li><a href="#ressources" data-cls="4e">4e</a></li><li><a href="#ressources" data-cls="3e">3e</a></li></ul>
+            <a class="ddlv" href="cours.html?niveau=Collège" data-cyc-go="Collège">Collège</a>
+            <ul aria-label="Classes du collège"><li><a href="cours.html?classe=6e" data-cls="6e">6e</a></li><li><a href="cours.html?classe=5e" data-cls="5e">5e</a></li><li><a href="cours.html?classe=4e" data-cls="4e">4e</a></li><li><a href="cours.html?classe=3e" data-cls="3e">3e</a></li></ul>
           </div>
           <div class="ddcol">
-            <a class="ddlv" href="#ressources" data-cyc-go="Lycée">Lycée</a>
-            <ul aria-label="Classes du lycée"><li><a href="#ressources" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="#ressources" data-cls="1ère S">1ère&nbsp;S</a></li><li><a href="#ressources" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+            <a class="ddlv" href="cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
+            <ul aria-label="Classes du lycée"><li><a href="cours.html?classe=2nde+S" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="cours.html?classe=1ère+S" data-cls="1ère S">1ère&nbsp;S</a></li><li><a href="cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
           </div>
           <div class="ddcol">
-            <a class="ddlv" href="#ressources" data-cyc-go="Université">Université</a>
-            <ul aria-label="Classes de l’université"><li><a href="#ressources" data-cls="L1">L1</a></li><li><a href="#ressources" data-cls="L2">L2</a></li><li><a href="#ressources" data-cls="L3">L3</a></li><li><a href="#ressources" data-cls="M1">M1</a></li><li><a href="#ressources" data-cls="M2">M2</a></li></ul>
+            <a class="ddlv" href="cours.html?niveau=Université" data-cyc-go="Université">Université</a>
+            <ul aria-label="Classes de l’université"><li><a href="cours.html?classe=L1" data-cls="L1">L1</a></li><li><a href="cours.html?classe=L2" data-cls="L2">L2</a></li><li><a href="cours.html?classe=L3" data-cls="L3">L3</a></li><li><a href="cours.html?classe=M1" data-cls="M1">M1</a></li><li><a href="cours.html?classe=M2" data-cls="M2">M2</a></li></ul>
           </div>
         </div>
       </li>
-      <li><a href="manuels.html">Manuels</a></li>
+      <li><a href="manuels.html">Manuels PDF</a></li>
       <li><a href="#videos">Vidéos</a></li>
       <li><a href="#reseaux">Réseaux</a></li>
       <li><a class="cta" href="#reseaux">Contact</a></li>
@@ -76,7 +76,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
     <p class="eyebrow">Doctorant en mathématiques · Sénégal</p>
     <h1><span>Les maths,</span> <mark>partout et pour tous.</mark></h1>
     <p class="lead">Je suis Fallou BÉYE, doctorant en mathématiques et chargé de travaux dirigés à l’Université Alioune Diop de Bambey et à l’Université Amadou Mahtar Mbow. Ma recherche porte sur l’analyse non linéaire et l’optimisation de forme.</p>
-    <div class="actions"><a class="btn btn-primary" href="#ressources">Accéder aux cours</a><a class="btn btn-ghost" href="manuels.html">Manuels PDF</a></div>
+    <div class="actions"><a class="btn btn-primary" href="cours.html">Accéder aux cours</a><a class="btn btn-ghost" href="manuels.html">Manuels PDF</a></div>
   </div>
   <div class="stage">
     <div class="card demo">
@@ -91,9 +91,9 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
       <div class="read"><span>P² / (4πA) = <output id="ratio" for="opt">1,39</output></span><span id="verdict">Minimum possible : 1 (le disque)</span></div>
     </div>
     <div class="levels">
-      <div class="card lv"><span class="ico" aria-hidden="true">△</span><strong>Collège</strong><p data-info="Collège">De la 6e à la 3e</p><button type="button" class="btn" data-cyc="Collège" aria-label="Voir les classes : Collège">Voir les classes</button></div>
-      <div class="card lv"><span class="ico" aria-hidden="true">ƒ</span><strong>Lycée</strong><p data-info="Lycée">De la 2nde&nbsp;S à la Tle&nbsp;S</p><button type="button" class="btn" data-cyc="Lycée" aria-label="Voir les classes : Lycée">Voir les classes</button></div>
-      <div class="card lv"><span class="ico" aria-hidden="true">∫</span><strong>Université</strong><p data-info="Université">De la L1 au M2</p><button type="button" class="btn" data-cyc="Université" aria-label="Voir les classes : Université">Voir les classes</button></div>
+      <div class="card lv"><span class="ico" aria-hidden="true">△</span><strong>Collège</strong><p data-info="Collège">De la 6e à la 3e</p><a class="btn" href="cours.html?niveau=Collège" aria-label="Voir les classes : Collège">Voir les classes</a></div>
+      <div class="card lv"><span class="ico" aria-hidden="true">ƒ</span><strong>Lycée</strong><p data-info="Lycée">De la 2nde&nbsp;S à la Tle&nbsp;S</p><a class="btn" href="cours.html?niveau=Lycée" aria-label="Voir les classes : Lycée">Voir les classes</a></div>
+      <div class="card lv"><span class="ico" aria-hidden="true">∫</span><strong>Université</strong><p data-info="Université">De la L1 au M2</p><a class="btn" href="cours.html?niveau=Université" aria-label="Voir les classes : Université">Voir les classes</a></div>
     </div>
   </div>
 </div>
@@ -126,43 +126,6 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   </div>
 </section>
 
-<section id="ressources" class="sec" aria-labelledby="t-ressources">
-  <h2 id="t-ressources">Ressources accessibles</h2>
-  <p class="intro">Cours et exercices en accès libre, conçus pour être lus avec un lecteur d’écran, imprimés en gros caractères ou adaptés à la dyslexie. Les corrigés détaillés sont dans les <a href="manuels.html">manuels PDF</a>.</p>
-  <div id="admin" class="card adm" hidden>
-    <h3>Espace d’ajout (visible seulement par toi)</h3>
-    <label for="fFile">Fichier PDF (20 Mo maximum)</label>
-    <input id="fFile" type="file" accept=".pdf,application/pdf">
-    <label for="fTitle">Titre</label>
-    <input id="fTitle" type="text" placeholder="Ex. : Fiche de TD n°3, suites numériques">
-    <label for="fLevel">Niveau</label>
-    <select id="fLevel"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1ère S</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
-    <label for="fPart">Cours</label>
-    <select id="fPart"><option value="num">Activités numériques</option><option value="geo">Activités géométriques</option></select>
-    <fieldset class="chk">
-      <legend>Accessibilité</legend>
-      <label><input type="checkbox" value="Lecteur d’écran">Lecteur d’écran</label>
-      <label><input type="checkbox" value="Gros caractères">Gros caractères</label>
-      <label><input type="checkbox" value="Police adaptée dyslexie">Police adaptée dyslexie</label>
-      <label><input type="checkbox" value="Braille">Braille</label>
-      <label><input type="checkbox" value="Formules en LaTeX">Formules en LaTeX</label>
-    </fieldset>
-    <div class="row"><button type="button" class="btn btn-primary" id="fAdd">Ajouter le PDF</button></div>
-    <p id="fStatus" class="meta" aria-live="polite"></p>
-  </div>
-  <div class="filters" id="filters"></div>
-  <p id="pickHint">Choisis un niveau (Collège, Lycée ou Université), puis ta classe.</p>
-  <div id="classPanel" hidden>
-    <h3 id="clsTitle">Classe</h3>
-    <div class="tabs" role="tablist" aria-label="Parties du cours">
-      <button type="button" class="chip tab" role="tab" id="tabNum" aria-selected="true" aria-controls="panNum">Activités numériques</button>
-      <button type="button" class="chip tab" role="tab" id="tabGeo" aria-selected="false" aria-controls="panGeo" tabindex="-1">Activités géométriques</button>
-    </div>
-    <div id="panNum" role="tabpanel" aria-labelledby="tabNum"><div id="courseNum"></div><div id="pdfNum"></div></div>
-    <div id="panGeo" role="tabpanel" aria-labelledby="tabGeo" hidden><div id="courseGeo"></div><div id="pdfGeo"></div></div>
-  </div>
-</section>
-
 <section id="videos" class="sec" aria-labelledby="t-videos">
   <h2 id="t-videos">Vidéos</h2>
   <p class="intro">Des capsules courtes, sous-titrées, avec transcription écrite.</p>
@@ -177,11 +140,10 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   <ul class="social">
     <li><a href="https://www.tiktok.com/@sen_maths" data-net="TikTok" target="_blank" rel="noopener">TikTok<span class="sr"> (nouvel onglet)</span></a></li>
     <li><a href="https://www.linkedin.com/in/falloubeye" data-net="LinkedIn" target="_blank" rel="noopener">LinkedIn<span class="sr"> (nouvel onglet)</span></a></li>
-    <li><a href="mailto:fallou1.beye@uadb.edu.sn">fallou1.beye@uadb.edu.sn</a></li>
   </ul>
 </section>
 </main>
-<footer><p>© 2026 Fallou BÉYE. Cours en ligne en accès libre. Manuels PDF réservés à l’usage personnel de l’acheteur : merci de ne pas les partager.</p></footer>
+<footer><p>© 2026 Fallou BÉYE. Cours en ligne en accès libre.</p></footer>
 </div>
 <button type="button" class="top" aria-label="Revenir en haut">↑</button>
 <script type="application/json" id="courseIndex">{"6e":["num","geo"],"3e":["num","geo"],"5e":["num","geo"],"4e":["num","geo"]}</script>

@@ -34,7 +34,7 @@ test("les chiffres clés ont leur valeur réelle sans animation", async ({ page 
 
 test("parcours : niveau → classe → chapitre avec formules, sans corrigé en ligne", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
   const chap = page.locator("#courseNum > details.chap").first();
@@ -73,7 +73,7 @@ test("menu mobile : ouverture, fermeture par Échap, liens utilisables", async (
 
 test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavier)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/cours.html");
   const btn = page.locator("#coursBtn"), menu = page.locator("#coursMenu");
   await expect(menu).toBeHidden();
   await btn.click();
@@ -91,6 +91,8 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
   await expect(page.locator("#clsTitle")).toBeFocused();
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/cours\.html\?classe=3e$/);
+  await expect(page).toHaveTitle("Cours de maths 3e – Fallou BÉYE");
   // choisir un niveau affiche ses classes
   await btn.click();
   await menu.getByRole("link", { name: "Lycée", exact: true }).click();
@@ -99,13 +101,13 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(page.locator("#classPanel")).toBeHidden();
   // un clic ailleurs referme le menu
   await btn.click();
-  await page.locator("h1").click();
+  await page.mouse.click(8, 780);
   await expect(menu).toBeHidden();
 });
 
 test("menu « Cours » : s'ouvre au survol de la souris sur ordinateur", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/cours.html");
   const btn = page.locator("#coursBtn"), menu = page.locator("#coursMenu");
   await btn.hover();
   await expect(menu).toBeVisible();
@@ -130,6 +132,34 @@ test("liens des réseaux : TikTok et LinkedIn seulement", async ({ page }) => {
   await expect(social.getByRole("link", { name: /YouTube|Instagram/ })).toHaveCount(0);
 });
 
+test("l'adresse e-mail n'est affichée sur aucune page et le pied de page est court", async ({ page }) => {
+  for (const u of ["/", "/cours.html", "/manuels.html"]) {
+    await page.goto(u);
+    await page.waitForLoadState("networkidle");
+    expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
+    await expect(page.locator('a[href^="mailto:"]'), u).toHaveCount(0);
+    await expect(page.locator("footer"), u).toHaveText("© 2026 Fallou BÉYE. Cours en ligne en accès libre.");
+    await expect(page.locator("header nav").getByRole("link", { name: "Manuels PDF" }), u).toHaveAttribute("href", "manuels.html");
+  }
+});
+
+test("chaque classe a sa propre adresse : cours.html?classe=…", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/cours.html?classe=4e");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cours de maths");
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de 4e");
+  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  await page.locator("#filters").getByRole("button", { name: "Lycée", exact: true }).click();
+  await expect(page).toHaveURL(/\?niveau=Lyc/);
+  await page.locator("#filters").getByRole("button", { name: "2nde S", exact: true }).click();
+  await expect(page).toHaveURL(/\?classe=2nde\+S$/);
+  await page.reload();
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de 2nde S");
+  await page.goto("/cours.html");
+  await expect(page.locator("#classPanel")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
@@ -143,6 +173,8 @@ test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await expect(page.locator("#mainNav")).toBeVisible();
   await page.locator("#coursBtn").click();
   await menu.getByRole("link", { name: "5e", exact: true }).click();
+  // depuis l'accueil, le lien ouvre la page des cours sur la bonne classe
+  await expect(page).toHaveURL(/cours\.html\?classe=5e$/);
   await expect(page.locator("#mainNav")).toBeHidden();
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 5e");
 });
@@ -164,6 +196,7 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
     { titre: "incomplet" }] }));
   await page.goto("/");
   await expect(page.locator("#stDocs")).toHaveText("19"); // 8 parties de cours + 8 manuels + 3 PDF valides
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "6e");
   const card = page.locator("#pdfNum .doc");
   await expect(card).toHaveCount(1);
@@ -181,7 +214,7 @@ test("la taille d'un PDF non renseignée s'affiche toute seule", async ({ page }
   await page.route("**/donnees/pdfs.json", r => r.fulfill({ json: [
     { fichier: "/pdfs/fiche.pdf", titre: "Fiche", classe: "3e", partie: "num", type: "Fiche" }] }));
   await page.route("**/pdfs/fiche.pdf", r => r.fulfill({ status: 200, contentType: "application/pdf", body: Buffer.alloc(5 * 1024) }));
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Fiche · \d+ Ko$/);
 });
@@ -198,7 +231,7 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
   await expect(facts.locator("strong")).toHaveText("Thèse :");
   await expect(facts).toContainText("Ligne sans libellé");
   const social = page.locator(".social a");
-  await expect(social).toHaveCount(2); // lien vide masqué, lien non https refusé
+  await expect(social).toHaveCount(1); // lien vide masqué, lien non https refusé, e-mail jamais affiché
   await expect(social.first()).toHaveAttribute("href", "https://www.youtube.com/@test");
   await expect(page.locator("#videos .vid")).toHaveCount(1);
   await expect(page.locator("#videos .vid")).toContainText("4 min · L2");
@@ -212,7 +245,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
     const j = await (await r.fetch()).json();
     r.fulfill({ json: Object.assign(j, { whatsapp: "" }) });
   });
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
   const buy = page.locator("#pdfNum .buy");
@@ -258,13 +291,13 @@ test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", 
 
 test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#manuels, #shopGrid")).toHaveCount(0);
-  await page.locator("header nav").getByRole("link", { name: "Manuels" }).click({ force: true });
+  await expect(page.locator("#manuels, #shopGrid, #filters")).toHaveCount(0);
+  await page.locator("header nav").getByRole("link", { name: "Manuels PDF" }).click({ force: true });
   await expect(page).toHaveURL(/manuels\.html$/);
   await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
-  await expect(page.locator("header nav").getByRole("link", { name: "Manuels" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("header nav").getByRole("link", { name: "Manuels PDF" })).toHaveAttribute("aria-current", "page");
   // depuis le cours d'une classe, le lien du pack mène à la bonne classe sur la page Manuels
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "4e");
   await expect(page.locator("#pdfNum .buy .link-cta")).toHaveAttribute("href", "manuels.html#m-4e");
   await expect(page.locator("#courseNum .cnote a")).toHaveAttribute("href", "manuels.html");
@@ -281,7 +314,7 @@ test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page
 });
 
 test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel en bas", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await page.locator("#tabGeo").click();
   const chaps = page.locator("#courseGeo > details.chap");
@@ -296,14 +329,14 @@ test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel e
 });
 
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Université", "L1");
   await expect(page.locator("#courseNum")).toContainText("Bientôt disponible");
 });
 
 test("un échec de chargement du cours propose de réessayer", async ({ page }) => {
   await page.route("**/courses/4e.js", r => r.abort());
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "4e");
   await expect(page.getByRole("alert")).toContainText("n’a pas pu être chargé");
   await page.unroute("**/courses/4e.js");
@@ -312,7 +345,7 @@ test("un échec de chargement du cours propose de réessayer", async ({ page }) 
 });
 
 test("le focus clavier reste sur le filtre choisi (I4)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/cours.html");
   const college = page.locator("#filters").getByRole("button", { name: "Collège", exact: true });
   await college.focus();
   await page.keyboard.press("Enter");
@@ -321,7 +354,7 @@ test("le focus clavier reste sur le filtre choisi (I4)", async ({ page }) => {
 });
 
 test("onglets accessibles au clavier (I5)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/cours.html");
   await openClass(page, "Collège", "5e");
   const num = page.getByRole("tab", { name: "Activités numériques" });
   const geo = page.getByRole("tab", { name: "Activités géométriques" });
@@ -358,7 +391,8 @@ test("le curseur d'optimisation met à jour le rapport isopérimétrique", async
 
 test("les boutons Collège / Lycée / Université du héros ouvrent le bon niveau", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Voir les classes : Lycée" }).click();
+  await page.getByRole("link", { name: "Voir les classes : Lycée" }).click();
+  await expect(page).toHaveURL(/cours\.html\?niveau=Lyc/);
   await expect(page.locator("#filters").getByRole("button", { name: "Lycée", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#filters").getByRole("button", { name: "1ère S", exact: true })).toBeVisible();
 });
@@ -375,7 +409,7 @@ test("liens d'ancrage de la navigation et lien d'évitement", async ({ page }) =
 for (const width of [320, 360, 768, 1024, 1440, 2560]) {
   test(`aucun débordement horizontal à ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/cours.html");
     await openClass(page, "Collège", "6e");
     await page.locator("#courseNum > details.chap").first().locator(":scope > summary").click();
     await page.waitForTimeout(300);
