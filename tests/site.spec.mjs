@@ -32,7 +32,7 @@ test("les chiffres clés ont leur valeur réelle sans animation", async ({ page 
   expect(values.map(Number).every(n => n > 0)).toBe(true);
 });
 
-test("parcours : niveau → classe → chapitre avec formules, sans corrigé en ligne", async ({ page }) => {
+test("parcours : niveau → classe → chapitre avec formules et corrigé détaillé", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
@@ -42,10 +42,13 @@ test("parcours : niveau → classe → chapitre avec formules, sans corrigé en 
   await chap.locator(":scope > summary").click();
   // MathJax chargé à la demande puis rendu
   await expect(chap.locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
-  // les corrigés sont réservés aux manuels PDF : aucun corrigé dans le cours en ligne
-  await expect(page.locator("#courseNum .corr-one")).toHaveCount(0);
-  await expect(page.locator("#courseNum .cnote")).toContainText("corrigés détaillés");
-  expect(await page.locator("#courseNum").textContent()).not.toMatch(/Corrigé du devoir|Voir la correction/);
+  // chaque exercice a sa correction ; le corrigé détaillé (corr-3e.js) remplace le corrigé court
+  expect(await chap.locator(".corr-one").count()).toBeGreaterThan(0);
+  const corr = await page.evaluate(() => {
+    const o = window.CORR && window.CORR["3e|num"];
+    return !!o && Object.keys(o).length > 0;
+  });
+  expect(corr).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -196,7 +199,7 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
     { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L1" },
     { titre: "incomplet" }] }));
   await page.goto("/");
-  await expect(page.locator("#stDocs")).toHaveText("21"); // 8 parties de cours + 10 manuels + 3 PDF valides
+  await expect(page.locator("#stDocs")).toHaveText("23"); // 10 parties de cours + 10 manuels + 3 PDF valides
   await page.goto("/cours.html");
   await openClass(page, "Collège", "6e");
   const card = page.locator("#pdfNum .doc");
@@ -304,7 +307,6 @@ test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", a
   await page.goto("/cours.html");
   await openClass(page, "Collège", "4e");
   await expect(page.locator("#pdfNum .buy .link-cta")).toHaveAttribute("href", "manuels.html?classe=4e");
-  await expect(page.locator("#courseNum .cnote a")).toHaveAttribute("href", "manuels.html");
 });
 
 test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page", async ({ page }) => {
@@ -573,5 +575,27 @@ test("manuels de 2nde S : menu Lycée, page de garde lycée, hors du pack comple
   await expect(page.locator("#shopGrid .shop.best")).toHaveCount(0);
   await page.reload();
   await expect(page.locator("#shopFilters [aria-pressed=true]")).toHaveText("2nde S");
+  expect(errors).toEqual([]);
+});
+
+test("cours de 2nde S : chapitres sans activités, corrigés détaillés et devoirs corrigés", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/cours.html");
+  await openClass(page, "Lycée", "2nde S");
+  const num = page.locator("#courseNum > details.chap");
+  await expect(num).toHaveCount(9, { timeout: 15_000 });
+  await expect(num.first().locator(":scope > summary")).toHaveText("Chapitre 1 · Calcul dans ℝ");
+  await expect(page.locator("#courseNum .corr-one")).toHaveCount(86);
+  await expect(page.locator("#courseNum .cb-obj, #courseNum .cb-act")).toHaveCount(0);
+  await num.first().locator(":scope > summary").click();
+  await expect(num.first().locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  // corrigé détaillé : plusieurs étapes, une par paragraphe
+  expect(await num.first().locator(".corr-one").first().locator(".cxb1 > p").count()).toBeGreaterThan(3);
+  await expect(num.last()).toContainText("Corrigé du devoir 1");
+  await page.getByRole("tab", { name: "Activités géométriques" }).click();
+  await expect(page.locator("#courseGeo .corr-one")).toHaveCount(67);
+  await expect(page.locator("#courseGeo .cb-thm").first()).toBeAttached();
+  await expect(page.locator("#courseGeo .cb-res").first()).toBeAttached();
+  for (const img of await page.locator("#courseGeo img.fig").all()) expect(await img.getAttribute("alt")).not.toMatch(/^Figure \d+ du cours$/);
   expect(errors).toEqual([]);
 });

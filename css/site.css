@@ -294,6 +294,9 @@ details.chap>summary:hover{background:var(--surface-2)}
 .cb-obj,.cb-exo{border-left-color:var(--heading)}
 .cb-ex,.cb-sav{border-left-color:var(--c-ex)}.cb-ex .cb-t,.cb-sav .cb-t{color:var(--muted)}
 .cb-ret{border-left-color:var(--c-def);border-width:2px 2px 2px 8px}
+.cb-thm{border-width:2px 2px 2px 8px;border-color:var(--c-prop)}
+.cb-demo{border-left:3px solid var(--border);background:transparent;font-style:italic}.cb-demo .cb-t{color:var(--muted)}.cb-demo>:last-child::after{content:" □";font-style:normal}
+.cb-res{border-left-color:var(--c-meth)}
 .center{text-align:center}
 .tw{overflow-x:auto;max-width:100%;margin:var(--s-2) 0}
 .chbody table{border-collapse:collapse;margin:var(--s-2) auto}

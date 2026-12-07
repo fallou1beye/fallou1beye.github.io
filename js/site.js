@@ -242,18 +242,21 @@ render();
 /* ---------- Cours : chargés à la demande ---------- */
 (() => {
   /* Manifeste léger : le contenu de chaque classe est dans courses/<classe>.js,
-     chargé seulement quand l'élève choisit sa classe. Les corrigés sont dans les manuels PDF. */
+     chargé seulement quand l'élève choisit sa classe (avec ses corrigés détaillés). */
   const ci = $("#courseIndex"); if (!ci) return;
   const INDEX = JSON.parse(ci.textContent);
-  const loading = {};
-  window.COURSES = window.COURSES || {};
+  const CORR_FILES = ["3e", "4e", "5e", "6e"], loading = {};
+  window.COURSES = window.COURSES || {}; window.CORR = window.CORR || {};
   const loadScript = src => new Promise((ok, ko) => {
     const s = document.createElement("script"); s.src = src; s.async = true;
     s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); }; document.head.appendChild(s);
   });
   const loadClass = k => {
     if (window.COURSES[k]) return Promise.resolve();
-    if (!loading[k]) loading[k] = loadScript("courses/" + encodeURIComponent(k) + ".js").catch(e => { delete loading[k]; throw e; });
+    if (!loading[k]) {
+      const corr = CORR_FILES.includes(k) ? loadScript("corr-" + k + ".js").catch(() => {}) : null;
+      loading[k] = Promise.all([loadScript("courses/" + encodeURIComponent(k) + ".js"), corr]).catch(e => { delete loading[k]; throw e; });
+    }
     return loading[k];
   };
   let mjx = null;
@@ -268,10 +271,20 @@ render();
   });
   if (!fb) return; /* pas de cours sur cette page */
   const typeset = x => loadMathJax().then(() => MathJax.typesetPromise([x])).catch(() => x.classList.add("nomath"));
-  function mk(box, title, html) {
+  /* Corrigés détaillés (corr-<classe>.js) : remplacent le corrigé court de chaque exercice */
+  function applyOv(b, p, k) {
+    const o = window.CORR[k + "|" + p]; if (!o) return;
+    b.querySelectorAll(".cb-exo").forEach(e => {
+      const t = e.querySelector(".cb-t"), m = t && t.textContent.match(/(\d+\.\d+)/); if (!m) return;
+      const h = o[m[1]]; if (!h) return;
+      const nx = e.nextElementSibling;
+      if (nx && nx.classList.contains("corr-one")) { const x = nx.querySelector(".cxb1"); if (x) x.innerHTML = h; }
+    });
+  }
+  function mk(box, title, html, p, k) {
     const d = document.createElement("details"); d.className = "chap";
     const s = document.createElement("summary"); s.textContent = title; d.appendChild(s);
-    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; d.appendChild(b);
+    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; applyOv(b, p, k); d.appendChild(b);
     b.querySelectorAll("img").forEach(i => { i.decoding = "async"; });
     b.querySelectorAll("table").forEach(t => { if (!t.parentElement.classList.contains("tw")) { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); } });
     d.addEventListener("toggle", () => { if (d.open && !d.dataset.t) { d.dataset.t = "1"; typeset(b); } });
@@ -297,10 +310,8 @@ render();
       const box = boxes[p]; box.innerHTML = "";
       const d = window.COURSES[k] && window.COURSES[k][p];
       if (!d) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
-      const note = document.createElement("p"); note.className = "cnote";
-      note.innerHTML = 'Cours et énoncés en accès libre. Les <strong>corrigés détaillés</strong> des exercices et des devoirs sont dans le <a href="manuels.html">manuel PDF</a>.';
-      box.appendChild(note);
-      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html));
+      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html, p, k));
+      if (d.corr) mk(box, "Corrections des exercices", d.corr, p, k);
     });
   }
   window.buildCourses = () => {

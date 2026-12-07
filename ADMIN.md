@@ -61,7 +61,7 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 
 ## Ce qui passe toujours par Claude
 
-- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Les corrigés ne sont pas mis en ligne : ils restent dans le manuel PDF vendu.
+- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Chaque exercice est mis en ligne avec son corrigé détaillé (bouton « Voir la correction »).
 - Les changements de mise en page ou de design.
 
 ## En cas de problème
