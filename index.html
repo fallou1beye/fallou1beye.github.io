@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fallou BÉYE – Doctorant en mathématiques</title>
-<meta name="description" content="Fallou BÉYE, doctorant en mathématiques (analyse non linéaire, optimisation de forme) au Sénégal : cours en ligne du collège, exercices corrigés et vidéos accessibles à toutes et tous.">
+<meta name="description" content="Fallou BÉYE, doctorant en mathématiques (analyse non linéaire, optimisation de forme) au Sénégal : cours du collège en ligne et manuels PDF avec corrigés détaillés, de la 6e à la 3e.">
 <meta name="author" content="Fallou BÉYE">
 <meta name="theme-color" content="#0a2a24">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Fallou BÉYE – Les maths, partout et pour tous">
-<meta property="og:description" content="Cours de mathématiques du collège en ligne, exercices corrigés et vidéos accessibles.">
+<meta property="og:description" content="Cours de mathématiques du collège en ligne et manuels PDF avec corrigés détaillés.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +264,22 @@ main:focus{outline:none}
 .soon h4{margin-bottom:var(--s-2)}.soon p{color:var(--muted)}
 .pdfh{font-size:var(--fs-h3);margin:var(--s-6) 0 var(--s-3)}
 .doc{display:flex;flex-direction:column;gap:var(--s-2)}.doc h4{margin:0}
+.buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-4);margin-top:var(--s-6);border:1.5px solid var(--accent)}
+.buy h4{margin:0 0 var(--s-1)}.buy .meta{margin:0}.buy-info{flex:1 1 18rem;min-width:0}
+.buy-act{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4)}.buy-act .link-cta{align-self:auto}
+.kicker{margin:0 0 var(--s-1);font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 50%,var(--text))}
+.price{font-size:1.35rem;font-weight:800;white-space:nowrap}
+.cnote{margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--surface-2);border:1px dashed var(--brand-soft);font-size:.95rem}
+.shops{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.shop{display:flex;flex-direction:column;gap:var(--s-3)}.shop h3{margin:0}
+.shop-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.shop-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);padding-bottom:var(--s-3);border-bottom:1px solid var(--border)}
+.shop-list li>span:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 10rem}.shop-list .meta{font-size:.85rem;margin:0}
+.shop-buy{display:flex;align-items:center;gap:var(--s-3);white-space:nowrap}
+.shop-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);margin-top:auto}
+.shop.best{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.shop.best p{margin:0}.shop.best .btn{align-self:flex-start}
+.howh{margin:var(--s-6) 0 var(--s-3)}
+.how{margin:0;padding-left:1.4em;display:grid;gap:var(--s-2);max-width:60ch}
 .doc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin-top:auto;padding-top:var(--s-2)}.doc-actions .link-cta{align-self:auto}
 
 details.chap{margin:0 0 var(--s-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh-1)}
@@ -417,6 +433,7 @@ footer p{margin:0 auto;max-width:60ch}
           </div>
         </div>
       </li>
+      <li><a href="#manuels">Manuels</a></li>
       <li><a href="#videos">Vidéos</a></li>
       <li><a href="#reseaux">Réseaux</a></li>
       <li><a class="cta" href="#reseaux">Contact</a></li>
@@ -434,7 +451,7 @@ footer p{margin:0 auto;max-width:60ch}
     <p class="eyebrow">Doctorant en mathématiques · Sénégal</p>
     <h1><span>Les maths,</span> <mark>partout et pour tous.</mark></h1>
     <p class="lead">Je suis Fallou BÉYE, doctorant en mathématiques et chargé de travaux dirigés à l’Université Alioune Diop de Bambey et à l’Université Amadou Mahtar Mbow. Ma recherche porte sur l’analyse non linéaire et l’optimisation de forme.</p>
-    <div class="actions"><a class="btn btn-primary" href="#ressources">Accéder aux cours</a><a class="btn btn-ghost" href="#videos">Voir les vidéos</a></div>
+    <div class="actions"><a class="btn btn-primary" href="#ressources">Accéder aux cours</a><a class="btn btn-ghost" href="#manuels">Manuels PDF</a></div>
   </div>
   <div class="stage">
     <div class="card demo">
@@ -486,7 +503,7 @@ footer p{margin:0 auto;max-width:60ch}
 
 <section id="ressources" class="sec" aria-labelledby="t-ressources">
   <h2 id="t-ressources">Ressources accessibles</h2>
-  <p class="intro">Fiches de TD, notes de cours et exercices corrigés conçus pour être lus avec un lecteur d’écran, imprimés en gros caractères ou adaptés à la dyslexie.</p>
+  <p class="intro">Cours et exercices en accès libre, conçus pour être lus avec un lecteur d’écran, imprimés en gros caractères ou adaptés à la dyslexie. Les corrigés détaillés sont dans les <a href="#manuels">manuels PDF</a>.</p>
   <div id="admin" class="card adm" hidden>
     <h3>Espace d’ajout (visible seulement par toi)</h3>
     <label for="fFile">Fichier PDF (20 Mo maximum)</label>
@@ -521,6 +538,18 @@ footer p{margin:0 auto;max-width:60ch}
   </div>
 </section>
 
+<section id="manuels" class="sec" aria-labelledby="t-manuels">
+  <h2 id="t-manuels">Manuels PDF</h2>
+  <p class="intro">Un manuel par partie du programme : cours, méthodes, exemples, exercices et <strong>corrigés détaillés</strong> de chaque série et des devoirs types. À lire sur téléphone ou à imprimer.</p>
+  <div class="grid shops" id="shopGrid"><p class="meta">Chargement des manuels…</p></div>
+  <h3 class="howh">Comment acheter</h3>
+  <ol class="how" id="shopHow">
+    <li><strong>Commande</strong> le manuel ou le pack avec le bouton « Commander ».</li>
+    <li><strong>Paie</strong> par Wave ou Orange Money.</li>
+    <li><strong>Reçois</strong> ton PDF dès que le paiement est confirmé.</li>
+  </ol>
+</section>
+
 <section id="videos" class="sec" aria-labelledby="t-videos">
   <h2 id="t-videos">Vidéos</h2>
   <p class="intro">Des capsules courtes, sous-titrées, avec transcription écrite.</p>
@@ -539,7 +568,7 @@ footer p{margin:0 auto;max-width:60ch}
   </ul>
 </section>
 </main>
-<footer><p>© 2026 Fallou BÉYE. Tous les documents sont libres de droits pour un usage pédagogique.</p></footer>
+<footer><p>© 2026 Fallou BÉYE. Cours en ligne en accès libre. Manuels PDF réservés à l’usage personnel de l’acheteur : merci de ne pas les partager.</p></footer>
 </div>
 <button type="button" class="top" aria-label="Revenir en haut">↑</button>
 <script type="application/json" id="courseIndex">{"6e":["num","geo"],"3e":["num","geo"],"5e":["num","geo"],"4e":["num","geo"]}</script>

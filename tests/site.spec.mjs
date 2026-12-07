@@ -32,7 +32,7 @@ test("les chiffres clés ont leur valeur réelle sans animation", async ({ page 
   expect(values.map(Number).every(n => n > 0)).toBe(true);
 });
 
-test("parcours : niveau → classe → chapitre avec formules et corrigé détaillé", async ({ page }) => {
+test("parcours : niveau → classe → chapitre avec formules, sans corrigé en ligne", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/");
   await openClass(page, "Collège", "3e");
@@ -42,12 +42,10 @@ test("parcours : niveau → classe → chapitre avec formules et corrigé détai
   await chap.locator(":scope > summary").click();
   // MathJax chargé à la demande puis rendu
   await expect(chap.locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
-  // C2 : le corrigé détaillé (corr-3e.js) a remplacé le corrigé court
-  const corr = await page.evaluate(() => {
-    const o = window.CORR && window.CORR["3e|num"];
-    return !!o && Object.keys(o).length > 0;
-  });
-  expect(corr).toBe(true);
+  // les corrigés sont réservés aux manuels PDF : aucun corrigé dans le cours en ligne
+  await expect(page.locator("#courseNum .corr-one")).toHaveCount(0);
+  await expect(page.locator("#courseNum .cnote")).toContainText("corrigés détaillés");
+  expect(await page.locator("#courseNum").textContent()).not.toMatch(/Corrigé du devoir|Voir la correction/);
   expect(errors).toEqual([]);
 });
 
@@ -165,7 +163,7 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
     { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L1" },
     { titre: "incomplet" }] }));
   await page.goto("/");
-  await expect(page.locator("#stDocs")).toHaveText("11"); // 8 parties de cours + 3 PDF valides
+  await expect(page.locator("#stDocs")).toHaveText("19"); // 8 parties de cours + 8 manuels + 3 PDF valides
   await openClass(page, "Collège", "6e");
   const card = page.locator("#pdfNum .doc");
   await expect(card).toHaveCount(1);
@@ -181,10 +179,11 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
 
 test("la taille d'un PDF non renseignée s'affiche toute seule", async ({ page }) => {
   await page.route("**/donnees/pdfs.json", r => r.fulfill({ json: [
-    { fichier: "/pdfs/maths-3e-activites-geometriques.pdf", titre: "Manuel", classe: "3e", partie: "num", type: "Manuel" }] }));
+    { fichier: "/pdfs/fiche.pdf", titre: "Fiche", classe: "3e", partie: "num", type: "Fiche" }] }));
+  await page.route("**/pdfs/fiche.pdf", r => r.fulfill({ status: 200, contentType: "application/pdf", body: Buffer.alloc(5 * 1024) }));
   await page.goto("/");
   await openClass(page, "Collège", "3e");
-  await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Manuel · \d+ Ko$/);
+  await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Fiche · \d+ Ko$/);
 });
 
 test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", async ({ page }) => {
@@ -208,20 +207,43 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
   await expect(page.locator("#stVids")).toHaveText("1");
 });
 
-test("le manuel PDF de la classe est en bas du programme et se télécharge", async ({ page, request }) => {
+test("le manuel PDF de la classe se commande en bas du programme (sans téléchargement gratuit)", async ({ page, request }) => {
   await page.goto("/");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
-  const link = page.locator("#pdfNum").getByRole("link", { name: /Télécharger/ });
-  await expect(link).toHaveAttribute("href", "pdfs/maths-3e-activites-numeriques.pdf");
+  const buy = page.locator("#pdfNum .buy");
+  await expect(buy).toContainText("Maths 3e – activités numériques");
+  await expect(buy.locator(".price")).toHaveText("2 000 F CFA");
+  // sans numéro WhatsApp renseigné, la commande part par e-mail
+  const order = buy.getByRole("link", { name: /Commander/ });
+  await expect(order).toHaveAttribute("href", /^mailto:fallou1\.beye@uadb\.edu\.sn\?subject=Commande/);
+  await expect(page.locator("#pdfNum").getByRole("link", { name: /Télécharger/ })).toHaveCount(0);
   const after = await page.evaluate(() => {
     const last = [...document.querySelectorAll("#panNum details.chap")].pop();
-    return !!(last.compareDocumentPosition(document.querySelector("#pdfNum .doc")) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return !!(last.compareDocumentPosition(document.querySelector("#pdfNum .buy")) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(after).toBe(true);
-  const res = await request.get("/pdfs/maths-3e-activites-numeriques.pdf");
-  expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toBe("application/pdf");
+  // les anciens manuels gratuits ne sont plus servis
+  expect((await request.get("/pdfs/maths-3e-activites-numeriques.pdf")).status()).toBe(404);
+});
+
+test("section Manuels : prix, packs et commande WhatsApp avec message prérempli", async ({ page }) => {
+  await page.route("**/donnees/boutique.json", async r => {
+    const j = await (await r.fetch()).json();
+    r.fulfill({ json: Object.assign(j, { whatsapp: "77 123 45 67", wave: "771234567", orange_money: "" }) });
+  });
+  await page.goto("/");
+  const shop = page.locator("#manuels");
+  await expect(shop.locator(".shop")).toHaveCount(5); // 4 classes + pack complet
+  await expect(shop.locator(".shop.best")).toContainText("10 000 F CFA");
+  await expect(shop.locator(".shop").first()).toContainText("3 000 F CFA");
+  const first = shop.getByRole("link", { name: /Commander : Maths 6e – activités numériques/ });
+  const href = await first.getAttribute("href");
+  expect(href.startsWith("https://wa.me/221771234567?text=")).toBe(true);
+  expect(decodeURIComponent(href.split("text=")[1])).toContain("Maths 6e – activités numériques (2 000 F CFA)");
+  await expect(first).toHaveAttribute("target", "_blank");
+  await expect(page.locator("#shopHow")).toContainText("Wave au 77 123 45 67");
+  await expect(page.locator("#shopHow")).not.toContainText("Orange Money au");
 });
 
 test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel en bas", async ({ page }) => {
@@ -236,8 +258,7 @@ test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel e
   for (const a of alts) expect(a).not.toMatch(/^Figure \d+ du cours$/);
   await chaps.first().locator("> summary").click();
   await expect(chaps.first().locator("mjx-container").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator("#pdfGeo").getByRole("link", { name: /Télécharger/ }))
-    .toHaveAttribute("href", "pdfs/maths-3e-activites-geometriques.pdf");
+  await expect(page.locator("#pdfGeo .buy")).toContainText("Maths 3e – activités géométriques");
 });
 
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {

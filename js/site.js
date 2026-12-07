@@ -97,10 +97,58 @@ function renderPdfs() {
   [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
     const box = document.getElementById(id); if (!box) return;
     const L = STATIC_PDFS.concat(LIVE).filter(d => d.n === sub && (d.part || "num") === p);
-    box.innerHTML = L.length ? '<h4 class="pdfh">Télécharger en PDF</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "";
+    const m = SHOP && SHOP.manuels.find(x => x.classe === sub && x.partie === p);
+    box.innerHTML = (m ? buyCard(m) : "") + (L.length ? '<h4 class="pdfh">Documents gratuits</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "");
     fillSizes(box);
   });
 }
+
+/* ---------- Boutique : manuels PDF payants (donnees/boutique.json, modifiable dans Pages CMS) ----------
+   L'élève commande sur WhatsApp (ou par e-mail tant qu'aucun numéro n'est renseigné),
+   paie par Wave ou Orange Money, puis reçoit le PDF. */
+let SHOP = null, SHOP_MAIL = "fallou1.beye@uadb.edu.sn";
+const PARTS = { num: "activités numériques", geo: "activités géométriques" };
+const fcfa = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F CFA";
+/* Numéro sénégalais à 9 chiffres : on ajoute l'indicatif 221 */
+const waNum = s => { const d = String(s || "").replace(/\D/g, ""); return d.length === 9 ? "221" + d : d.length >= 11 ? d : ""; };
+const telFmt = s => { const d = String(s || "").replace(/\D/g, "").slice(-9); return d.length === 9 ? d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4") : String(s || "").trim(); };
+function orderLink(what, prix, cls) {
+  const msg = `Bonjour, je souhaite acheter : ${what} (${fcfa(prix)}). Je paie par Wave ou Orange Money.`;
+  const w = SHOP && waNum(SHOP.whatsapp);
+  const href = w ? "https://wa.me/" + w + "?text=" + encodeURIComponent(msg)
+    : "mailto:" + SHOP_MAIL + "?subject=" + encodeURIComponent("Commande : " + what) + "&body=" + encodeURIComponent(msg);
+  return `<a class="${cls || "btn btn-primary"}" href="${esc(href)}"${w ? ' target="_blank" rel="noopener"' : ""}>Commander<span class="sr"> : ${esc(what)}${w ? " (WhatsApp, nouvel onglet)" : " (par e-mail)"}</span></a>`;
+}
+const mTitle = m => m.titre || `Maths ${m.classe} – ${PARTS[m.partie] || ""}`;
+const mMeta = m => [m.pages && m.pages + " pages", m.chapitres && m.chapitres + " chapitres", "cours, exercices et corrigés détaillés"].filter(Boolean).join(" · ");
+function buyCard(m) {
+  const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
+  return `<div class="card buy"><div class="buy-info"><p class="kicker">Manuel PDF</p><h4>${esc(mTitle(m))}</h4><p class="meta">${esc(mMeta(m))}</p></div>`
+    + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel)}`
+    + (both ? `<a class="link-cta" href="#manuels">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
+}
+function renderShop() {
+  const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
+  const classes = [...new Set(SHOP.manuels.map(m => m.classe))];
+  g.innerHTML = classes.map(c => {
+    const L = SHOP.manuels.filter(m => m.classe === c);
+    return `<article class="card shop"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
+      + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn")}</span></li>`).join("")
+      + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe)}</div>` : "") + `</article>`;
+  }).join("")
+    + (SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet)}</article>` : "");
+  if (how) {
+    const nums = [["Wave", SHOP.wave], ["Orange Money", SHOP.orange_money]].filter(x => String(x[1] || "").trim());
+    how.innerHTML = `<li><strong>Commande</strong> le manuel ou le pack avec le bouton « Commander »${waNum(SHOP.whatsapp) ? " : WhatsApp s’ouvre avec ton message déjà écrit" : " : ton message part par e-mail"}.</li>`
+      + `<li><strong>Paie</strong> par Wave ou Orange Money${nums.length ? " : " + nums.map(([n, v]) => `${n} au <b>${esc(telFmt(v))}</b>`).join(", ") : " ; je t’indique le numéro en réponse"}.</li>`
+      + `<li><strong>Reçois</strong> ton PDF dès que le paiement est confirmé.</li>`;
+  }
+}
+getJSON("donnees/boutique.json").then(s => {
+  if (!s || !Array.isArray(s.manuels)) return;
+  s.manuels = s.manuels.filter(m => m && m.classe && (m.titre || m.partie));
+  SHOP = s; renderShop(); if (sub) renderPdfs(); updStats();
+}).catch(() => {});
 function syncClass() {
   const pn = $("#classPanel"), h = $("#pickHint");
   pn.hidden = !sub;
@@ -139,41 +187,29 @@ render();
 /* ---------- Cours : chargés à la demande ---------- */
 (() => {
   /* Manifeste léger : le contenu de chaque classe est dans courses/<classe>.js,
-     chargé seulement quand l'élève choisit sa classe (avec ses corrigés détaillés). */
+     chargé seulement quand l'élève choisit sa classe. Les corrigés sont dans les manuels PDF. */
   const INDEX = JSON.parse($("#courseIndex").textContent);
-  const CORR_FILES = ["3e", "4e", "5e", "6e"], loading = {};
-  window.COURSES = window.COURSES || {}; window.CORR = window.CORR || {};
+  const loading = {};
+  window.COURSES = window.COURSES || {};
   const loadScript = src => new Promise((ok, ko) => {
     const s = document.createElement("script"); s.src = src; s.async = true;
     s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); }; document.head.appendChild(s);
   });
   const loadClass = k => {
     if (window.COURSES[k]) return Promise.resolve();
-    if (!loading[k]) {
-      const corr = CORR_FILES.includes(k) ? loadScript("corr-" + k + ".js").catch(() => {}) : null;
-      loading[k] = Promise.all([loadScript("courses/" + encodeURIComponent(k) + ".js"), corr]).catch(e => { delete loading[k]; throw e; });
-    }
+    if (!loading[k]) loading[k] = loadScript("courses/" + encodeURIComponent(k) + ".js").catch(e => { delete loading[k]; throw e; });
     return loading[k];
   };
   let mjx = null;
   const loadMathJax = () => mjx || (mjx = loadScript("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js")
     .then(() => MathJax.startup.promise).catch(e => { mjx = null; throw e; }));
-  function applyOv(b, p, k) {
-    const o = window.CORR[k + "|" + p]; if (!o) return;
-    b.querySelectorAll(".cb-exo").forEach(e => {
-      const t = e.querySelector(".cb-t"), m = t && t.textContent.match(/(\d+\.\d+)/); if (!m) return;
-      const h = o[m[1]]; if (!h) return;
-      const nx = e.nextElementSibling;
-      if (nx && nx.classList.contains("corr-one")) { const x = nx.querySelector(".cxb1"); if (x) x.innerHTML = h; }
-    });
-  }
   let n = 0; for (const c in INDEX) n += INDEX[c].length;
   window.COURSE_N = n;
   const typeset = x => loadMathJax().then(() => MathJax.typesetPromise([x])).catch(() => x.classList.add("nomath"));
-  function mk(box, title, html, p, k) {
+  function mk(box, title, html) {
     const d = document.createElement("details"); d.className = "chap";
     const s = document.createElement("summary"); s.textContent = title; d.appendChild(s);
-    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; applyOv(b, p, k); d.appendChild(b);
+    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; d.appendChild(b);
     b.querySelectorAll("img").forEach(i => { i.decoding = "async"; });
     b.querySelectorAll("table").forEach(t => { if (!t.parentElement.classList.contains("tw")) { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); } });
     d.addEventListener("toggle", () => { if (d.open && !d.dataset.t) { d.dataset.t = "1"; typeset(b); } });
@@ -199,8 +235,10 @@ render();
       const box = boxes[p]; box.innerHTML = "";
       const d = window.COURSES[k] && window.COURSES[k][p];
       if (!d) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
-      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html, p, k));
-      if (d.corr) mk(box, "Corrections des exercices", d.corr, p, k);
+      const note = document.createElement("p"); note.className = "cnote";
+      note.innerHTML = 'Cours et énoncés en accès libre. Les <strong>corrigés détaillés</strong> des exercices et des devoirs sont dans le <a href="#manuels">manuel PDF</a>.';
+      box.appendChild(note);
+      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html));
     });
   }
   window.buildCourses = () => {
@@ -266,7 +304,7 @@ $$("[data-cyc]").forEach(b => b.addEventListener("click", () => {
 /* ---------- Chiffres clés ---------- */
 let VCNT = 0;
 function updStats() {
-  const m = { stDocs: STATIC_PDFS.length + LIVE.length + (window.COURSE_N || 0), stVids: VCNT };
+  const m = { stDocs: STATIC_PDFS.length + LIVE.length + (window.COURSE_N || 0) + (SHOP ? SHOP.manuels.length : 0), stVids: VCNT };
   for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = m[k]; }
   const vc = document.getElementById("stVidsCard"); if (vc) vc.hidden = !VCNT;
 }
@@ -374,6 +412,7 @@ function applyProfile(p) {
   if (!p || typeof p !== "object") return;
   const set = (el, v) => { if (el && typeof v === "string" && v.trim()) el.textContent = v.trim(); };
   set($(".hero .lead"), p.lead);
+  if (typeof p.email === "string" && /^[^\s@]+@[^\s@]+$/.test(p.email.trim())) { SHOP_MAIL = p.email.trim(); renderShop(); if (sub) renderPdfs(); }
   const ps = $$("#presentation .about p"); set(ps[0], p.about1);
   if (ps[1] && typeof p.about2 === "string" && p.about2.trim()) setFacts(ps[1], p.about2);
   if ("youtube" in p) {

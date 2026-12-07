@@ -14,13 +14,23 @@ Ensuite, garde simplement app.pagescms.org dans tes favoris.
 
 | Rubrique | Ce qu'elle contient | Fichier dans le dépôt |
 |---|---|---|
-| **Documents PDF** | Les PDF à télécharger en bas du programme de chaque classe | `donnees/pdfs.json` + dossier `pdfs/` |
+| **Manuels à vendre** | Prix, numéros WhatsApp / Wave / Orange Money, liste des manuels vendus | `donnees/boutique.json` |
+| **Documents PDF gratuits** | Les PDF gratuits à télécharger en bas du programme de chaque classe | `donnees/pdfs.json` + dossier `pdfs/` |
 | **Vidéos** | Les capsules de la section « Vidéos » | `donnees/videos.json` |
 | **Ma présentation et mes liens** | Phrase d'accueil, « À propos », e-mail, YouTube, Instagram, TikTok, LinkedIn | `donnees/profil.json` |
 
-### Ajouter un PDF
+### Vendre les manuels
 
-1. **Documents PDF** → « Add an entry », en bas de la liste.
+Les manuels vendus ne sont **jamais** mis sur le site : tout ce qui est dans `pdfs/` est téléchargeable par tout le monde.
+
+1. **Manuels à vendre** : renseigne le **numéro WhatsApp** qui reçoit les commandes (ex. `77 123 45 67`). Tant qu'il est vide, le bouton « Commander » ouvre un e-mail vers l'adresse de « Ma présentation ».
+2. Renseigne les numéros **Wave** et **Orange Money** pour qu'ils s'affichent dans « Comment acheter » (facultatif).
+3. Les **prix** (manuel, 2 manuels d'une classe, pack complet) et la liste des manuels se modifient au même endroit.
+4. Quand une commande arrive, vérifie le paiement dans Wave ou Orange Money, puis envoie le PDF à l'élève par WhatsApp ou par e-mail.
+
+### Ajouter un PDF gratuit
+
+1. **Documents PDF gratuits** → « Add an entry », en bas de la liste.
 2. **Fichier PDF** : clique, puis « Upload » et choisis ton fichier. Les espaces et les accents du nom sont corrigés automatiquement.
 3. Remplis le **titre**, la **classe** et la **partie** (numérique ou géométrique). La **description courte** est facultative, par exemple « Fiche de TD ». La **taille** aussi : si tu la laisses vide, le site l'affiche tout seul.
 4. Clique sur **Save**. Le PDF apparaît sur le site 1 à 2 minutes plus tard.
@@ -37,7 +47,7 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 
 ## Ce qui passe toujours par Claude
 
-- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Le manuel PDF du cours, lui, peut être ajouté par Pages CMS.
+- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Les corrigés ne sont pas mis en ligne : ils restent dans le manuel PDF vendu.
 - Les changements de mise en page ou de design.
 
 ## En cas de problème

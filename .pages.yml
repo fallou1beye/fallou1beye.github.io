@@ -9,9 +9,67 @@ media:
   rename: safe
 
 content:
+  - name: boutique
+    label: Manuels à vendre
+    description: Prix, numéros de paiement et liste des manuels PDF vendus (section « Manuels PDF » et bas du cours de chaque classe). Les fichiers PDF vendus ne sont pas mis sur le site.
+    type: file
+    path: donnees/boutique.json
+    fields:
+      - name: whatsapp
+        label: Numéro WhatsApp pour les commandes
+        description: "Ex. : 77 123 45 67. Vide : les commandes partent par e-mail."
+        type: string
+      - name: wave
+        label: Numéro Wave
+        description: "Affiché dans « Comment acheter ». Vide : non affiché."
+        type: string
+      - name: orange_money
+        label: Numéro Orange Money
+        description: "Affiché dans « Comment acheter ». Vide : non affiché."
+        type: string
+      - name: prix_manuel
+        label: Prix d’un manuel (F CFA)
+        type: number
+      - name: prix_pack_classe
+        label: Prix des 2 manuels d’une classe (F CFA)
+        type: number
+      - name: prix_pack_complet
+        label: Prix du pack complet (F CFA)
+        description: "0 pour ne pas proposer de pack complet."
+        type: number
+      - name: manuels
+        label: Manuels
+        type: object
+        list: true
+        fields:
+          - name: titre
+            label: Titre
+            type: string
+            required: true
+          - name: classe
+            label: Classe
+            type: select
+            required: true
+            options:
+              values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          - name: partie
+            label: Partie du cours
+            type: select
+            required: true
+            options:
+              values:
+                - { value: num, label: Activités numériques }
+                - { value: geo, label: Activités géométriques }
+          - name: pages
+            label: Nombre de pages
+            type: number
+          - name: chapitres
+            label: Nombre de chapitres
+            type: number
+
   - name: pdfs
-    label: Documents PDF
-    description: Les PDF proposés au téléchargement, en bas du programme de chaque classe.
+    label: Documents PDF gratuits
+    description: Les PDF gratuits proposés au téléchargement, en bas du programme de chaque classe. Ne pas y mettre les manuels vendus.
     type: file
     path: donnees/pdfs.json
     list: true
