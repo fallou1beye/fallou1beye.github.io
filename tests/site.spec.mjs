@@ -208,6 +208,10 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
 });
 
 test("le manuel PDF de la classe se commande en bas du programme (sans téléchargement gratuit)", async ({ page, request }) => {
+  await page.route("**/donnees/boutique.json", async r => {
+    const j = await (await r.fetch()).json();
+    r.fulfill({ json: Object.assign(j, { whatsapp: "" }) });
+  });
   await page.goto("/");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
@@ -244,6 +248,16 @@ test("section Manuels : prix, packs et commande WhatsApp avec message prérempli
   await expect(first).toHaveAttribute("target", "_blank");
   await expect(page.locator("#shopHow")).toContainText("Wave au 77 123 45 67");
   await expect(page.locator("#shopHow")).not.toContainText("Orange Money au");
+});
+
+test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(5);
+  const href = await page.locator("#manuels").getByRole("link", { name: /Commander/ }).first().getAttribute("href");
+  expect(href).toMatch(/^https:\/\/wa\.me\/221\d{9}\?text=/);
+  const text = await page.locator("body").innerText();
+  expect(text.replace(/\D/g, "")).not.toContain(href.slice(14, 26));
+  await expect(page.locator("#shopHow")).toContainText("je t’indique le numéro en réponse");
 });
 
 test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel en bas", async ({ page }) => {
