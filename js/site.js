@@ -124,6 +124,14 @@ function orderLink(what, prix, cls, lien) {
   return `<a class="${cls || "btn btn-primary"}" href="${esc(href)}"${w ? ' target="_blank" rel="noopener"' : ""}>Commander<span class="sr"> : ${esc(what)}${w ? " (WhatsApp, nouvel onglet)" : " (par e-mail)"}</span></a>`;
 }
 const mTitle = m => m.titre || `Maths ${m.classe} – ${PARTS[m.partie] || ""}`;
+/* Page de garde du manuel : images/couvertures/maths-6e-numerique.webp (champ « couverture » pour une autre image du site) */
+const mCover = m => {
+  const c = String(m.couverture || "").trim();
+  if (c) return /^[\w\/.-]+\.(webp|png|jpe?g)$/i.test(c) && !c.includes("..") ? c.replace(/^\//, "") : "";
+  const p = { num: "numerique", geo: "geometrie" }[m.partie];
+  return p ? `images/couvertures/maths-${String(m.classe).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p}.webp` : "";
+};
+const coverImg = (m, cls, alt) => { const u = mCover(m); return u ? `<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" width="423" height="600" loading="lazy" decoding="async">` : ""; };
 const mMeta = m => [m.pages && m.pages + " pages", m.chapitres && m.chapitres + " chapitres", "cours, exercices et corrigés détaillés"].filter(Boolean).join(" · ");
 function buyCard(m) {
   const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
@@ -152,11 +160,12 @@ function renderShop() {
   }
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
-    return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list">`
-      + L.map(m => `<li><span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn", m.lien)}</span></li>`).join("")
+    return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list docs">`
+      + L.map(m => `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn", m.lien)}</span></li>`).join("")
       + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
   }).join("")
-    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>` : "");
+    + (!SHOPCLS && SHOP.prix_pack_complet && SHOP.manuels.length > 2 ? `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><div class="cover-strip" aria-hidden="true">${SHOP.manuels.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${SHOP.manuels.length} manuels, de la 6e à la 3e.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + SHOP.manuels.length + " manuels, 6e à 3e)", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>` : "");
+  g.querySelectorAll("img.cover, img.mini").forEach(i => i.addEventListener("error", () => i.remove(), { once: true }));
   if (how) {
     /* Tout est en vente sur Chariow : achat direct ; sinon (ou en partie) commande par WhatsApp */
     const links = SHOP.manuels.map(m => m.lien).concat(SHOP.manuels.length > 1 ? [...new Set(SHOP.manuels.map(m => m.classe))].map(packLink) : [], SHOP.prix_pack_complet ? [SHOP.lien_pack_complet] : []);

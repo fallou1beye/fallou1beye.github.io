@@ -524,3 +524,23 @@ test("boutique réelle : tous les manuels et packs s'achètent sur Chariow", asy
   await expect(page.locator("#shopHow")).toContainText("Wave, Orange Money ou carte");
   expect(errors).toEqual([]);
 });
+
+test("page Manuels : chaque manuel est présenté par sa page de garde", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/manuels.html");
+  const covers = page.locator("#shopGrid img.cover");
+  await expect(covers).toHaveCount(8);
+  await expect(page.locator("#m-6e img.cover").first()).toHaveAttribute("alt", "Page de garde : Maths 6e – activités numériques");
+  for (const i of await covers.all()) {
+    await i.scrollIntoViewIfNeeded();
+    await expect.poll(() => i.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.locator(".shop.best .cover-strip img")).toHaveCount(8);
+  // une image manquante disparaît sans casser la carte
+  await page.route("**/images/couvertures/maths-5e-*.webp", r => r.fulfill({ status: 404 }));
+  await page.goto("/manuels.html?classe=5e");
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(1);
+  await expect(page.locator("#shopGrid img.cover")).toHaveCount(0);
+  await expect(page.locator("#shopGrid").getByRole("link", { name: /^Acheter/ })).toHaveCount(3);
+  expect(errors.filter(e => !/404|Failed to load/.test(e))).toEqual([]);
+});

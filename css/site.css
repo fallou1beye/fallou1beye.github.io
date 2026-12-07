@@ -246,12 +246,17 @@ main:focus{outline:none}
 .kicker{margin:0 0 var(--s-1);font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 50%,var(--text))}
 .price{font-size:1.35rem;font-weight:800;white-space:nowrap}
 .cnote{margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--surface-2);border:1px dashed var(--brand-soft);font-size:.95rem}
-.shops{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.shops{grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))}
 .shop{display:flex;flex-direction:column;gap:var(--s-3)}.shop h3{margin:0}
 .shop-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
 .shop-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);padding-bottom:var(--s-3);border-bottom:1px solid var(--border)}
-.shop-list li>span:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 10rem}.shop-list .meta{font-size:.85rem;margin:0}
+.shop-list li>span:not(.shop-buy){display:flex;flex-direction:column;min-width:0;flex:1 1 10rem}.shop-list .meta{font-size:.85rem;margin:0}
 .shop-buy{display:flex;align-items:center;gap:var(--s-3);white-space:nowrap}
+.shop-list.docs{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+.shop-list.docs li{flex-direction:column;align-items:stretch;justify-content:flex-start;border-bottom:0;padding-bottom:0}
+.shop-list.docs li>span:not(.shop-buy){flex:0 0 auto}.shop-list.docs .cover{margin-bottom:var(--s-2)}.shop-list.docs .shop-buy{flex-wrap:wrap;justify-content:space-between;white-space:normal;margin-top:auto}
+.cover{display:block;width:100%;height:auto;aspect-ratio:423/600;object-fit:cover;border-radius:6px;border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.14);background:var(--surface)}
+.cover-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.cover-strip .mini{display:block;width:100%;height:auto;aspect-ratio:423/600;border-radius:3px;border:1px solid var(--border)}
 .shop-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2);margin-top:auto}
 .shop.best{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}.shop.best p{margin:0}.shop.best .btn{align-self:flex-start}
 .howh{margin:var(--s-6) 0 var(--s-3)}
