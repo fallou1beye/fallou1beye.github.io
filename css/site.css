@@ -206,8 +206,8 @@ main:focus{outline:none}
 @media (min-width:768px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vempty{grid-column:1/-1;margin:0}
 /* sans vidéo, la carte « vidéos » est masquée : 3 cartes au lieu de 4 */
-@media (min-width:768px){.stats:has(#stVidsCard[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:767px){.stats:has(#stVidsCard[hidden]) li:nth-child(3){grid-column:1/-1}}
+@media (min-width:768px){.stats:not(:has(#stVidsCard)),.stats:has(#stVidsCard[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:767px){.stats:not(:has(#stVidsCard)) li:nth-child(3),.stats:has(#stVidsCard[hidden]) li:nth-child(3){grid-column:1/-1}}
 .stats li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-5) var(--s-3);border-top:3px solid var(--accent)}
 .stats strong{font-size:clamp(2.2rem,1.7rem + 2vw,3rem);font-weight:800;line-height:1;color:var(--heading);font-variant-numeric:tabular-nums}
 .stats span{color:var(--muted);font-size:var(--fs-sm);margin-top:var(--s-2)}
@@ -399,6 +399,19 @@ footer p{margin:0 auto;max-width:60ch}
 .livre-fiche strong{display:block;color:var(--heading)}
 .livre-fiche span:not(.sr){color:var(--muted);font-size:var(--fs-sm)}
 .livre-fiche .livre-prix{font-size:1.5rem;font-weight:800;color:var(--heading)}
+
+/* ---------- Boutique (accueil) ---------- */
+.offres{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:stretch}
+.offre{display:flex;flex-direction:column;gap:var(--s-2)}
+.offre h3{margin:0}
+.offre .price{margin:0;font-size:2rem;color:var(--heading)}
+.offre .price s{font-size:1rem;font-weight:500;color:var(--muted)}
+.offre .meta{margin:0 0 var(--s-3);flex:1}
+.offre .btn{align-self:stretch}
+.offre.best{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.offre .kicker{margin:0}
+.offres-tout{margin:var(--s-4) 0 0;text-align:center}
+.offres-tout a{color:var(--link);font-weight:600}
 
 /* ---------- Commentaires ---------- */
 .avis{display:grid;gap:var(--s-5);align-items:start}

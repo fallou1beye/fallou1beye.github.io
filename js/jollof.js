@@ -1,4 +1,4 @@
-/* JollofMaths (page d'accueil) : livre 3D et commentaires.
+/* JollofMaths (page d'accueil) : livre 3D, boutique et commentaires.
    Module chargé en plus de site.js. Three.js n'est téléchargé qu'après l'affichage de la page,
    et jamais en mode économie de données : la couverture en image reste alors visible. */
 
@@ -136,6 +136,20 @@ const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" 
       }
     };
   }
+})();
+
+/* ================= Boutique : prix et lien du pack complet depuis donnees/boutique.json ================= */
+(() => {
+  if (!$("#boutique")) return;
+  const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
+  fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    $$("[data-prix]").forEach(el => { const v = +d[el.dataset.prix]; if (v) el.textContent = F(v); });
+    const barre = $("[data-prix-barre]"), pm = +d.prix_manuel, pc = +d.prix_pack_classe;
+    if (barre) { if (pm && pc && pc < 2 * pm) barre.textContent = F(2 * pm); else barre.remove(); }
+    const pack = $("#offrePackComplet");
+    if (pack && String(d.lien_pack_complet || "").startsWith("https://")) pack.href = d.lien_pack_complet;
+  }).catch(() => {});
 })();
 
 /* ================= Commentaires (Supabase) =================

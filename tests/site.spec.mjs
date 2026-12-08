@@ -65,12 +65,12 @@ test("menu mobile : ouverture, fermeture par Échap, liens utilisables", async (
   await expect(page.locator("#mainNav")).toBeHidden();
   await btn.click();
   await expect(btn).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#mainNav").getByRole("link", { name: "Vidéos" })).toBeVisible();
+  await expect(page.locator("#mainNav").getByRole("link", { name: "Boutique" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#mainNav")).toBeHidden();
   await expect(btn).toBeFocused();
   await btn.click();
-  await page.locator("#mainNav").getByRole("link", { name: "Vidéos" }).click();
+  await page.locator("#mainNav").getByRole("link", { name: "Boutique" }).click();
   await expect(page.locator("#mainNav")).toBeHidden();
 });
 
@@ -183,12 +183,18 @@ test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 5e");
 });
 
-test("sans vidéo publiée, la section affiche un message d'attente", async ({ page }) => {
+test("boutique de l'accueil : prix et lien du pack complet viennent de donnees/boutique.json", async ({ page }) => {
+  await page.route("**/donnees/boutique.json", async r => {
+    const d = await (await r.fetch()).json();
+    await r.fulfill({ json: Object.assign(d, { prix_manuel: 1600, prix_pack_classe: 2800, prix_pack_complet: 9000, lien_pack_complet: "https://exemple.org/pack" }) });
+  });
   await page.goto("/");
-  // aucune vidéo publiée : message d'attente, pas de carte, compteur « vidéos » masqué
-  await expect(page.locator("#videos .vid")).toHaveCount(0);
-  await expect(page.locator("#videos .vempty")).toContainText("De nouvelles vidéos arrivent bientôt");
-  await expect(page.locator("#stVidsCard")).toBeHidden();
+  const b = page.locator("#boutique");
+  await expect(b.locator('[data-prix="prix_manuel"]')).toHaveText("1\u00a0600 F");
+  await expect(b.locator('[data-prix="prix_pack_classe"]')).toHaveText("2\u00a0800 F");
+  await expect(b.locator("[data-prix-barre]")).toHaveText("3\u00a0200 F");
+  await expect(b.locator('[data-prix="prix_pack_complet"]')).toHaveText("9\u00a0000 F");
+  await expect(page.locator("#offrePackComplet")).toHaveAttribute("href", "https://exemple.org/pack");
 });
 
 test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la bonne classe", async ({ page }) => {
@@ -221,12 +227,10 @@ test("la taille d'un PDF non renseignée s'affiche toute seule", async ({ page }
   await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Fiche · \d+ Ko$/);
 });
 
-test("accroche, liens et vidéos viennent de donnees/*.json (Pages CMS)", async ({ page }) => {
+test("accroche et liens viennent de donnees/profil.json (Pages CMS)", async ({ page }) => {
   await page.route("**/donnees/profil.json", r => r.fulfill({ json: {
     lead: "Phrase d’accueil de test.", about1: "Paragraphe de test.", about2: "Thèse : sujet de test\nLigne sans libellé",
     email: "test@example.org", youtube: "https://www.youtube.com/@test", instagram: "", tiktok: "", linkedin: "javascript:alert(1)" } }));
-  await page.route("**/donnees/videos.json", r => r.fulfill({ json: [
-    { titre: "Vidéo de test", lien: "https://www.youtube.com/watch?v=x", duree: "4 min", niveau: "L2", symbole: "∑", accessibilite: ["Sous-titres"] }] }));
   await page.goto("/");
   await expect(page.locator(".hero .lead")).toHaveText("Phrase d’accueil de test.");
   const social = page.locator(".social a");
@@ -234,11 +238,6 @@ test("accroche, liens et vidéos viennent de donnees/*.json (Pages CMS)", async 
   await expect(social.last()).toHaveText("Email");
   await expect(social.last()).toHaveAttribute("href", "mailto:test@example.org");
   await expect(social.first()).toHaveAttribute("href", "https://www.youtube.com/@test");
-  await expect(page.locator("#videos .vid")).toHaveCount(1);
-  await expect(page.locator("#videos .vid")).toContainText("4 min · L2");
-  await expect(page.locator("#stVidsCard")).toBeVisible();
-  await page.locator(".stats").scrollIntoViewIfNeeded();
-  await expect(page.locator("#stVids")).toHaveText("1");
 });
 
 test("le manuel PDF de la classe se commande en bas du programme (sans téléchargement gratuit)", async ({ page, request }) => {
