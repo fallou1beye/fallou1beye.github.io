@@ -1,4 +1,4 @@
-/* JollofMaths (page d'accueil) : livre 3D, programme chapitre par chapitre, commentaires.
+/* JollofMaths (page d'accueil) : livre 3D et commentaires.
    Module chargé en plus de site.js. Three.js n'est téléchargé qu'après l'affichage de la page,
    et jamais en mode économie de données : la couverture en image reste alors visible. */
 
@@ -6,14 +6,10 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
 
-const CLASSES = ["6e", "5e", "4e", "3e", "2nde S"];
 const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c" };
 const slug = c => c.toLowerCase().replace(/\s+/g, "-");
 const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" ? "numerique" : "geometrie"}.webp`;
-const coursUrl = c => "cours.html?classe=" + encodeURIComponent(c).replace(/%20/g, "+");
 
 /* ================= Livre 3D ================= */
 (() => {
@@ -140,66 +136,6 @@ const coursUrl = c => "cours.html?classe=" + encodeURIComponent(c).replace(/%20/
       }
     };
   }
-})();
-
-/* ================= Programme chapitre par chapitre ================= */
-(() => {
-  const listes = $("#progListes"); if (!listes) return;
-  /* Chapitres des manuels (titre, page du manuel), dans l'ordre du programme. */
-  const CH = {
-    "6e": { num: [["Nombres décimaux arithmétiques", 3], ["Addition des nombres décimaux", 16], ["Soustraction des nombres décimaux", 27], ["Rangement des nombres décimaux", 37], ["Multiplication des nombres décimaux", 48], ["Division des nombres décimaux et fractions", 60], ["Organisation d’un calcul", 74], ["Proportionnalité", 85], ["Nombres décimaux relatifs", 97], ["Repérage sur une droite et dans le plan", 109]],
-      geo: [["Introduction à la géométrie", 3], ["Le cercle", 16], ["Droites perpendiculaires et droites parallèles", 27], ["Symétrie orthogonale par rapport à une droite", 39], ["Les angles", 51], ["Les polygones", 63], ["Les aires", 81], ["Géométrie dans l’espace", 93], ["Repérage sur la sphère", 105]] },
-    "5e": { num: [["Puissances dans 𝔻", 3], ["Multiples et diviseurs", 16], ["Nombres premiers, PPCM et PGCD", 28], ["Fractions : simplifier et comparer", 41], ["Opérations sur les fractions", 54], ["Proportionnalité", 67], ["Décimaux relatifs : rangement, somme", 82], ["Produit, quotient et puissances", 96], ["Équations et inéquations", 109], ["Repère et représentation graphique", 123]],
-      geo: [["La symétrie centrale", 3], ["Les angles", 18], ["Le parallélogramme", 32], ["Les triangles", 46], ["Triangles particuliers", 59], ["Le trapèze et le rectangle", 71], ["Le losange et le carré", 82], ["Géométrie dans l’espace : le prisme droit", 95]] },
-    "4e": { num: [["Les nombres rationnels", 3], ["Opérations dans ℚ", 14], ["Valeur absolue, comparaison et approximation", 26], ["Calcul algébrique", 37], ["Équations à une inconnue", 47], ["Inéquations et systèmes d’inéquations", 57], ["Applications linéaires", 68], ["Statistique", 78]],
-      geo: [["Distance", 3], ["Droite des milieux", 24], ["Droites remarquables du triangle", 39], ["Triangle rectangle", 55], ["Translations et vecteurs", 72], ["Rotations et polygones réguliers", 89], ["Projection orthogonale dans le plan", 107], ["Géométrie dans l’espace", 122]] },
-    "3e": { num: [["Racine carrée et valeur absolue", 3], ["Équations et inéquations à une inconnue", 21], ["Équations et systèmes à deux inconnues", 37], ["Inéquations et systèmes à deux inconnues", 51], ["Applications affines", 64], ["Statistique", 77]],
-      geo: [["Théorème de Thalès", 3], ["Relations trigonométriques dans un triangle rectangle", 18], ["Angles inscrits, angles au centre", 31], ["Vecteurs", 43], ["Transformations du plan", 56], ["Repérage dans le plan", 70], ["Géométrie dans l’espace", 85]] },
-    "2nde S": { num: [["Calcul dans ℝ", 3], ["Intervalles et calcul approché", 18], ["Équations, inéquations et systèmes du premier degré", 30], ["Équations et inéquations du second degré", 42], ["Polynômes et fractions rationnelles", 54], ["Généralités sur les fonctions", 65], ["Statistique", 84]],
-      geo: [["Calcul vectoriel", 3], ["Barycentre", 16], ["Repérage cartésien", 27], ["Angles orientés et trigonométrie", 38], ["Produit scalaire", 50], ["Transformations du plan", 61], ["Géométrie dans l’espace", 73]] }
-  };
-  const vus = new Set(lsGet("jm-vus", []));
-  let classe = lsGet("jm-classe", "3e"); if (!CH[classe]) classe = "3e";
-  const q = $("#progQ"), sans = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const cle = (c, t, i) => `${slug(c)}-${t}-${i}`;
-  const ligne = (c, t, i, [titre, page], avecClasse) => {
-    const k = cle(c, t, i), vu = vus.has(k);
-    return `<li class="pchap${vu ? " est-vu" : ""}"><span class="chap-n">${i + 1}</span>
-      <a class="chap-t" href="${coursUrl(c)}">${esc(titre)}<small>${avecClasse ? esc(c) + ", " : ""}manuel ${t === "num" ? "numérique" : "géométrie"}, p. ${page}</small></a>
-      <label class="chap-vu"><input type="checkbox" data-k="${k}"${vu ? " checked" : ""}><span>Vu</span></label></li>`;
-  };
-  const suivi = () => {
-    const tous = ["num", "geo"].flatMap(t => CH[classe][t].map((ch, i) => ({ k: cle(classe, t, i), titre: ch[0] })));
-    const n = tous.filter(x => vus.has(x.k)).length, suivant = tous.find(x => !vus.has(x.k));
-    $("#progJauge").style.width = (100 * n / tous.length) + "%";
-    $("#progTexte").textContent = `${classe} : ${n} chapitre${n > 1 ? "s" : ""} vu${n > 1 ? "s" : ""} sur ${tous.length}`;
-    const r = $("#progReprendre");
-    r.hidden = !suivant; if (suivant) { r.textContent = "Continuer : " + suivant.titre; r.href = coursUrl(classe); }
-  };
-  const rendre = () => {
-    const m = sans(q.value.trim());
-    $$("[data-pc]").forEach(b => b.setAttribute("aria-selected", b.dataset.pc === classe));
-    let html = "";
-    if (m) {
-      const res = [];
-      CLASSES.forEach(c => ["num", "geo"].forEach(t => CH[c][t].forEach((ch, i) => { if (sans(ch[0]).includes(m)) res.push(ligne(c, t, i, ch, true)); })));
-      if (res.length) html = `<div class="prog-col" style="grid-column:1/-1"><h3>${res.length} résultat${res.length > 1 ? "s" : ""}</h3><ol>${res.join("")}</ol></div>`;
-    } else {
-      html = ["num", "geo"].map(t => `<div class="prog-col"><h3>Activités ${t === "num" ? "numériques" : "géométriques"}</h3><ol>${CH[classe][t].map((ch, i) => ligne(classe, t, i, ch)).join("")}</ol></div>`).join("");
-    }
-    listes.innerHTML = html;
-    $("#progVide").hidden = !!html;
-    $("#progSuivi").hidden = !!m;
-    suivi();
-  };
-  $$("[data-pc]").forEach(b => b.addEventListener("click", () => { classe = b.dataset.pc; lsSet("jm-classe", classe); q.value = ""; rendre(); }));
-  q.addEventListener("input", rendre);
-  listes.addEventListener("change", e => {
-    const k = e.target.dataset.k; if (!k) return;
-    e.target.checked ? vus.add(k) : vus.delete(k); lsSet("jm-vus", [...vus]);
-    e.target.closest(".pchap").classList.toggle("est-vu", e.target.checked); suivi();
-  });
-  rendre();
 })();
 
 /* ================= Commentaires (Supabase) =================

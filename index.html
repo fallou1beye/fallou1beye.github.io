@@ -40,7 +40,6 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   <a class="brand" href="#top"><b aria-hidden="true">∂</b>JollofMaths</a>
   <nav id="mainNav" aria-label="Navigation principale">
     <ul>
-      <li><a href="#programme">Programme</a></li>
       <li class="dd">
         <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#cours">Cours<span class="chev" aria-hidden="true"></span></button>
         <div class="ddpanel" id="coursMenu">
@@ -124,23 +123,6 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   <li class="card"><strong data-n="80">80</strong><span>chapitres</span></li>
   <li class="card" id="stVidsCard" hidden><strong id="stVids" data-n="0">0</strong><span>vidéos</span></li>
 </ul>
-
-<section id="programme" class="sec" aria-labelledby="t-programme">
-  <h2 id="t-programme">Le programme, chapitre par chapitre</h2>
-  <div class="prog-outils">
-    <div class="prog-classes" role="tablist" aria-label="Classe">
-      <button type="button" role="tab" data-pc="6e" aria-selected="false">6e</button><button type="button" role="tab" data-pc="5e" aria-selected="false">5e</button><button type="button" role="tab" data-pc="4e" aria-selected="false">4e</button><button type="button" role="tab" data-pc="3e" aria-selected="true">3e</button><button type="button" role="tab" data-pc="2nde S" aria-selected="false">2nde&nbsp;S</button>
-    </div>
-    <label class="prog-recherche"><span class="sr">Chercher un chapitre</span><input type="search" id="progQ" placeholder="Chercher un chapitre : fractions, Thalès…" autocomplete="off"></label>
-  </div>
-  <div class="card prog-suivi" id="progSuivi">
-    <div class="prog-barre"><span id="progJauge"></span></div>
-    <p id="progTexte"></p>
-    <a class="btn btn-primary" id="progReprendre" href="cours.html">Continuer</a>
-  </div>
-  <div class="prog-listes" id="progListes"></div>
-  <p class="meta" id="progVide" hidden>Aucun chapitre ne correspond. Essaie un autre mot.</p>
-</section>
 
 <section id="videos" class="sec" aria-labelledby="t-videos">
   <h2 id="t-videos">Vidéos</h2>

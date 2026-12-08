@@ -394,19 +394,6 @@ test("livre du héros : changer de classe met à jour la fiche et le lien d'acha
   await expect(page.locator("#livreAchat")).toHaveAttribute("href", /^https:\/\/svbzomyw\.mychariow\.market\/prd_/);
 });
 
-test("programme : recherche dans toutes les classes et suivi des chapitres vus", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#progListes .pchap")).toHaveCount(13); // 3e : 6 + 7 chapitres
-  await page.locator("#progListes input[type=checkbox]").first().check();
-  await expect(page.locator("#progTexte")).toHaveText("3e : 1 chapitre vu sur 13");
-  await page.locator("#progQ").fill("thales");
-  await expect(page.locator("#progListes .pchap")).toHaveCount(1);
-  await expect(page.locator("#progListes .chap-t")).toHaveAttribute("href", "cours.html?classe=3e");
-  await page.locator("#progQ").fill("");
-  await page.locator('[data-pc="2nde S"]').click();
-  await expect(page.locator("#progListes .pchap")).toHaveCount(14);
-});
-
 test("commentaires : seuls les commentaires publiés s'affichent, l'envoi confirme la relecture", async ({ page }) => {
   let envoi = null;
   await page.route("**/rest/v1/commentaires**", r => {
