@@ -256,7 +256,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
   const buy = page.locator("#pdfNum .buy");
   await expect(buy).toContainText("Maths 3e – activités numériques");
-  await expect(buy.locator(".price")).toHaveText("2 500 F CFA");
+  await expect(buy.locator(".price")).toHaveText("1 500 F CFA");
   // sans numéro WhatsApp renseigné, la commande part par e-mail
   const order = buy.getByRole("link", { name: /Commander/ });
   await expect(order).toHaveAttribute("href", /^mailto:fallou1\.beye@uadb\.edu\.sn\?subject=Commande/);
@@ -281,12 +281,12 @@ test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manuels PDF");
   const shop = page.locator("#manuels");
   await expect(shop.locator(".shop")).toHaveCount(6); // 4 classes de collège + 2nde S + pack complet
-  await expect(shop.locator(".shop.best")).toContainText("15 000 F CFA");
-  await expect(shop.locator(".shop").first()).toContainText("4 000 F CFA");
+  await expect(shop.locator(".shop.best")).toContainText("8 000 F CFA");
+  await expect(shop.locator(".shop").first()).toContainText("2 500 F CFA");
   const first = shop.getByRole("link", { name: /Commander : Maths 6e – activités numériques/ });
   const href = await first.getAttribute("href");
   expect(href.startsWith("https://wa.me/221771234567?text=")).toBe(true);
-  expect(decodeURIComponent(href.split("text=")[1])).toContain("Maths 6e – activités numériques (2 500 F CFA)");
+  expect(decodeURIComponent(href.split("text=")[1])).toContain("Maths 6e – activités numériques (1 500 F CFA)");
   await expect(first).toHaveAttribute("target", "_blank");
   await expect(page.locator("#shopHow")).toContainText("Wave au 77 123 45 67");
   await expect(page.locator("#shopHow")).not.toContainText("Orange Money au");
@@ -526,7 +526,7 @@ test("boutique réelle : tous les manuels et packs s'achètent sur Chariow", asy
   for (const h of await buys.evaluateAll(a => a.map(x => x.href))) expect(h).toMatch(/^https:\/\/svbzomyw\.mychariow\.market\/prd_[a-z0-9]+$/);
   // tout le collège et la 2nde S s’achètent en ligne
   for (const c of ["6e", "5e", "4e", "3e", "2nde-S"]) await expect(page.locator(`#m-${c}`).getByRole("link", { name: /^Commander/ })).toHaveCount(0);
-  await expect(page.locator(".shop.best")).toContainText("15 000 F CFA");
+  await expect(page.locator(".shop.best")).toContainText("8 000 F CFA");
   expect(errors).toEqual([]);
 });
 
