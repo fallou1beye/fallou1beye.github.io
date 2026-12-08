@@ -5,7 +5,8 @@
   "description": "Site personnel de Fallou BÉYE : cours de mathématiques accessibles (site statique)",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "lint": "html-validate index.html && node tools/check-js.mjs",
+    "pages": "node tools/pages-chapitres.mjs",
+    "lint": "html-validate index.html \"cours/**/*.html\" && node tools/check-js.mjs",
     "test": "playwright test",
     "shots": "node tools/shots.mjs",
     "lighthouse": "node tools/lighthouse.mjs"

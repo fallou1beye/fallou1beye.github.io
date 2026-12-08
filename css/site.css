@@ -358,6 +358,26 @@ details.corr-one[open]>summary::after{rotate:225deg}
 .social a:hover{background:var(--accent);translate:0 -2px}
 
 /* ---------- Pied de page ---------- */
+/* Pages de chapitre et de classe (cours/<classe>/, générées par tools/pages-chapitres.mjs) */
+.chapitre{max-width:72rem;margin-inline:auto}
+.fil{margin:0 0 var(--s-4);font-size:var(--fs-sm);color:var(--muted)}
+.fil a{color:inherit}
+.chapitre>.chbody{padding:0}
+.chap-manuel{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);margin-top:var(--s-7)}
+.chap-manuel>div{flex:1 1 18rem}
+.chap-manuel p{margin:.3rem 0 0}
+.chap-suite{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-6)}
+.chap-suite a{max-width:100%;min-height:44px;white-space:normal;text-align:left}
+.chap-suite a[rel="prev"]::before{content:"\2190\00a0"}
+.chap-suite a[rel="next"]{margin-left:auto}
+.chap-suite a[rel="next"]::after{content:"\00a0\2192"}
+.classe-parties{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+.classe-chap{margin:var(--s-3) 0 var(--s-4);padding-left:1.4rem}
+.classe-chap li.annexe{list-style:none;margin-left:-1.4rem;margin-top:var(--s-3)}
+.classe-chap li{margin:0;padding-block:.45rem}
+.classe-chap a{padding-block:.6rem}
+.footer-cours{margin-bottom:var(--s-3)!important}
+.footer-cours a{display:inline-block;padding:.5rem .35rem;color:inherit}
 footer{padding:var(--s-7) 0 var(--s-8);text-align:center;color:var(--muted);font-size:var(--fs-sm)}
 footer p{margin:0 auto;max-width:60ch}
 

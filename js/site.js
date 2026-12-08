@@ -6,12 +6,19 @@
 const R = document.documentElement;
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
+/* racine du site (ce script est dans js/) : les pages de cours/<classe>/ lisent aussi donnees/*.json */
+const RACINE = document.currentScript ? new URL("..", document.currentScript.src).href : location.href;
 const $$ = s => [...document.querySelectorAll(s)];
 
 window.MathJax = {
   tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]], macros: { N: "\\mathbb{N}", D: "\\mathbb{D}", Z: "\\mathbb{Z}", Q: "\\mathbb{Q}" } },
-  svg: { fontCache: "global" }, options: { enableMenu: false }, startup: { typeset: false },
+  svg: { fontCache: "global" }, options: { enableMenu: false }, startup: { typeset: !!$(".chapitre .chbody") },
 };
+/* Pages de chapitre (cours/<classe>/…) : le cours est déjà dans la page, les formules sont rendues à l'ouverture */
+if ($(".chapitre .chbody")) {
+  const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"; s.async = true;
+  document.head.appendChild(s);
+}
 
 let LIVE = [], ADMIN = false, DB = null, ASSETS = null;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -75,7 +82,7 @@ function pdfCard(d, i) {
 /* Contenu modifiable (Pages CMS) : donnees/pdfs.json, donnees/profil.json, donnees/videos.json.
    Le CMS enregistre « /pdfs/x.pdf » ou « pdfs/x.pdf » : on ne garde que le nom du fichier,
    pour que le lien reste relatif (le site peut vivre dans un sous-dossier, ex. GitHub Pages). */
-const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error(u + " : " + r.status)));
+const getJSON = u => fetch(new URL(u, RACINE), { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error(u + " : " + r.status)));
 const pdfName = f => String(f || "").split(/[\\/]/).pop();
 let STATIC_PDFS = [];
 const toPdf = d => ({ t: d.titre, n: d.classe, part: d.partie === "geo" ? "geo" : "num", b: Array.isArray(d.badges) ? d.badges : [],
@@ -172,6 +179,14 @@ function renderShop() {
       return `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><div class="cover-strip" aria-hidden="true">${PC.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${n} manuels, de la ${esc(de)} à la ${esc(a)}.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + n + " manuels, " + de + " à " + a + ")", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>`;
     })();
   g.querySelectorAll("img.cover, img.mini").forEach(i => i.addEventListener("error", () => i.remove(), { once: true }));
+  /* Données structurées : chaque manuel est un produit avec son prix, lisible par les moteurs de recherche */
+  let ld = $("#ldShop");
+  if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ldShop"; document.head.appendChild(ld); }
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Manuels PDF de maths JolofMaths",
+    itemListElement: SHOP.manuels.map((m, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: mTitle(m),
+      description: mMeta(m), brand: { "@type": "Brand", name: "JolofMaths" },
+      ...(mCover(m) ? { image: new URL(mCover(m), RACINE).href } : {}),
+      offers: { "@type": "Offer", price: SHOP.prix_manuel, priceCurrency: "XOF", availability: "https://schema.org/InStock", url: payUrl(m.lien) || location.href } } })) }).replace(/</g, "\\u003c");
   if (how) {
     /* Tout est en vente sur Chariow : achat direct ; sinon (ou en partie) commande par WhatsApp */
     const links = SHOP.manuels.map(m => m.lien).concat(SHOP.manuels.length > 1 ? [...new Set(SHOP.manuels.map(m => m.classe))].map(packLink) : [], SHOP.prix_pack_complet ? [SHOP.lien_pack_complet] : []);

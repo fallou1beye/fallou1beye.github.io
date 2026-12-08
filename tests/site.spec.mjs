@@ -143,7 +143,8 @@ test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est cour
     await page.goto(u);
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
-    await expect(page.locator("footer"), u).toHaveText("© 2026 JolofMaths. Cours en ligne en accès libre.");
+    await expect(page.locator("footer p").last(), u).toHaveText("© 2026 JolofMaths. Cours en ligne en accès libre.");
+    await expect(page.locator("footer .footer-cours a"), u).toHaveText(["6e", "5e", "4e", "3e", "2nde S"]);
     await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
@@ -613,5 +614,60 @@ test("cours de 2nde S : chapitres sans activités, corrigés détaillés et devo
   await expect(page.locator("#courseGeo .cb-thm").first()).toBeAttached();
   await expect(page.locator("#courseGeo .cb-res").first()).toBeAttached();
   for (const img of await page.locator("#courseGeo img.fig").all()) expect(await img.getAttribute("alt")).not.toMatch(/^Figure \d+ du cours$/);
+  expect(errors).toEqual([]);
+});
+
+test("référencement : robots.txt, sitemap.xml, aperçu et données structurées", async ({ page, request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toMatch(/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>https:\/\/[^/]+\/([^<]*)<\/loc>/g)].map(m => m[1]);
+  expect(urls.length).toBeGreaterThan(90);
+  for (const u of urls) expect((await request.get("/" + u)).status(), u).toBe(200);
+  expect((await request.get("/images/apercu.png")).headers()["content-type"]).toMatch(/png/);
+  for (const u of ["/", "/cours.html", "/manuels.html"]) {
+    await page.goto(u);
+    await expect(page.locator('meta[property="og:image"]'), u).toHaveAttribute("content", /\/images\/apercu\.png$/);
+    await expect(page.locator('link[rel="canonical"]'), u).toHaveCount(1);
+  }
+  await page.goto("/");
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(ld["@graph"].map(x => x["@type"])).toEqual(["WebSite", "EducationalOrganization"]);
+  await page.goto("/manuels.html");
+  await expect(page.locator("#ldShop")).toBeAttached({ timeout: 10_000 });
+  const shop = JSON.parse(await page.locator("#ldShop").textContent());
+  expect(shop.itemListElement[0].item.offers.priceCurrency).toBe("XOF");
+});
+
+test("chaque chapitre a sa page, lisible sans JavaScript", async ({ page, request, browser }) => {
+  /* sans JavaScript : le texte du cours est déjà dans le HTML */
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const nojs = await ctx.newPage();
+  await nojs.goto("/cours/3e/theoreme-de-thales.html");
+  await expect(nojs.getByRole("heading", { level: 1 })).toHaveText("Théorème de Thalès");
+  await expect(nojs.locator(".chbody .cb-obj")).toBeVisible();
+  await ctx.close();
+
+  const errors = watch(page);
+  await page.goto("/cours/3e/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cours de maths 3e");
+  const liens = page.locator(".classe-chap a");
+  expect(await liens.count()).toBeGreaterThan(10);
+  await liens.filter({ hasText: "Théorème de Thalès" }).click();
+  await expect(page).toHaveURL(/\/cours\/3e\/theoreme-de-thales\.html$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/cours\/3e\/theoreme-de-thales\.html$/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Thalès/);
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(ld["@graph"][0]["@type"]).toBe("LearningResource");
+  /* formules rendues, achat du manuel, chapitre suivant */
+  await expect(page.locator(".chbody mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator(".chbody mjx-merror")).toHaveCount(0);
+  await expect(page.locator(".chap-manuel a")).toHaveAttribute("href", /^https:\/\//);
+  await page.locator('.chap-suite a[rel="next"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Théorème de Thalès");
+  /* aucune largeur qui déborde sur petit écran */
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

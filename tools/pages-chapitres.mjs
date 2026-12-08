@@ -1,0 +1,196 @@
+/* Génère une page HTML statique par chapitre (cours/<classe>/<chapitre>.html), une page par classe
+   (cours/<classe>/index.html), puis sitemap.xml. Les moteurs de recherche lisent ainsi chaque cours
+   à sa propre adresse, sans JavaScript.
+
+   À relancer après toute modification des cours (courses/*.js, corr-*.js) ou de la boutique :
+     npm run pages
+   Le domaine vient du fichier CNAME. Chrome est utilisé (via Playwright) pour appliquer
+   les corrigés détaillés exactement comme le fait la page des cours. */
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const require = createRequire(import.meta.url);
+const ROOT = new URL("..", import.meta.url);
+const P = f => new URL(f, ROOT);
+const lire = f => readFileSync(P(f), "utf8");
+const SITE = "https://" + lire("CNAME").trim().replace(/\/+$/, "");
+const AUJ = new Date().toISOString().slice(0, 10);
+const CLASSES = ["6e", "5e", "4e", "3e", "2nde S"];
+const PARTIE = { num: "activités numériques", geo: "activités géométriques" };
+const PARTIE_COURT = { num: "Numérique", geo: "Géométrie" };
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SPEC = { "𝔻": "d", "ℚ": "q", "ℝ": "r", "ℕ": "n", "ℤ": "z", "’": "-", "'": "-" };
+const slug = t => String(t).replace(/[𝔻ℚℝℕℤ’']/gu, c => SPEC[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-");
+const dossier = c => slug(c); /* « 2nde S » -> « 2nde-s » */
+
+/* ---------- Données ---------- */
+global.window = { COURSES: {}, CORR: {} };
+for (const c of CLASSES) require(fileURLToPath(P("courses/" + c + ".js")));
+for (const c of CLASSES) { const f = "corr-" + c + ".js"; if (existsSync(P(f))) require(fileURLToPath(P(f))); }
+const { COURSES, CORR } = global.window;
+const SHOP = JSON.parse(lire("donnees/boutique.json"));
+const manuel = (c, p) => (SHOP.manuels || []).find(m => m.classe === c && (m.partie === "geo" ? "geo" : "num") === p);
+const prix = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
+
+/* ---------- Gabarit : en-tête et pied de cours.html ---------- */
+const base = lire("cours.html");
+const [, avantMain] = base.match(/^([\s\S]*?)<main /);
+const [, apresMain] = base.match(/<\/main>([\s\S]*)$/);
+/* liens relatifs -> remontent de deux dossiers (cours/<classe>/) */
+const remonte = html => html.replace(/\b(href|src)="(?!https?:|#|mailto:|data:|\/)([^"]+)"/g, (_, a, u) => `${a}="../../${u}"`);
+const tete = remonte(avantMain);
+const pied = remonte(apresMain).replace(/<script type="application\/json" id="courseIndex">.*?<\/script>\n?/s, "");
+
+function page({ titre, description, chemin, contenu, jsonld }) {
+  const url = SITE + "/" + chemin;
+  let h = tete
+    .replace(/<title>.*?<\/title>/, `<title>${esc(titre)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(titre)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(description)}">`)
+    .replace("</head>", `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n</head>`);
+  return h + `<main id="contenu" tabindex="-1">\n${contenu}\n</main>` + pied;
+}
+
+/* ---------- Chapitres ---------- */
+const pages = []; /* { classe, partie, n, titre, fichier, html } */
+for (const c of CLASSES) for (const p of ["num", "geo"]) {
+  const d = COURSES[c] && COURSES[c][p]; if (!d) continue;
+  d.chapters.forEach(ch => {
+    const titre = (ch.title || ch.label.replace(/^Annexe [A-Z] · /, "")).trim();
+    pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, html: ch.html });
+  });
+}
+/* noms de fichiers uniques dans chaque classe */
+for (const c of CLASSES) {
+  const vus = new Set();
+  pages.filter(x => x.classe === c).forEach(x => {
+    let f = slug(x.titre); if (x.annexe) f += "-" + slug(PARTIE_COURT[x.partie]);
+    while (vus.has(f)) f += "-" + x.partie;
+    vus.add(f); x.fichier = f + ".html";
+  });
+}
+
+/* Corrigés détaillés et tableaux : même traitement que la page des cours (js/site.js, mk et applyOv) */
+const nav = await chromium.launch({ channel: "chrome" });
+const onglet = await nav.newPage();
+await onglet.setContent("<!DOCTYPE html><div id=b></div>");
+for (const x of pages) {
+  x.html = await onglet.evaluate(({ html, ov }) => {
+    const b = document.getElementById("b"); b.innerHTML = html;
+    if (ov) b.querySelectorAll(".cb-exo").forEach(e => {
+      const t = e.querySelector(".cb-t"), m = t && t.textContent.match(/(\d+\.\d+)/); if (!m || !ov[m[1]]) return;
+      const nx = e.nextElementSibling;
+      if (nx && nx.classList.contains("corr-one")) { const z = nx.querySelector(".cxb1"); if (z) z.innerHTML = ov[m[1]]; }
+    });
+    b.querySelectorAll("img").forEach(i => { i.setAttribute("decoding", "async"); i.setAttribute("loading", "lazy"); });
+    /* en-têtes de tableau : portée explicite pour les lecteurs d'écran (ligne d'en-têtes -> col, sinon row) */
+    b.querySelectorAll("th:not([scope])").forEach(th => {
+      const tr = th.parentElement;
+      th.setAttribute("scope", th.closest("thead") || [...tr.children].every(c => c.tagName === "TH") ? "col" : "row");
+    });
+    b.querySelectorAll("table").forEach(t => { if (!t.parentElement.classList.contains("tw")) { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); } });
+    return b.innerHTML;
+  }, { html: x.html, ov: CORR[x.classe + "|" + x.partie] || null });
+  /* phrase de description : premier objectif du chapitre, sinon phrase générique */
+  x.objectif = await onglet.evaluate(html => {
+    const d = document.createElement("div"); d.innerHTML = html;
+    const li = d.querySelector(".cb-obj li"); return li ? li.textContent.replace(/\s+/g, " ").trim() : "";
+  }, x.html);
+}
+await nav.close();
+
+/* ---------- Écriture ---------- */
+const sortie = P("cours/");
+rmSync(sortie, { recursive: true, force: true });
+const lien = (c, f) => `../${dossier(c)}/${f}`;
+const sitemap = [["", "1.0"], ["cours.html", "0.9"], ["manuels.html", "0.9"]];
+
+for (const c of CLASSES) {
+  const liste = pages.filter(x => x.classe === c);
+  if (!liste.length) continue;
+  mkdirSync(new URL(dossier(c) + "/", sortie), { recursive: true });
+
+  liste.forEach((x, i) => {
+    const prec = liste[i - 1], suiv = liste[i + 1], m = manuel(c, x.partie);
+    const libelle = x.annexe ? x.titre : `Chapitre ${x.n} : ${x.titre}`;
+    /* titre le plus complet qui tient en 70 caractères (au-delà, Google le coupe) */
+    const titre = (x.annexe
+      ? [`${x.titre}, maths ${c} (${PARTIE_COURT[x.partie].toLowerCase()}) – JolofMaths`, `${x.titre}, maths ${c} – JolofMaths`, `${x.titre}, maths ${c}`]
+      : [`${x.titre} : cours et exercices corrigés, maths ${c} – JolofMaths`, `${x.titre} : cours et exercices, maths ${c} – JolofMaths`, `${x.titre} : cours de maths ${c} – JolofMaths`, `${x.titre}, maths ${c} – JolofMaths`, `${x.titre}, maths ${c}`])
+      .find(t => t.length <= 70) || x.titre.slice(0, 70);
+    const objectif = x.objectif ? " Objectif : " + x.objectif.replace(/\.$/, "") + "." : "";
+    let description = `Cours de maths ${c} (${PARTIE[x.partie]}), programme du Sénégal : ${x.titre.charAt(0).toLowerCase() + x.titre.slice(1)}, avec exemples et exercices corrigés pas à pas.${objectif}`;
+    if (description.length > 300) description = description.slice(0, 297).replace(/\s+\S*$/, "") + "…";
+    const chemin = `cours/${dossier(c)}/${x.fichier}`;
+    const achat = m && String(m.lien || "").startsWith("https://")
+      ? `<aside class="card chap-manuel" aria-label="Manuel PDF">
+  <div><strong>Tout le programme de ${esc(c)} en PDF</strong><p class="meta">Manuel de maths ${esc(c)}, ${esc(PARTIE[x.partie])}${m.pages ? ` : ${m.pages} pages` : ""}, avec les corrigés détaillés de tous les exercices.</p></div>
+  <span class="price">${prix(SHOP.prix_manuel)}</span>
+  <a class="btn btn-primary" href="${esc(m.lien)}" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
+</aside>` : "";
+    const contenu = `<article class="sec chapitre" aria-labelledby="t-chap">
+  <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="index.html">Cours de ${esc(c)}</a> · ${esc(PARTIE_COURT[x.partie])}</nav>
+  <h1 id="t-chap">${esc(x.titre)}</h1>
+  <p class="intro">Maths ${esc(c)}, ${esc(PARTIE[x.partie])}${x.annexe ? "" : `, chapitre ${x.n}`}. Programme du Sénégal.</p>
+  <div class="chbody">
+${x.html}
+  </div>
+  ${achat}
+  <nav class="chap-suite" aria-label="Chapitres voisins">
+    ${prec ? `<a class="btn btn-ghost" href="${prec.fichier}" rel="prev"><span class="sr">Précédent : </span>${esc(prec.titre)}</a>` : "<span></span>"}
+    ${suiv ? `<a class="btn btn-ghost" href="${suiv.fichier}" rel="next"><span class="sr">Suivant : </span>${esc(suiv.titre)}</a>` : "<span></span>"}
+  </nav>
+</article>`;
+    const jsonld = { "@context": "https://schema.org", "@graph": [
+      { "@type": "LearningResource", name: x.titre, headline: libelle, description, url: SITE + "/" + chemin, inLanguage: "fr",
+        learningResourceType: x.annexe ? "Formulaire" : "Cours", educationalLevel: c, isAccessibleForFree: true,
+        teaches: x.objectif || x.titre, about: { "@type": "Thing", name: "Mathématiques" },
+        educationalAlignment: { "@type": "AlignmentObject", alignmentType: "educationalLevel", educationalFramework: "Programme officiel de mathématiques du Sénégal", targetName: c },
+        publisher: { "@type": "Organization", name: "JolofMaths", url: SITE + "/" } },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: SITE + "/" },
+        { "@type": "ListItem", position: 2, name: "Cours de " + c, item: `${SITE}/cours/${dossier(c)}/` },
+        { "@type": "ListItem", position: 3, name: x.titre, item: SITE + "/" + chemin }] }] };
+    writeFileSync(new URL(dossier(c) + "/" + x.fichier, sortie), page({ titre, description, chemin, contenu, jsonld, maths: true }));
+    sitemap.push([chemin, x.annexe ? "0.5" : "0.8"]);
+  });
+
+  /* page de la classe */
+  const bloc = p => {
+    const l = liste.filter(x => x.partie === p); if (!l.length) return "";
+    const m = manuel(c, p);
+    return `<section class="card classe-partie" aria-labelledby="t-${p}">
+    <h2 id="t-${p}">Activités ${p === "num" ? "numériques" : "géométriques"}</h2>
+    <ol class="classe-chap">${l.map(x => `<li${x.annexe ? ' class="annexe"' : ""}><a href="${x.fichier}">${esc(x.titre)}</a></li>`).join("")}</ol>
+    ${m && String(m.lien || "").startsWith("https://") ? `<p class="meta">Le manuel PDF${m.pages ? ` (${m.pages} pages)` : ""} : <a href="${esc(m.lien)}" target="_blank" rel="noopener">acheter pour ${prix(SHOP.prix_manuel)}<span class="sr"> (nouvel onglet)</span></a></p>` : ""}
+  </section>`;
+  };
+  const n = liste.filter(x => !x.annexe).length;
+  const chemin = `cours/${dossier(c)}/`;
+  const description = `Cours de maths ${c} en accès libre, programme du Sénégal : ${n} chapitres d’activités numériques et géométriques, avec exemples, exercices corrigés et formulaires.`;
+  const contenu = `<section class="sec chapitre" aria-labelledby="t-classe">
+  <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="../../cours.html">Cours</a> · ${esc(c)}</nav>
+  <h1 id="t-classe">Cours de maths ${esc(c)}</h1>
+  <p class="intro">${n} chapitres en accès libre, dans l’ordre du programme du Sénégal. Chaque chapitre contient le cours, des exemples et des exercices corrigés pas à pas.</p>
+  <div class="grid classe-parties">${bloc("num")}${bloc("geo")}</div>
+</section>`;
+  const jsonld = { "@context": "https://schema.org", "@type": "ItemList", name: "Cours de maths " + c, url: SITE + "/" + chemin,
+    itemListElement: liste.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.titre, url: `${SITE}/cours/${dossier(c)}/${x.fichier}` })) };
+  writeFileSync(new URL(dossier(c) + "/index.html", sortie), page({ titre: `Cours de maths ${c} en ligne, programme du Sénégal – JolofMaths`, description, chemin, contenu, jsonld, maths: false }));
+  sitemap.splice(3, 0, [chemin, "0.9"]);
+}
+
+/* ---------- sitemap.xml ---------- */
+writeFileSync(P("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map(([u, pr]) => `  <url><loc>${SITE}/${u}</loc><lastmod>${AUJ}</lastmod><priority>${pr}</priority></url>`).join("\n")}
+</urlset>
+`);
+console.log(`${pages.length} pages de chapitre, ${CLASSES.length} pages de classe, sitemap.xml (${sitemap.length} adresses) pour ${SITE}`);

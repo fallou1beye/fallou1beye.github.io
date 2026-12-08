@@ -63,6 +63,7 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 
 - **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Chaque exercice est mis en ligne avec son corrigé détaillé (bouton « Voir la correction »).
 - Les changements de mise en page ou de design.
+- **Les pages de chapitre pour Google** (`cours/<classe>/…`) : elles sont régénérées avec `npm run pages` après chaque modification d’un cours, d’un corrigé, d’un lien ou d’un prix de la boutique. Le fichier `sitemap.xml` est mis à jour en même temps.
 
 ## En cas de problème
 
@@ -81,3 +82,7 @@ Les commentaires laissés en bas de la page d'accueil (section « Vos commentair
 3. Pour refuser un commentaire, supprime sa ligne (ou laisse `approuve` à `false` : il reste invisible).
 
 Les visiteurs peuvent seulement proposer un commentaire : ils ne peuvent ni le publier eux-mêmes, ni modifier ou lire ceux qui ne sont pas validés.
+
+## Être trouvé sur Google et Bing
+
+Une seule fois, avec ton compte Google : ouvre [Google Search Console](https://search.google.com/search-console), ajoute le site (« Domaine » ou « Préfixe d’URL »), valide la propriété, puis dans **Sitemaps** envoie `sitemap.xml`. Fais de même sur [Bing Webmaster Tools](https://www.bing.com/webmasters) (il peut importer le site depuis Search Console). Les pages apparaissent ensuite dans les résultats en quelques jours à quelques semaines.
