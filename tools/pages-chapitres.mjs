@@ -64,7 +64,7 @@ for (const c of CLASSES) for (const p of ["num", "geo"]) {
   const d = COURSES[c] && COURSES[c][p]; if (!d) continue;
   d.chapters.forEach(ch => {
     const titre = (ch.title || ch.label.replace(/^Annexe [A-Z] · /, "")).trim();
-    pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, html: ch.html });
+    pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, label: ch.label || `Chapitre ${ch.n} · ${titre}`, html: ch.html });
   });
 }
 /* noms de fichiers uniques dans chaque classe */
@@ -186,6 +186,11 @@ ${x.html}
   writeFileSync(new URL(dossier(c) + "/index.html", sortie), page({ titre: `Cours de maths ${c} en ligne, programme du Sénégal – JolofMaths`, description, chemin, contenu, jsonld, maths: false }));
   sitemap.splice(3, 0, [chemin, "0.9"]);
 }
+
+/* ---------- Liste des chapitres pour la page Cours (cours.html : chaque chapitre ouvre sa page) ---------- */
+const chapitres = {};
+for (const x of pages) (chapitres[x.classe] ||= { num: [], geo: [] })[x.partie].push({ t: x.label, u: `cours/${dossier(x.classe)}/${x.fichier}` });
+writeFileSync(new URL("chapitres.json", sortie), JSON.stringify(chapitres) + "\n");
 
 /* ---------- sitemap.xml ---------- */
 writeFileSync(P("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

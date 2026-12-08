@@ -254,29 +254,12 @@ if (fb) {
 }
 render();
 
-/* ---------- Cours : chargés à la demande ---------- */
+/* ---------- Cours : chaque chapitre a sa propre page (cours/<classe>/<chapitre>.html) ---------- */
 (() => {
-  /* Manifeste léger : le contenu de chaque classe est dans courses/<classe>.js,
-     chargé seulement quand l'élève choisit sa classe (avec ses corrigés détaillés). */
+  /* Manifeste léger des classes en ligne ; la liste des chapitres (titres et adresses) est dans
+     cours/chapitres.json, écrit par tools/pages-chapitres.mjs avec les pages de chapitre. */
   const ci = $("#courseIndex"); if (!ci) return;
   const INDEX = JSON.parse(ci.textContent);
-  const CORR_FILES = ["3e", "4e", "5e", "6e"], loading = {};
-  window.COURSES = window.COURSES || {}; window.CORR = window.CORR || {};
-  const loadScript = src => new Promise((ok, ko) => {
-    const s = document.createElement("script"); s.src = src; s.async = true;
-    s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); }; document.head.appendChild(s);
-  });
-  const loadClass = k => {
-    if (window.COURSES[k]) return Promise.resolve();
-    if (!loading[k]) {
-      const corr = CORR_FILES.includes(k) ? loadScript("corr-" + k + ".js").catch(() => {}) : null;
-      loading[k] = Promise.all([loadScript("courses/" + encodeURIComponent(k) + ".js"), corr]).catch(e => { delete loading[k]; throw e; });
-    }
-    return loading[k];
-  };
-  let mjx = null;
-  const loadMathJax = () => mjx || (mjx = loadScript("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js")
-    .then(() => MathJax.startup.promise).catch(e => { mjx = null; throw e; }));
   let n = 0; for (const c in INDEX) n += INDEX[c].length;
   window.COURSE_N = n;
   /* Classes disponibles en ligne, affichées sur les cartes de niveau de l'accueil */
@@ -285,26 +268,8 @@ render();
     if (on.length) el.textContent = "Cours en ligne : " + frList(on);
   });
   if (!fb) return; /* pas de cours sur cette page */
-  const typeset = x => loadMathJax().then(() => MathJax.typesetPromise([x])).catch(() => x.classList.add("nomath"));
-  /* Corrigés détaillés (corr-<classe>.js) : remplacent le corrigé court de chaque exercice */
-  function applyOv(b, p, k) {
-    const o = window.CORR[k + "|" + p]; if (!o) return;
-    b.querySelectorAll(".cb-exo").forEach(e => {
-      const t = e.querySelector(".cb-t"), m = t && t.textContent.match(/(\d+\.\d+)/); if (!m) return;
-      const h = o[m[1]]; if (!h) return;
-      const nx = e.nextElementSibling;
-      if (nx && nx.classList.contains("corr-one")) { const x = nx.querySelector(".cxb1"); if (x) x.innerHTML = h; }
-    });
-  }
-  function mk(box, title, html, p, k) {
-    const d = document.createElement("details"); d.className = "chap";
-    const s = document.createElement("summary"); s.textContent = title; d.appendChild(s);
-    const b = document.createElement("div"); b.className = "chbody"; b.innerHTML = html; applyOv(b, p, k); d.appendChild(b);
-    b.querySelectorAll("img").forEach(i => { i.decoding = "async"; });
-    b.querySelectorAll("table").forEach(t => { if (!t.parentElement.classList.contains("tw")) { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); } });
-    d.addEventListener("toggle", () => { if (d.open && !d.dataset.t) { d.dataset.t = "1"; typeset(b); } });
-    box.appendChild(d);
-  }
+  let liste = null;
+  const loadListe = () => liste || (liste = getJSON("cours/chapitres.json").then(j => { if (!j) throw new Error("chapitres"); return j; }).catch(e => { liste = null; throw e; }));
   /* I5 : onglets ARIA complets (clic, flèches, Début/Fin) */
   const tabs = [$("#tabNum"), $("#tabGeo")], panels = [$("#panNum"), $("#panGeo")];
   const show = (i, focus) => {
@@ -320,13 +285,12 @@ render();
     });
   });
   const boxes = { num: $("#courseNum"), geo: $("#courseGeo") };
-  function fill(k) {
+  function fill(k, L) {
     ["num", "geo"].forEach(p => {
       const box = boxes[p]; box.innerHTML = "";
-      const d = window.COURSES[k] && window.COURSES[k][p];
-      if (!d) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
-      (d.chapters || []).forEach(c => mk(box, c.label || ("Chapitre " + c.n + " · " + c.title), c.html, p, k));
-      if (d.corr) mk(box, "Corrections des exercices", d.corr, p, k);
+      const d = L && L[k] && L[k][p];
+      if (!d || !d.length) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
+      box.innerHTML = `<ol class="chap-liens">${d.map(c => `<li><a href="${esc(safeUrl(c.u))}">${esc(c.t)}</a></li>`).join("")}</ol>`;
     });
   }
   window.buildCourses = () => {
@@ -334,7 +298,7 @@ render();
     if (!INDEX[k]) { fill(k); return; }
     boxes.geo.innerHTML = "";
     boxes.num.innerHTML = '<p class="status" role="status"><span class="spin" aria-hidden="true"></span>Chargement du cours…</p>';
-    loadClass(k).then(() => { if (sub === k) fill(k); }, () => {
+    loadListe().then(L => { if (sub === k) fill(k, L); }, () => {
       if (sub !== k) return;
       boxes.num.innerHTML = '<div class="card soon" role="alert"><h4>Le cours n’a pas pu être chargé</h4><p>Vérifie ta connexion, puis réessaie.</p><button type="button" class="btn btn-primary">Réessayer</button></div>';
       boxes.num.querySelector("button").onclick = () => window.buildCourses();
@@ -372,7 +336,8 @@ $$(".dd").forEach(dd => {
       if (!$("#shopGrid")) return;
       e.preventDefault(); setShopCls(a.dataset.mcls); goTo($("#manuels")); return;
     }
-    if (!fb) return; /* autre page : le lien ouvre cours.html */
+    /* autre page, ou classe qui a sa propre page (cours/<classe>/) : le lien s’ouvre normalement */
+    if (!fb || !/^cours\.html/.test(a.getAttribute("href") || "")) return;
     e.preventDefault();
     const cls = a.dataset.cls || "", cyc = a.dataset.cycGo || Object.keys(CYC).find(k => CYC[k].includes(cls));
     if (!cyc) return;

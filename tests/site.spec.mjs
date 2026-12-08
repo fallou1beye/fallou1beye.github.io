@@ -32,26 +32,22 @@ test("les chiffres clés ont leur valeur réelle sans animation", async ({ page 
   expect(values.map(v => Number(v.replace(/\s/g, ""))).every(n => n > 0)).toBe(true);
 });
 
-test("parcours : niveau → classe → chapitre avec formules et corrigé détaillé", async ({ page }) => {
+test("parcours : niveau → classe → chapitre, qui s'ouvre à sa propre adresse avec formules et corrigé détaillé", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
-  const chap = page.locator("#courseNum > details.chap").first();
-  await expect(chap).toBeVisible({ timeout: 15_000 });
-  await chap.locator(":scope > summary").click();
-  // MathJax chargé à la demande puis rendu
-  await expect(chap.locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  const lien = page.locator("#courseNum .chap-liens a").first();
+  await expect(lien).toHaveText("Chapitre 1 · Racines carrées et valeur absolue", { timeout: 15_000 });
+  await lien.click();
+  await expect(page).toHaveURL(/\/cours\/3e\/racines-carrees-et-valeur-absolue\.html$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Racines carrées et valeur absolue");
+  await expect(page.locator(".chbody mjx-container").first()).toBeAttached({ timeout: 20_000 });
   // chaque exercice a sa correction ; le corrigé détaillé (corr-3e.js) remplace le corrigé court
-  expect(await chap.locator(".corr-one").count()).toBeGreaterThan(0);
-  const corr = await page.evaluate(() => {
-    const o = window.CORR && window.CORR["3e|num"];
-    return !!o && Object.keys(o).length > 0;
-  });
-  expect(corr).toBe(true);
+  expect(await page.locator(".chbody .corr-one").count()).toBeGreaterThan(0);
+  await expect(page.locator(".chbody .corr-one .cxb1").first()).not.toBeEmpty();
   expect(errors).toEqual([]);
 });
-
 test("les liens de PDF dangereux sont refusés (I9)", async ({ page }) => {
   await page.goto("/");
   const r = await page.evaluate(() => [safeUrl("javascript:alert(1)"), safeUrl("https://ok.test/a.pdf"), safeUrl("docs/a.pdf"), safeUrl("//evil.test/x"), safeUrl(" JavaScript:x")]);
@@ -87,16 +83,17 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(btn).toBeFocused();
-  // au clavier : Entrée ouvre, Tab parcourt, Entrée choisit la classe
+  // au clavier : Entrée ouvre, Tab parcourt ; une classe sans pages de chapitre s'affiche sur place
   await page.keyboard.press("Enter");
-  await menu.getByRole("link", { name: "3e", exact: true }).focus();
+  await menu.getByRole("link", { name: "L1", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(menu).toBeHidden();
-  await expect(page.locator("#clsTitle")).toHaveText("Classe de 3e");
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de L1");
   await expect(page.locator("#clsTitle")).toBeFocused();
-  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page).toHaveURL(/cours\.html\?classe=3e$/);
-  await expect(page).toHaveTitle("Cours de maths 3e – JolofMaths");
+  await expect(page).toHaveURL(/cours\.html\?classe=L1$/);
+  // une classe en ligne mène à sa page de cours (cours/<classe>/)
+  await expect(menu.locator('a[data-cls="3e"]')).toHaveAttribute("href", "cours/3e/");
+  await expect(menu.locator('a[data-cls="2nde S"]')).toHaveAttribute("href", "cours/2nde-s/");
   // choisir un niveau affiche ses classes
   await btn.click();
   await menu.getByRole("link", { name: "Lycée", exact: true }).click();
@@ -154,7 +151,7 @@ test("chaque classe a sa propre adresse : cours.html?classe=…", async ({ page 
   await page.goto("/cours.html?classe=4e");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cours de maths");
   await expect(page.locator("#clsTitle")).toHaveText("Classe de 4e");
-  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#courseNum .chap-liens a").first()).toBeVisible({ timeout: 15_000 });
   await page.locator("#filters").getByRole("button", { name: "Lycée", exact: true }).click();
   await expect(page).toHaveURL(/\?niveau=Lyc/);
   await page.locator("#filters").getByRole("button", { name: "2nde S", exact: true }).click();
@@ -179,10 +176,10 @@ test("menu « Cours » dans le menu mobile", async ({ page }) => {
   await expect(page.locator("#mainNav")).toBeVisible();
   await page.locator("#coursBtn").click();
   await menu.getByRole("link", { name: "5e", exact: true }).click();
-  // depuis l'accueil, le lien ouvre la page des cours sur la bonne classe
-  await expect(page).toHaveURL(/cours\.html\?classe=5e$/);
+  // depuis l'accueil, le lien ouvre la page des cours de la classe
+  await expect(page).toHaveURL(/\/cours\/5e\/$/);
   await expect(page.locator("#mainNav")).toBeHidden();
-  await expect(page.locator("#clsTitle")).toHaveText("Classe de 5e");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cours de maths 5e");
 });
 
 test("boutique de l'accueil : prix et lien du pack complet viennent de donnees/boutique.json", async ({ page }) => {
@@ -250,7 +247,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
   });
   await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
-  await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#courseNum .chap-liens a").first()).toBeVisible({ timeout: 15_000 });
   const buy = page.locator("#pdfNum .buy");
   await expect(buy).toContainText("Maths 3e – activités numériques");
   await expect(buy.locator(".price")).toHaveText("1 500 F CFA");
@@ -259,7 +256,7 @@ test("le manuel PDF de la classe se commande en bas du programme (sans télécha
   await expect(order).toHaveAttribute("href", /^mailto:fallou1\.beye@uadb\.edu\.sn\?subject=Commande/);
   await expect(page.locator("#pdfNum").getByRole("link", { name: /Télécharger/ })).toHaveCount(0);
   const after = await page.evaluate(() => {
-    const last = [...document.querySelectorAll("#panNum details.chap")].pop();
+    const last = [...document.querySelectorAll("#panNum .chap-liens li")].pop();
     return !!(last.compareDocumentPosition(document.querySelector("#pdfNum .buy")) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(after).toBe(true);
@@ -323,17 +320,21 @@ test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel e
   await page.goto("/cours.html");
   await openClass(page, "Collège", "3e");
   await page.locator("#tabGeo").click();
-  const chaps = page.locator("#courseGeo > details.chap");
+  const chaps = page.locator("#courseGeo .chap-liens a");
   await expect(chaps.first()).toBeVisible({ timeout: 15_000 });
   await expect(chaps).toHaveCount(9); // 7 chapitres + 2 annexes
-  const alts = await page.$$eval("#courseGeo img.fig", is => is.map(i => i.alt));
-  expect(alts.length).toBe(20);
-  for (const a of alts) expect(a).not.toMatch(/^Figure \d+ du cours$/);
-  await chaps.first().locator("> summary").click();
-  await expect(chaps.first().locator("mjx-container").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("#pdfGeo .buy")).toContainText("Maths 3e – activités géométriques");
+  let n = 0;
+  for (const a of await chaps.evaluateAll(l => l.map(x => x.getAttribute("href")))) {
+    await page.goto("/" + a);
+    const alts = await page.$$eval(".chbody img.fig", is => is.map(i => i.alt));
+    for (const t of alts) expect(t).not.toMatch(/^Figure \d+ du cours$/);
+    n += alts.length;
+  }
+  expect(n).toBe(20);
+  await page.goto("/cours/3e/theoreme-de-thales.html");
+  await expect(page.locator(".chbody mjx-container").first()).toBeVisible({ timeout: 20_000 });
 });
-
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
   await page.goto("/cours.html");
   await openClass(page, "Université", "L1");
@@ -341,15 +342,14 @@ test("une classe sans cours affiche « Bientôt disponible »", async ({ page })
 });
 
 test("un échec de chargement du cours propose de réessayer", async ({ page }) => {
-  await page.route("**/courses/4e.js", r => r.abort());
+  await page.route("**/cours/chapitres.json", r => r.abort());
   await page.goto("/cours.html");
   await openClass(page, "Collège", "4e");
   await expect(page.getByRole("alert")).toContainText("n’a pas pu être chargé");
-  await page.unroute("**/courses/4e.js");
+  await page.unroute("**/cours/chapitres.json");
   await page.getByRole("button", { name: "Réessayer" }).click();
-  await expect(page.locator("#courseNum details.chap").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#courseNum .chap-liens a").first()).toBeVisible({ timeout: 15_000 });
 });
-
 test("le focus clavier reste sur le filtre choisi (I4)", async ({ page }) => {
   await page.goto("/cours.html");
   const college = page.locator("#filters").getByRole("button", { name: "Collège", exact: true });
@@ -437,7 +437,7 @@ for (const width of [320, 360, 768, 1024, 1440, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/cours.html");
     await openClass(page, "Collège", "6e");
-    await page.locator("#courseNum > details.chap").first().locator(":scope > summary").click();
+    await expect(page.locator("#courseNum .chap-liens a").first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(300);
     const res = await page.evaluate(() => {
       const W = document.documentElement.clientWidth, bad = [];
@@ -599,24 +599,22 @@ test("cours de 2nde S : chapitres sans activités, corrigés détaillés et devo
   const errors = watch(page);
   await page.goto("/cours.html");
   await openClass(page, "Lycée", "2nde S");
-  const num = page.locator("#courseNum > details.chap");
+  const num = page.locator("#courseNum .chap-liens a");
   await expect(num).toHaveCount(9, { timeout: 15_000 });
-  await expect(num.first().locator(":scope > summary")).toHaveText("Chapitre 1 · Calcul dans ℝ");
-  await expect(page.locator("#courseNum .corr-one")).toHaveCount(86);
-  await expect(page.locator("#courseNum .cb-obj, #courseNum .cb-act")).toHaveCount(0);
-  await num.first().locator(":scope > summary").click();
-  await expect(num.first().locator("mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  await expect(num.first()).toHaveText("Chapitre 1 · Calcul dans ℝ");
+  await num.first().click();
+  await expect(page).toHaveURL(/\/cours\/2nde-s\/calcul-dans-r\.html$/);
+  await expect(page.locator(".chbody mjx-container").first()).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator(".chbody .cb-obj, .chbody .cb-act")).toHaveCount(0);
   // corrigé détaillé : plusieurs étapes, une par paragraphe
-  expect(await num.first().locator(".corr-one").first().locator(".cxb1 > p").count()).toBeGreaterThan(3);
-  await expect(num.last()).toContainText("Corrigé du devoir 1");
-  await page.getByRole("tab", { name: "Activités géométriques" }).click();
-  await expect(page.locator("#courseGeo .corr-one")).toHaveCount(67);
-  await expect(page.locator("#courseGeo .cb-thm").first()).toBeAttached();
-  await expect(page.locator("#courseGeo .cb-res").first()).toBeAttached();
-  for (const img of await page.locator("#courseGeo img.fig").all()) expect(await img.getAttribute("alt")).not.toMatch(/^Figure \d+ du cours$/);
+  expect(await page.locator(".chbody .corr-one").first().locator(".cxb1 > p").count()).toBeGreaterThan(3);
+  await page.goto("/cours/2nde-s/devoirs-types-avec-corriges-numerique.html");
+  await expect(page.locator(".chbody")).toContainText("Corrigé du devoir 1");
+  await page.goto("/cours/2nde-s/barycentre.html");
+  await expect(page.locator(".chbody .cb-thm, .chbody .cb-res").first()).toBeAttached();
+  for (const img of await page.locator(".chbody img.fig").all()) expect(await img.getAttribute("alt")).not.toMatch(/^Figure \d+ du cours$/);
   expect(errors).toEqual([]);
 });
-
 test("référencement : robots.txt, sitemap.xml, aperçu et données structurées", async ({ page, request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toMatch(/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m);
