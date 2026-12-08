@@ -644,3 +644,22 @@ test("chaque chapitre a sa page, lisible sans JavaScript", async ({ page, reques
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+test("page introuvable : 404.html renvoie vers les classes, hors des moteurs de recherche", async ({ page, request }) => {
+  const errors = watch(page);
+  await page.goto("/404.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator(".introuvable-classes a")).toHaveText(["6e", "5e", "4e", "3e", "2nde S"]);
+  await page.locator(".introuvable-classes a", { hasText: "3e" }).click();
+  await expect(page).toHaveURL(/\/cours\/3e\/$/);
+  expect(errors).toEqual([]);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("404");
+});
+
+test("IndexNow : le fichier de clé est servi et contient la clé", async ({ request }) => {
+  const { readdirSync } = await import("node:fs");
+  const f = readdirSync(".").find(n => /^[0-9a-f]{32}\.txt$/.test(n));
+  expect(f).toBeTruthy();
+  expect((await (await request.get("/" + f)).text()).trim()).toBe(f.slice(0, 32));
+});

@@ -6,6 +6,7 @@
   "scripts": {
     "serve": "node tools/serve.mjs",
     "pages": "node tools/pages-chapitres.mjs",
+    "indexnow": "node tools/indexnow.mjs",
     "lint": "html-validate index.html \"cours/**/*.html\" && node tools/check-js.mjs",
     "test": "playwright test",
     "shots": "node tools/shots.mjs",

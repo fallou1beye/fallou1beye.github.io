@@ -372,6 +372,7 @@ details.corr-one[open]>summary::after{rotate:225deg}
 .chap-suite a[rel="next"]{margin-left:auto}
 .chap-suite a[rel="next"]::after{content:"\00a0\2192"}
 .classe-parties{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+.introuvable-classes{display:flex;flex-wrap:wrap;gap:var(--s-2);list-style:none;margin:0 0 var(--s-6);padding:0}
 .classe-pdfs{margin-top:var(--s-7)}
 .classe-chap{margin:var(--s-3) 0 var(--s-4);padding-left:1.4rem}
 .classe-chap li.annexe{list-style:none;margin-left:-1.4rem;margin-top:var(--s-3)}

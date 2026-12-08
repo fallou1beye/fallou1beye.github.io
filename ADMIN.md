@@ -86,3 +86,5 @@ Les visiteurs peuvent seulement proposer un commentaire : ils ne peuvent ni le p
 ## Être trouvé sur Google et Bing
 
 Une seule fois, avec ton compte Google : ouvre [Google Search Console](https://search.google.com/search-console), ajoute le site (« Domaine » ou « Préfixe d’URL »), valide la propriété, puis dans **Sitemaps** envoie `sitemap.xml`. Fais de même sur [Bing Webmaster Tools](https://www.bing.com/webmasters) (il peut importer le site depuis Search Console). Les pages apparaissent ensuite dans les résultats en quelques jours à quelques semaines.
+
+Bing est aussi prévenu tout seul après chaque publication (IndexNow, onglet **Actions** du dépôt GitHub). Ne supprime pas le fichier `<suite de chiffres et lettres>.txt` à la racine : c’est la clé qui prouve à Bing que le site est à toi.

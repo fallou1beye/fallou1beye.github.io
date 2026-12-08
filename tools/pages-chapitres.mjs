@@ -188,6 +188,23 @@ ${x.html}
   sitemap.splice(3, 0, [chemin, "0.9"]);
 }
 
+/* ---------- 404.html : adresse inconnue (GitHub Pages la sert pour toute page absente) ----------
+   Elle peut s'afficher à n'importe quelle profondeur : liens absolus depuis la racine. */
+const absolu = html => html.replace(/\b(href|src)="(?!https?:|#|mailto:|data:|\/)([^"]+)"/g, (_, a, u) => `${a}="/${u}"`);
+const tete404 = absolu(avantMain).replace(/<script id="redirClasse">.*?<\/script>\n?/s, "")
+  .replace(/<title>.*?<\/title>/, "<title>Page introuvable – JolofMaths</title>")
+  .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Cette page n’existe pas ou a changé d’adresse. Retrouve les cours de maths JolofMaths par classe.">\n<meta name="robots" content="noindex">')
+  .replace(/<link rel="canonical" href="[^"]*">\n?/, "").replace(/<meta property="og:url" content="[^"]*">\n?/, "");
+const pied404 = absolu(apresMain).replace(/<script type="application\/json" id="courseIndex">.*?<\/script>\n?/s, "");
+writeFileSync(P("404.html"), tete404 + `<main id="contenu" tabindex="-1">
+<section class="sec chapitre" aria-labelledby="t-404">
+  <h1 id="t-404">Page introuvable</h1>
+  <p class="intro">Cette page n’existe pas ou a changé d’adresse. Choisis ta classe pour retrouver le cours :</p>
+  <ul class="introuvable-classes">${CLASSES.filter(c => pages.some(x => x.classe === c)).map(c => `<li><a class="btn" href="/cours/${dossier(c)}/">${esc(c)}</a></li>`).join("")}</ul>
+  <p><a class="btn btn-primary" href="/">Retour à l’accueil</a> <a class="btn btn-ghost" href="/manuels.html">Manuels PDF</a></p>
+</section>
+</main>` + pied404);
+
 /* ---------- sitemap.xml ---------- */
 writeFileSync(P("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

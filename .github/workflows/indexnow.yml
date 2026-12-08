@@ -1,0 +1,19 @@
+# Après chaque publication du site (GitHub Pages), prévient Bing des pages à jour (IndexNow).
+name: IndexNow
+on:
+  page_build:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # laisse le temps au site publié d'être servi (le fichier de clé doit être en ligne)
+      - run: sleep 60
+      - run: node tools/indexnow.mjs
