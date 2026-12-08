@@ -1,4 +1,4 @@
-/* Site JollofMaths : interactions (script classique, chargé en `defer`).
+/* Site JolofMaths : interactions (script classique, chargé en `defer`).
    Les noms globaux (LIVE, ADMIN, DB, ASSETS, esc, level, sub, CYC, render…) sont partagés
    avec l'espace d'administration qui ne s'active que dans l'environnement Claude (window.claude). */
 "use strict";
@@ -154,7 +154,7 @@ function renderShop() {
   const all = [...new Set(SHOP.manuels.map(m => m.classe))];
   if (SHOPCLS && !all.includes(SHOPCLS)) SHOPCLS = "";
   const classes = SHOPCLS ? [SHOPCLS] : all;
-  document.title = "Manuels PDF" + (SHOPCLS ? " " + SHOPCLS : "") + " – JollofMaths";
+  document.title = "Manuels PDF" + (SHOPCLS ? " " + SHOPCLS : "") + " – JolofMaths";
   const fl = $("#shopFilters");
   if (fl) {
     fl.innerHTML = [["", "Toutes les classes"]].concat(all.map(c => [c, c])).map(([c, l]) => `<button type="button" class="chip" data-mcls="${esc(c)}" aria-pressed="${c === SHOPCLS}">${esc(l)}</button>`).join("");
@@ -230,7 +230,7 @@ function render() {
   /* chaque classe a sa propre adresse, à partager ou à mettre en favori */
   const q = sub ? "?classe=" + encodeURIComponent(sub).replace(/%20/g, "+") : level ? "?niveau=" + encodeURIComponent(level) : "";
   if (location.search !== q) history.replaceState(null, "", location.pathname + q + location.hash);
-  document.title = (sub ? "Cours de maths " + sub : level ? "Cours de maths : " + level : "Cours de maths") + " – JollofMaths";
+  document.title = (sub ? "Cours de maths " + sub : level ? "Cours de maths : " + level : "Cours de maths") + " – JolofMaths";
 }
 if (fb) {
   const q = new URLSearchParams(location.search), c = q.get("classe"), n = q.get("niveau");

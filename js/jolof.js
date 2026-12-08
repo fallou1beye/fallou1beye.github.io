@@ -1,4 +1,4 @@
-/* JollofMaths (page d'accueil) : livre 3D, boutique et commentaires.
+/* JolofMaths (page d'accueil) : livre 3D, boutique et commentaires.
    Module chargé en plus de site.js. Three.js n'est téléchargé qu'après l'affichage de la page,
    et jamais en mode économie de données : la couverture en image reste alors visible. */
 

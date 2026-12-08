@@ -378,7 +378,7 @@ footer p{margin:0 auto;max-width:60ch}
 @keyframes wave{from{transform:translateX(-3%)}to{transform:translateX(3%) translateY(12px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- JollofMaths : livre 3D du hero ---------- */
+/* ---------- JolofMaths : livre 3D du hero ---------- */
 .livre{display:grid;gap:var(--s-4);padding:clamp(1rem,.8rem + 1vw,1.4rem)}
 .scene3d{position:relative;width:100%;max-width:400px;aspect-ratio:1/1;margin-inline:auto;touch-action:pan-y;cursor:grab;--classe:#1f3f78}
 .scene3d:active{cursor:grabbing}

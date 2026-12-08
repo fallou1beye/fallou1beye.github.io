@@ -17,7 +17,7 @@ async function openClass(page, cycle, cls) {
 test("la page d'accueil se charge sans erreur et reste légère", async ({ page, request }) => {
   const errors = watch(page);
   await page.goto("/");
-  await expect(page).toHaveTitle(/JollofMaths/);
+  await expect(page).toHaveTitle(/JolofMaths/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{50,}/);
   const html = await (await request.get("/")).text();
@@ -95,7 +95,7 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(page.locator("#clsTitle")).toBeFocused();
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/cours\.html\?classe=3e$/);
-  await expect(page).toHaveTitle("Cours de maths 3e – JollofMaths");
+  await expect(page).toHaveTitle("Cours de maths 3e – JolofMaths");
   // choisir un niveau affiche ses classes
   await btn.click();
   await menu.getByRole("link", { name: "Lycée", exact: true }).click();
@@ -142,7 +142,7 @@ test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est cour
     await page.goto(u);
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
-    await expect(page.locator("footer"), u).toHaveText("© 2026 JollofMaths. Cours en ligne en accès libre.");
+    await expect(page.locator("footer"), u).toHaveText("© 2026 JolofMaths. Cours en ligne en accès libre.");
     await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
@@ -480,7 +480,7 @@ test("menu « Manuels PDF » : une classe n'affiche que ses manuels", async ({ p
   await expect(shops).toHaveCount(1);
   await expect(shops.first()).toContainText("Classe de 6e");
   await expect(page.locator("#shopFilters [aria-pressed=true]")).toHaveText("6e");
-  await expect(page).toHaveTitle("Manuels PDF 6e – JollofMaths");
+  await expect(page).toHaveTitle("Manuels PDF 6e – JolofMaths");
   // sur la page des manuels, le menu filtre sur place
   await page.locator("#manBtn").click();
   await page.locator("#manMenu").getByRole("link", { name: "3e", exact: true }).click();
