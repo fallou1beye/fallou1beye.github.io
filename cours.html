@@ -28,6 +28,10 @@
 document.documentElement.classList.add("js");
 try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.add(m==="light"?"lt":"dk")}catch(e){}
 </script>
+<script id="redirClasse">
+/* Anciennes adresses cours.html?classe=3e : la classe a maintenant sa propre page (cours/3e/) */
+(function(){var p={"6e":"6e","5e":"5e","4e":"4e","3e":"3e","2nde S":"2nde-s"},c=new URLSearchParams(location.search).get("classe");if(p[c])location.replace("cours/"+p[c]+"/")})();
+</script>
 <link rel="stylesheet" href="css/site.css">
 <script src="js/site.js" defer></script>
 </head>

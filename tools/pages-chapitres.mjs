@@ -42,7 +42,7 @@ const [, avantMain] = base.match(/^([\s\S]*?)<main /);
 const [, apresMain] = base.match(/<\/main>([\s\S]*)$/);
 /* liens relatifs -> remontent de deux dossiers (cours/<classe>/) */
 const remonte = html => html.replace(/\b(href|src)="(?!https?:|#|mailto:|data:|\/)([^"]+)"/g, (_, a, u) => `${a}="../../${u}"`);
-const tete = remonte(avantMain);
+const tete = remonte(avantMain).replace(/<script id="redirClasse">.*?<\/script>\n?/s, "");
 const pied = remonte(apresMain).replace(/<script type="application\/json" id="courseIndex">.*?<\/script>\n?/s, "");
 
 function page({ titre, description, chemin, contenu, jsonld }) {
@@ -180,17 +180,13 @@ ${x.html}
   <h1 id="t-classe">Cours de maths ${esc(c)}</h1>
   <p class="intro">${n} chapitres en accès libre, dans l’ordre du programme du Sénégal. Chaque chapitre contient le cours, des exemples et des exercices corrigés pas à pas.</p>
   <div class="grid classe-parties">${bloc("num")}${bloc("geo")}</div>
+  <div id="pdfsClasse" class="classe-pdfs" data-classe="${esc(c)}" hidden></div>
 </section>`;
   const jsonld = { "@context": "https://schema.org", "@type": "ItemList", name: "Cours de maths " + c, url: SITE + "/" + chemin,
     itemListElement: liste.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.titre, url: `${SITE}/cours/${dossier(c)}/${x.fichier}` })) };
   writeFileSync(new URL(dossier(c) + "/index.html", sortie), page({ titre: `Cours de maths ${c} en ligne, programme du Sénégal – JolofMaths`, description, chemin, contenu, jsonld, maths: false }));
   sitemap.splice(3, 0, [chemin, "0.9"]);
 }
-
-/* ---------- Liste des chapitres pour la page Cours (cours.html : chaque chapitre ouvre sa page) ---------- */
-const chapitres = {};
-for (const x of pages) (chapitres[x.classe] ||= { num: [], geo: [] })[x.partie].push({ t: x.label, u: `cours/${dossier(x.classe)}/${x.fichier}` });
-writeFileSync(new URL("chapitres.json", sortie), JSON.stringify(chapitres) + "\n");
 
 /* ---------- sitemap.xml ---------- */
 writeFileSync(P("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

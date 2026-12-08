@@ -358,11 +358,6 @@ details.corr-one[open]>summary::after{rotate:225deg}
 .social a:hover{background:var(--accent);translate:0 -2px}
 
 /* ---------- Pied de page ---------- */
-/* Page Cours : chaque chapitre est un lien vers sa page */
-.chap-liens{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
-.chap-liens a{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:48px;padding:.7rem 1.1rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--heading);font-weight:600;text-decoration:none;transition:border-color .2s,background-color .2s}
-.chap-liens a::after{content:"\203A";font-size:1.4rem;line-height:1;color:var(--brand-soft)}
-.chap-liens a:hover{border-color:var(--brand-soft);background:var(--surface-2)}
 /* Pages de chapitre et de classe (cours/<classe>/, générées par tools/pages-chapitres.mjs) */
 .chapitre{max-width:72rem;margin-inline:auto}
 .fil{margin:0 0 var(--s-4);font-size:var(--fs-sm);color:var(--muted)}
@@ -377,6 +372,7 @@ details.corr-one[open]>summary::after{rotate:225deg}
 .chap-suite a[rel="next"]{margin-left:auto}
 .chap-suite a[rel="next"]::after{content:"\00a0\2192"}
 .classe-parties{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+.classe-pdfs{margin-top:var(--s-7)}
 .classe-chap{margin:var(--s-3) 0 var(--s-4);padding-left:1.4rem}
 .classe-chap li.annexe{list-style:none;margin-left:-1.4rem;margin-top:var(--s-3)}
 .classe-chap li{margin:0;padding-block:.45rem}

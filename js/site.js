@@ -97,6 +97,12 @@ function fillSizes(box) {
 }
 getJSON("donnees/pdfs.json").then(a => {
   STATIC_PDFS = (Array.isArray(a) ? a : []).filter(d => d && pdfName(d.fichier) && d.titre && d.classe).map(toPdf);
+  /* page d'une classe (cours/<classe>/) : ses PDF gratuits, liens remontés à la racine du site */
+  const pc = $("#pdfsClasse");
+  if (pc) {
+    const L = STATIC_PDFS.filter(d => d.n === pc.dataset.classe).map(d => Object.assign({}, d, { url: "../../" + d.url }));
+    if (L.length) { pc.innerHTML = '<h2>Documents gratuits</h2><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>"; pc.hidden = false; fillSizes(pc); }
+  }
   if (sub) renderPdfs();
   updStats();
 }).catch(() => {});
@@ -220,6 +226,9 @@ function syncClass() {
     renderPdfs();
   }
 }
+/* Page des cours d'une classe en ligne (liste dans #courseIndex de cours.html) : cours/<classe>/ */
+const EN_LIGNE = (() => { const ci = $("#courseIndex"); try { return ci ? JSON.parse(ci.textContent) : {}; } catch (e) { return {}; } })();
+const pageClasse = c => EN_LIGNE[c] ? "cours/" + c.toLowerCase().replace(/\s+/g, "-") + "/" : "";
 function render() {
   if (!fb) return; /* page sans filtres (ex. manuels.html) */
   /* I4 : mémorise le bouton qui avait le focus pour le lui rendre après reconstruction */
@@ -237,7 +246,8 @@ function render() {
   if (level) {
     const row = document.createElement("div");
     row.className = "chips chips-sm"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Classe (" + level + ")");
-    CYC[level].forEach(n => mk(n, sub === n, () => { sub = n; render(); }, row));
+    /* une classe qui a ses cours en ligne ouvre sa page (cours/<classe>/) ; les autres s'affichent ici */
+    CYC[level].forEach(n => mk(n, sub === n, () => { if (pageClasse(n)) { location.href = pageClasse(n); return; } sub = n; render(); }, row));
     fb.appendChild(row);
   }
   if (keep) { const t = [...fb.querySelectorAll("button")].find(b => b.textContent === keep); if (t) t.focus({ preventScroll: true }); }
@@ -256,8 +266,8 @@ render();
 
 /* ---------- Cours : chaque chapitre a sa propre page (cours/<classe>/<chapitre>.html) ---------- */
 (() => {
-  /* Manifeste léger des classes en ligne ; la liste des chapitres (titres et adresses) est dans
-     cours/chapitres.json, écrit par tools/pages-chapitres.mjs avec les pages de chapitre. */
+  /* Manifeste léger des classes en ligne (#courseIndex de cours.html) ; leurs chapitres sont des pages
+     générées par tools/pages-chapitres.mjs (cours/<classe>/<chapitre>.html). */
   const ci = $("#courseIndex"); if (!ci) return;
   const INDEX = JSON.parse(ci.textContent);
   let n = 0; for (const c in INDEX) n += INDEX[c].length;
@@ -268,8 +278,6 @@ render();
     if (on.length) el.textContent = "Cours en ligne : " + frList(on);
   });
   if (!fb) return; /* pas de cours sur cette page */
-  let liste = null;
-  const loadListe = () => liste || (liste = getJSON("cours/chapitres.json").then(j => { if (!j) throw new Error("chapitres"); return j; }).catch(e => { liste = null; throw e; }));
   /* I5 : onglets ARIA complets (clic, flèches, Début/Fin) */
   const tabs = [$("#tabNum"), $("#tabGeo")], panels = [$("#panNum"), $("#panGeo")];
   const show = (i, focus) => {
@@ -285,24 +293,10 @@ render();
     });
   });
   const boxes = { num: $("#courseNum"), geo: $("#courseGeo") };
-  function fill(k, L) {
-    ["num", "geo"].forEach(p => {
-      const box = boxes[p]; box.innerHTML = "";
-      const d = L && L[k] && L[k][p];
-      if (!d || !d.length) { box.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette partie.</p></div>'; return; }
-      box.innerHTML = `<ol class="chap-liens">${d.map(c => `<li><a href="${esc(safeUrl(c.u))}">${esc(c.t)}</a></li>`).join("")}</ol>`;
-    });
-  }
+  /* les classes en ligne ont leur page (cours/<classe>/) : ici ne restent que les classes à venir */
   window.buildCourses = () => {
-    const k = sub; show(0);
-    if (!INDEX[k]) { fill(k); return; }
-    boxes.geo.innerHTML = "";
-    boxes.num.innerHTML = '<p class="status" role="status"><span class="spin" aria-hidden="true"></span>Chargement du cours…</p>';
-    loadListe().then(L => { if (sub === k) fill(k, L); }, () => {
-      if (sub !== k) return;
-      boxes.num.innerHTML = '<div class="card soon" role="alert"><h4>Le cours n’a pas pu être chargé</h4><p>Vérifie ta connexion, puis réessaie.</p><button type="button" class="btn btn-primary">Réessayer</button></div>';
-      boxes.num.querySelector("button").onclick = () => window.buildCourses();
-    });
+    show(0);
+    Object.values(boxes).forEach(b => { b.innerHTML = '<div class="card soon"><h4>Bientôt disponible</h4><p>Le cours en ligne n’est pas encore disponible pour cette classe.</p></div>'; });
   };
   /* Le cours a pu être choisi avant le chargement de ce bloc */
   if (sub && builtFor === sub) window.buildCourses();
