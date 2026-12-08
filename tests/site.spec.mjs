@@ -65,12 +65,13 @@ test("menu mobile : ouverture, fermeture par Échap, liens utilisables", async (
   await expect(page.locator("#mainNav")).toBeHidden();
   await btn.click();
   await expect(btn).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#mainNav").getByRole("link", { name: "Boutique" })).toBeVisible();
+  await expect(page.locator("#mainNav").getByRole("link", { name: "Avis" })).toBeVisible();
+  await expect(page.locator("#mainNav").getByRole("link", { name: /^Boutique/ })).toHaveAttribute("href", "https://svbzomyw.mychariow.market/");
   await page.keyboard.press("Escape");
   await expect(page.locator("#mainNav")).toBeHidden();
   await expect(btn).toBeFocused();
   await btn.click();
-  await page.locator("#mainNav").getByRole("link", { name: "Boutique" }).click();
+  await page.locator("#mainNav").getByRole("link", { name: "Avis" }).click();
   await expect(page.locator("#mainNav")).toBeHidden();
 });
 
