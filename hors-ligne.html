@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pas de connexion – JolofMaths</title>
+<meta name="description" content="Pas de connexion internet : les cours déjà ouverts ou enregistrés restent lisibles.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a2a24">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Cours de maths en accès libre – JolofMaths">
+<meta property="og:description" content="Cours de mathématiques du collège et du lycée (2nde S, 1re S1, 1re S2) en ligne, avec corrigés détaillés, et manuels PDF.">
+<meta property="og:image" content="https://falloubeye.com/images/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="JolofMaths">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/app/icone-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="JolofMaths">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap"></noscript>
+<script>
+/* Thème choisi par l'utilisateur, appliqué avant l'affichage (sinon : préférence du système) */
+document.documentElement.classList.add("js");
+try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.add(m==="light"?"lt":"dk")}catch(e){}
+</script>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="bg" aria-hidden="true"><div class="fxs"></div>
+<svg viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false">
+<path class="w1" d="M0 130C220 40 380 260 640 250S1100 120 1440 230V400H0Z"/>
+<path class="w2" d="M0 230C260 150 430 340 720 320S1180 250 1440 330V400H0Z"/>
+<path class="w3 w1b" d="M0 175C240 90 400 300 680 290S1150 170 1440 270"/>
+</svg></div>
+<div class="prog" aria-hidden="true"></div>
+
+<div class="wrap" id="top">
+<header class="bar">
+  <a class="brand" href="/index.html"><b aria-hidden="true">∂</b>JolofMaths</a>
+  <nav id="mainNav" aria-label="Navigation principale">
+    <ul>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#cours">Cours<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel" id="coursMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="/cours.html?niveau=Collège" data-cyc-go="Collège">Collège</a>
+            <ul aria-label="Classes du collège"><li><a href="/cours/6e/" data-cls="6e">6e</a></li><li><a href="/cours/5e/" data-cls="5e">5e</a></li><li><a href="/cours/4e/" data-cls="4e">4e</a></li><li><a href="/cours/3e/" data-cls="3e">3e</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="/cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
+            <ul aria-label="Classes du lycée"><li><a href="/cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="/cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="/cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="/cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="/cours.html?niveau=Université" data-cyc-go="Université">Université</a>
+            <ul aria-label="Classes de l’université"><li><a href="/cours.html?classe=L1" data-cls="L1">L1</a></li><li><a href="/cours.html?classe=L2" data-cls="L2">L2</a></li><li><a href="/cours.html?classe=L3" data-cls="L3">L3</a></li><li><a href="/cours.html?classe=M1" data-cls="M1">M1</a></li><li><a href="/cours.html?classe=M2" data-cls="M2">M2</a></li></ul>
+          </div>
+        </div>
+      </li>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="manBtn" aria-expanded="false" aria-controls="manMenu" data-target="#manuels">Manuels PDF<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel dd1" id="manMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="/manuels.html" data-mcls="">Tous les manuels</a>
+            <p class="ddsub">Collège</p><ul aria-label="Manuels du collège"><li><a href="/manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="/manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="/manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="/manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
+            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="/manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="/manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="/manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li></ul>
+          </div>
+        </div>
+      </li>
+      <li><a href="https://svbzomyw.mychariow.market/" target="_blank" rel="noopener">Boutique<span class="sr"> (nouvel onglet)</span></a></li>
+      <li><a href="/index.html#avis">Avis</a></li>
+      <li><a class="cta" href="/index.html#reseaux">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="bar-actions">
+    <button type="button" id="themeBtn" class="btn icon-btn" aria-label="Changer de thème"><span data-icon aria-hidden="true"></span></button>
+    <button type="button" id="menuBtn" class="btn icon-btn" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><span class="burger" aria-hidden="true"><span></span></span></button>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1">
+<section class="sec chapitre" aria-labelledby="t-hl">
+  <h1 id="t-hl">Pas de connexion</h1>
+  <p class="intro">Cette page n’est pas encore enregistrée sur ton appareil. Les cours que tu as déjà ouverts, ou enregistrés depuis la page de ta classe, restent lisibles sans internet.</p>
+  <div id="horsLigneListe"><p class="meta">Recherche des cours enregistrés…</p></div>
+  <p><button type="button" class="btn btn-primary" onclick="location.reload()">Réessayer</button> <a class="btn btn-ghost" href="/">Accueil</a></p>
+</section>
+</main>
+<footer>
+<p class="footer-cours">Cours gratuits : <a href="/cours/6e/">6e</a> · <a href="/cours/5e/">5e</a> · <a href="/cours/4e/">4e</a> · <a href="/cours/3e/">3e</a> · <a href="/cours/2nde-s/">2nde S</a> · <a href="/cours/1re-s1/">1re S1</a> · <a href="/cours/1re-s2/">1re S2</a></p>
+<p class="footer-app"><a href="/#application">Installer l’application JolofMaths</a></p>
+<p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
+</footer>
+</div>
+<button type="button" class="top" aria-label="Revenir en haut">↑</button>
+<script>
+/* Liste des pages de cours enregistrées sur l'appareil, regroupées par classe */
+(async () => {
+  const z = document.getElementById("horsLigneListe");
+  try {
+    const c = await caches.open("jm-site-v1"), cles = await c.keys(), par = {};
+    for (const r of cles) {
+      const u = new URL(r.url), m = u.pathname.match(/^\/cours\/([^/]+)\/([^/]+\.html)$/);
+      if (!m || m[2] === "index.html") continue;
+      const rep = await c.match(r), t = ((await rep.text()).match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1];
+      (par[m[1]] = par[m[1]] || []).push(`<li><a href="${u.pathname}">${(t || m[2]).replace(/<[^>]+>/g, "")}</a></li>`);
+    }
+    const noms = Object.keys(par).sort();
+    z.innerHTML = noms.length ? noms.map(k => `<h2>${k.replace(/-s(\d?)$/, " S$1").replace(/^(\w+)$/, "$1")}</h2><ul class="classe-chap">${par[k].join("")}</ul>`).join("")
+      : '<p class="meta">Aucun cours enregistré pour l’instant. Avec internet, ouvre la page de ta classe et touche « Lire hors connexion ».</p>';
+  } catch (e) { z.innerHTML = ""; }
+})();
+</script>
+</body>
+</html>

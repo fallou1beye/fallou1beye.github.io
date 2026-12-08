@@ -494,3 +494,20 @@ footer p{margin:0 auto;max-width:60ch}
   .card,details.chap{box-shadow:none;border-color:#999}
   #reseaux{background:none;color:#000}
 }
+
+/* ---------- Application (installation, lecture hors connexion) ---------- */
+.app{display:grid;grid-template-columns:auto 1fr;gap:var(--s-5);align-items:start}
+.app-icone{width:96px;height:96px;border-radius:22px;box-shadow:var(--sh-1)}
+.app h2{margin-top:0}
+.app-texte p{max-width:62ch}
+.app-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin:var(--s-4) 0}
+.app-actions:not(:has(button:not([hidden]))):not(:has(.app-etat:not(:empty))){display:none}
+.app-etat{color:var(--muted);font-size:var(--fs-sm)}
+.app-aide summary{cursor:pointer;font-weight:600;color:var(--heading);min-height:44px;display:flex;align-items:center}
+.app-aide ul{margin:var(--s-2) 0 var(--s-3);padding-left:1.2rem}
+.app-aide li{margin-bottom:var(--s-2)}
+.app-aide li.ici{color:var(--heading)}
+.footer-app a{display:inline-block;padding:.5rem .35rem;color:inherit}
+.classe-horsligne{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin:0 0 var(--s-5)}
+.classe-horsligne .meta{margin:0}
+@media (max-width:560px){.app{grid-template-columns:1fr}.app-icone{width:72px;height:72px;border-radius:16px}}

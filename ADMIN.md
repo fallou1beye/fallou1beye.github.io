@@ -95,6 +95,15 @@ Pour un total, ouvre **SQL Editor** et lance : `select sum(visiteurs) as visiteu
 
 Un même élève compte pour un visiteur par jour. Ce qui est vu en local (pendant les tests) n'est pas compté. Les ventes, elles, se suivent dans Chariow, rubrique **Analytiques**.
 
+## L'application JolofMaths
+
+Le site s'installe comme une application, sans Play Store : bouton « Installer l'application » sur l'accueil (section **Application**), ou lien en bas de chaque page. Sur iPhone, le bouton affiche le mode d'emploi (Safari → Partager → « Sur l'écran d'accueil »).
+
+- L'application affiche toujours la dernière version du site quand il y a du réseau ; rien à republier de ton côté.
+- Sans réseau, elle montre les pages déjà ouvertes, et les classes enregistrées avec le bouton « Lire hors connexion » de chaque page de classe.
+- Fichiers concernés : `manifest.webmanifest`, `sw.js`, `images/app/` (icônes, refaites avec `node tools/icones-app.mjs`), `hors-ligne.html` (page « Pas de connexion », générée avec les pages de cours).
+- Contrôle complet sans réseau : `node tools/verifier-hors-ligne.mjs`.
+
 ## Être trouvé sur Google et Bing
 
 Une seule fois, avec ton compte Google : ouvre [Google Search Console](https://search.google.com/search-console), ajoute le site (« Domaine » ou « Préfixe d’URL »), valide la propriété, puis dans **Sitemaps** envoie `sitemap.xml`. Fais de même sur [Bing Webmaster Tools](https://www.bing.com/webmasters) (il peut importer le site depuis Search Console). Les pages apparaissent ensuite dans les résultats en quelques jours à quelques semaines.

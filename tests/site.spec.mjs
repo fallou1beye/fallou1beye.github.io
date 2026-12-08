@@ -670,3 +670,34 @@ test("IndexNow : le fichier de clé est servi et contient la clé", async ({ req
   expect(f).toBeTruthy();
   expect((await (await request.get("/" + f)).text()).trim()).toBe(f.slice(0, 32));
 });
+
+test("application : manifeste, icônes, service hors connexion et page sans réseau", async ({ page, request }) => {
+  const m = await (await request.get("/manifest.webmanifest")).json();
+  expect(m.short_name).toBe("JolofMaths");
+  expect(m.display).toBe("standalone");
+  for (const i of m.icons) expect((await request.get(i.src)).status(), i.src).toBe(200);
+  expect(m.icons.some(i => i.purpose === "maskable")).toBe(true);
+  expect(await (await request.get("/sw.js")).text()).toContain("jm-site-v1");
+  for (const u of ["/", "/cours.html", "/manuels.html", "/cours/3e/", "/cours/3e/theoreme-de-thales.html", "/404.html", "/hors-ligne.html"]) {
+    await page.goto(u);
+    await expect(page.locator('link[rel="manifest"]'), u).toHaveAttribute("href", "/manifest.webmanifest");
+    await expect(page.locator(".footer-app a"), u).toHaveAttribute("href", "/#application");
+  }
+  await page.goto("/hors-ligne.html");
+  await expect(page.locator("h1")).toHaveText("Pas de connexion");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+});
+
+test("application : section d'installation sur l'accueil et enregistrement d'une classe", async ({ page }) => {
+  await page.goto("/");
+  const app = page.locator("#application");
+  await expect(app.locator("h2")).toHaveText("L’application JolofMaths");
+  await expect(app.locator("[data-installer]")).toBeVisible(); // ouvre l’installation, ou le mode d’emploi selon le navigateur
+  await app.locator("[data-installer]").click(); // pas d’installation directe dans les tests : le mode d’emploi s’ouvre
+  await expect(app.locator("details")).toHaveAttribute("open", "");
+  await expect(app.locator("[data-os]")).toHaveCount(3);
+  await page.goto("/cours/1re-s1/");
+  await expect(page.locator("[data-horsligne]")).toBeAttached();
+  await expect(page.locator("[data-hl-etat]")).toContainText("Enregistre les 27 pages de 1re S1");
+  await expect(page.locator(".classe-sommaire a")).toHaveCount(5);
+});

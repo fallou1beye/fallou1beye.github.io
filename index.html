@@ -20,6 +20,9 @@
 <link rel="canonical" href="https://falloubeye.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://falloubeye.com/#site", "name": "JolofMaths", "url": "https://falloubeye.com/", "inLanguage": "fr", "publisher": {"@id": "https://falloubeye.com/#org"}}, {"@type": "EducationalOrganization", "@id": "https://falloubeye.com/#org", "name": "JolofMaths", "url": "https://falloubeye.com/", "logo": "https://falloubeye.com/favicon.svg", "image": "https://falloubeye.com/images/apercu.png", "description": "Manuels de maths en PDF conformes au programme du Sénégal (6e à 1re S) et cours en ligne gratuits avec corrigés détaillés.", "areaServed": "SN", "sameAs": ["https://www.tiktok.com/@sen_maths"]}]}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/app/icone-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="JolofMaths">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
@@ -182,6 +185,26 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
   </div>
 </section>
 
+<section id="application" class="sec" aria-labelledby="t-app">
+  <div class="card app">
+    <img class="app-icone" src="images/app/icone-192.png" width="96" height="96" alt="">
+    <div class="app-texte">
+      <h2 id="t-app">L’application JolofMaths</h2>
+      <p>Installe JolofMaths sur ton téléphone ou ton ordinateur : une icône sur l’écran d’accueil, et les cours restent lisibles sans connexion. Gratuite, sans Play Store, et elle se met à jour toute seule.</p>
+      <p class="app-actions"><button type="button" class="btn btn-primary" data-installer hidden>Installer l’application</button><span class="app-etat" data-app-etat aria-live="polite"></span></p>
+      <details class="app-aide" data-app-aide>
+        <summary>Comment l’installer</summary>
+        <ul>
+          <li data-os="android"><b>Android :</b> ouvre falloubeye.com dans Chrome, puis touche « Installer l’application » ci-dessus (ou menu ⋮, puis « Installer l’application »).</li>
+          <li data-os="ios"><b>iPhone et iPad :</b> ouvre le site dans Safari, touche le bouton Partager <span aria-hidden="true">(carré avec une flèche)</span>, puis « Sur l’écran d’accueil ».</li>
+          <li data-os="ordi"><b>Ordinateur :</b> dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse.</li>
+        </ul>
+        <p class="meta">Pour lire une classe entière sans internet, ouvre la page de ta classe et touche « Lire hors connexion ».</p>
+      </details>
+    </div>
+  </div>
+</section>
+
 <section id="reseaux" class="sec" aria-labelledby="t-reseaux">
   <h2 id="t-reseaux">Nous retrouver</h2>
   <p class="intro">Astuces, défis et nouvelles ressources, publiés régulièrement.</p>
@@ -194,6 +217,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 </main>
 <footer>
 <p class="footer-cours">Cours gratuits : <a href="cours/6e/">6e</a> · <a href="cours/5e/">5e</a> · <a href="cours/4e/">4e</a> · <a href="cours/3e/">3e</a> · <a href="cours/2nde-s/">2nde S</a> · <a href="cours/1re-s1/">1re S1</a> · <a href="cours/1re-s2/">1re S2</a></p>
+<p class="footer-app"><a href="/#application">Installer l’application JolofMaths</a></p>
 <p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
 </footer>
 </div>

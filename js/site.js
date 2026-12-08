@@ -605,3 +605,65 @@ async function siteInit() {
     body: JSON.stringify({ page: (location.pathname || "/").slice(0, 200), nouveau, premiere_du_jour: jour, provenance }),
   }).catch(() => {});
 })();
+
+/* ---------- Application : installation et lecture hors connexion (sw.js) ----------
+   Pas pendant les tests automatiques (navigator.webdriver), pour qu'ils voient toujours le site tel quel. */
+(() => {
+  const autonome = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
+  const btns = $$("[data-installer]"), etat = $("[data-app-etat]"), aide = $("[data-app-aide]");
+  /* l'aide met en avant l'appareil du visiteur */
+  const os = ios ? "ios" : android ? "android" : "ordi";
+  $$(`[data-app-aide] [data-os="${os}"]`).forEach(li => li.classList.add("ici"));
+  if (autonome) { if (etat) etat.textContent = "L’application est installée sur cet appareil."; }
+  else btns.forEach(b => { b.hidden = false; });
+
+  /* Chrome, Edge et Android proposent l'installation directe ; ailleurs (iPhone, navigateur de TikTok…) le bouton ouvre le mode d'emploi */
+  let invite = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; });
+  btns.forEach(b => b.addEventListener("click", async () => {
+    if (!invite) {
+      if (aide) { aide.open = true; const li = aide.querySelector(".ici") || aide; li.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); }
+      return;
+    }
+    invite.prompt();
+    const { outcome } = await invite.userChoice;
+    invite = null; btns.forEach(x => { x.hidden = true; });
+    if (etat) etat.textContent = outcome === "accepted" ? "Installation en cours : l’icône JolofMaths va apparaître sur ton écran d’accueil." : "";
+  }));
+  addEventListener("appinstalled", () => { btns.forEach(x => { x.hidden = true; }); if (etat) etat.textContent = "L’application est installée."; });
+
+  if (!("serviceWorker" in navigator) || navigator.webdriver) return;
+  if (location.protocol !== "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  navigator.serviceWorker.register(new URL("sw.js", RACINE).href).catch(() => {});
+
+  /* page de classe : enregistrer tous ses chapitres pour les lire sans réseau */
+  const zone = $("[data-horsligne]");
+  if (!zone || !("caches" in window)) return;
+  const bouton = zone.querySelector("[data-enregistrer]"), info = zone.querySelector("[data-hl-etat]");
+  const adresses = [location.href.split(/[?#]/)[0], ...$$(".classe-chap a").map(a => a.href.split("#")[0])];
+  const MATHJAX = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js";
+  const dejaLa = async () => { const c = await caches.open("jm-site-v1"); return (await Promise.all(adresses.map(u => c.match(u)))).every(Boolean); };
+  const fini = () => { bouton.textContent = "Mettre à jour"; info.textContent = "✓ Cette classe est lisible sans connexion sur cet appareil."; };
+  zone.hidden = false;
+  dejaLa().then(ok => { if (ok) fini(); }).catch(() => {});
+  bouton.addEventListener("click", async () => {
+    bouton.disabled = true;
+    try {
+      const c = await caches.open("jm-site-v1");
+      let n = 0;
+      for (const u of adresses) {
+        const rep = await fetch(u, { cache: "no-cache" });
+        if (!rep.ok) throw new Error(u);
+        await c.put(u, rep);
+        info.textContent = `Enregistrement… ${++n}/${adresses.length}`;
+      }
+      const ext = await caches.open("jm-externe-v1");
+      if (!(await ext.match(MATHJAX))) await ext.put(MATHJAX, await fetch(MATHJAX, { mode: "no-cors" }));
+      fini();
+    } catch (e) {
+      info.textContent = "Enregistrement interrompu (connexion perdue ?). Réessaie avec internet.";
+    } finally { bouton.disabled = false; }
+  });
+})();

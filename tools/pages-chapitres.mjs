@@ -124,6 +124,7 @@ for (const c of CLASSES) {
   const liste = pages.filter(x => x.classe === c);
   if (!liste.length) continue;
   mkdirSync(new URL(dossier(c) + "/", sortie), { recursive: true });
+  let octets = 0; /* poids des pages de la classe, annoncé à côté du bouton « Lire hors connexion » */
 
   liste.forEach((x, i) => {
     const prec = liste[i - 1], suiv = liste[i + 1], m = manuel(c);
@@ -166,7 +167,9 @@ ${x.html}
         { "@type": "ListItem", position: 1, name: "Accueil", item: SITE + "/" },
         { "@type": "ListItem", position: 2, name: "Cours de " + c, item: `${SITE}/cours/${dossier(c)}/` },
         { "@type": "ListItem", position: 3, name: x.titre, item: SITE + "/" + chemin }] }] };
-    writeFileSync(new URL(dossier(c) + "/" + x.fichier, sortie), page({ titre, description, chemin, contenu, jsonld, maths: true }).replace(/[ 	]+$/gm, ""));
+    const html = page({ titre, description, chemin, contenu, jsonld, maths: true }).replace(/[ 	]+$/gm, "");
+    octets += Buffer.byteLength(html);
+    writeFileSync(new URL(dossier(c) + "/" + x.fichier, sortie), html);
     sitemap.push([chemin, x.annexe ? "0.5" : "0.8"]);
   });
 
@@ -192,6 +195,7 @@ ${x.html}
   <h1 id="t-classe">Cours de maths ${esc(c)}</h1>
   <p class="intro">${n} chapitres en accès libre, dans l’ordre du programme du Sénégal. Chaque chapitre contient le cours, des exemples et des exercices corrigés pas à pas.</p>
   ${pleines.length > 1 ? `<nav class="classe-sommaire" aria-label="Parties du programme"><ul>${pleines.map(p => { const k = liste.filter(x => x.partie === p && !x.annexe).length; return `<li><a class="chip" href="#t-${p}">${esc(intitule(c, p).charAt(0).toUpperCase() + intitule(c, p).slice(1))}${k ? ` <span class="nb">${k}</span>` : ""}</a></li>`; }).join("")}</ul></nav>` : ""}
+  <div class="classe-horsligne" data-horsligne hidden><button type="button" class="btn btn-ghost" data-enregistrer>Lire hors connexion</button><span class="meta" data-hl-etat aria-live="polite">Enregistre les ${liste.length} pages de ${esc(c)} sur ton appareil (environ ${Math.max(1, Math.round(octets / 1e5) / 10).toLocaleString("fr-FR")} Mo).</span></div>
   <div class="grid classe-parties" data-n="${pleines.length}">${pleines.map(bloc).join("")}</div>
   ${achatClasse}
   <div id="pdfsClasse" class="classe-pdfs" data-classe="${esc(c)}" hidden></div>
@@ -218,6 +222,14 @@ writeFileSync(P("404.html"), tete404 + `<main id="contenu" tabindex="-1">
   <p><a class="btn btn-primary" href="/">Retour à l’accueil</a> <a class="btn btn-ghost" href="/manuels.html">Manuels PDF</a></p>
 </section>
 </main>` + pied404);
+
+/* ---------- hors-ligne.html : affichée par l'application quand une page n'est pas enregistrée et qu'il n'y a pas de réseau ---------- */
+const horsLigne = lire("tools/hors-ligne-contenu.html").replace(/^<!--.*?-->\n/s, "");
+const [, mainHL, scriptHL] = horsLigne.match(/^(<main[\s\S]*?<\/main>)\n([\s\S]*)$/);
+writeFileSync(P("hors-ligne.html"), tete404
+  .replace("<title>Page introuvable – JolofMaths</title>", "<title>Pas de connexion – JolofMaths</title>")
+  .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Pas de connexion internet : les cours déjà ouverts ou enregistrés restent lisibles.">')
+  + mainHL + pied404.replace("</body>", scriptHL.trimEnd() + "\n</body>"));
 
 /* ---------- sitemap.xml ---------- */
 writeFileSync(P("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

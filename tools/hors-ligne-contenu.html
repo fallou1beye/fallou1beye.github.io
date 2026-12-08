@@ -1,0 +1,27 @@
+<!-- Contenu de hors-ligne.html (page affichée par l'application sans connexion) ; en-tête et pied viennent de cours.html -->
+<main id="contenu" tabindex="-1">
+<section class="sec chapitre" aria-labelledby="t-hl">
+  <h1 id="t-hl">Pas de connexion</h1>
+  <p class="intro">Cette page n’est pas encore enregistrée sur ton appareil. Les cours que tu as déjà ouverts, ou enregistrés depuis la page de ta classe, restent lisibles sans internet.</p>
+  <div id="horsLigneListe"><p class="meta">Recherche des cours enregistrés…</p></div>
+  <p><button type="button" class="btn btn-primary" onclick="location.reload()">Réessayer</button> <a class="btn btn-ghost" href="/">Accueil</a></p>
+</section>
+</main>
+<script>
+/* Liste des pages de cours enregistrées sur l'appareil, regroupées par classe */
+(async () => {
+  const z = document.getElementById("horsLigneListe");
+  try {
+    const c = await caches.open("jm-site-v1"), cles = await c.keys(), par = {};
+    for (const r of cles) {
+      const u = new URL(r.url), m = u.pathname.match(/^\/cours\/([^/]+)\/([^/]+\.html)$/);
+      if (!m || m[2] === "index.html") continue;
+      const rep = await c.match(r), t = ((await rep.text()).match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1];
+      (par[m[1]] = par[m[1]] || []).push(`<li><a href="${u.pathname}">${(t || m[2]).replace(/<[^>]+>/g, "")}</a></li>`);
+    }
+    const noms = Object.keys(par).sort();
+    z.innerHTML = noms.length ? noms.map(k => `<h2>${k.replace(/-s(\d?)$/, " S$1").replace(/^(\w+)$/, "$1")}</h2><ul class="classe-chap">${par[k].join("")}</ul>`).join("")
+      : '<p class="meta">Aucun cours enregistré pour l’instant. Avec internet, ouvre la page de ta classe et touche « Lire hors connexion ».</p>';
+  } catch (e) { z.innerHTML = ""; }
+})();
+</script>
