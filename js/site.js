@@ -1,4 +1,4 @@
-/* Site de Fallou BÉYE : interactions (script classique, chargé en `defer`).
+/* Site JollofMaths : interactions (script classique, chargé en `defer`).
    Les noms globaux (LIVE, ADMIN, DB, ASSETS, esc, level, sub, CYC, render…) sont partagés
    avec l'espace d'administration qui ne s'active que dans l'environnement Claude (window.claude). */
 "use strict";
@@ -154,7 +154,7 @@ function renderShop() {
   const all = [...new Set(SHOP.manuels.map(m => m.classe))];
   if (SHOPCLS && !all.includes(SHOPCLS)) SHOPCLS = "";
   const classes = SHOPCLS ? [SHOPCLS] : all;
-  document.title = "Manuels PDF" + (SHOPCLS ? " " + SHOPCLS : "") + " – Fallou BÉYE";
+  document.title = "Manuels PDF" + (SHOPCLS ? " " + SHOPCLS : "") + " – JollofMaths";
   const fl = $("#shopFilters");
   if (fl) {
     fl.innerHTML = [["", "Toutes les classes"]].concat(all.map(c => [c, c])).map(([c, l]) => `<button type="button" class="chip" data-mcls="${esc(c)}" aria-pressed="${c === SHOPCLS}">${esc(l)}</button>`).join("");
@@ -230,7 +230,7 @@ function render() {
   /* chaque classe a sa propre adresse, à partager ou à mettre en favori */
   const q = sub ? "?classe=" + encodeURIComponent(sub).replace(/%20/g, "+") : level ? "?niveau=" + encodeURIComponent(level) : "";
   if (location.search !== q) history.replaceState(null, "", location.pathname + q + location.hash);
-  document.title = (sub ? "Cours de maths " + sub : level ? "Cours de maths : " + level : "Cours de maths") + " – Fallou BÉYE";
+  document.title = (sub ? "Cours de maths " + sub : level ? "Cours de maths : " + level : "Cours de maths") + " – JollofMaths";
 }
 if (fb) {
   const q = new URLSearchParams(location.search), c = q.get("classe"), n = q.get("niveau");
@@ -377,11 +377,11 @@ function updStats() {
 updStats();
 (() => {
   /* I8 : la valeur réelle est dans le HTML ; l'animation part de 0 seulement si le mouvement est autorisé */
-  const st = $(".stats"); if (!st || RM || !("IntersectionObserver" in window)) { $$(".stats strong").forEach(e => { e.textContent = e.dataset.n; e.dataset.done = "1"; }); return; }
+  const st = $(".stats"); if (!st || RM || !("IntersectionObserver" in window)) { $$(".stats strong").forEach(e => { e.textContent = (+e.dataset.n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0"); e.dataset.done = "1"; }); return; }
   const els = $$(".stats strong");
   const count = el => {
     const to = +el.dataset.n, t0 = performance.now(), D = 1100; el.dataset.done = "1";
-    const step = t => { const p = Math.min(1, (t - t0) / D); el.textContent = p < 1 ? Math.round(to * (1 - Math.pow(1 - p, 3))) : el.dataset.n; if (p < 1) requestAnimationFrame(step); };
+    const step = t => { const p = Math.min(1, (t - t0) / D); el.textContent = (p < 1 ? Math.round(to * (1 - Math.pow(1 - p, 3))) : to).toLocaleString("fr-FR").replace(/\s/g, "\u00a0"); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
   const o = new IntersectionObserver(es => {
@@ -389,7 +389,7 @@ updStats();
     o.disconnect(); els.forEach(count);
   }, { threshold: .4 });
   const r = st.getBoundingClientRect();
-  if (r.top < innerHeight && r.bottom > 0) { els.forEach(e => { e.textContent = e.dataset.n; e.dataset.done = "1"; }); return; }
+  if (r.top < innerHeight && r.bottom > 0) { els.forEach(e => { e.textContent = (+e.dataset.n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0"); e.dataset.done = "1"; }); return; }
   els.forEach(e => { e.textContent = "0"; });
   o.observe(st);
 })();

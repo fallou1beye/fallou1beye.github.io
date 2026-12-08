@@ -17,7 +17,7 @@ async function openClass(page, cycle, cls) {
 test("la page d'accueil se charge sans erreur et reste légère", async ({ page, request }) => {
   const errors = watch(page);
   await page.goto("/");
-  await expect(page).toHaveTitle(/Fallou BÉYE/);
+  await expect(page).toHaveTitle(/JollofMaths/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{50,}/);
   const html = await (await request.get("/")).text();
@@ -29,7 +29,7 @@ test("la page d'accueil se charge sans erreur et reste légère", async ({ page,
 test("les chiffres clés ont leur valeur réelle sans animation", async ({ page }) => {
   await page.goto("/");
   const values = await page.locator(".stats li:not([hidden]) strong").allTextContents();
-  expect(values.map(Number).every(n => n > 0)).toBe(true);
+  expect(values.map(v => Number(v.replace(/\s/g, ""))).every(n => n > 0)).toBe(true);
 });
 
 test("parcours : niveau → classe → chapitre avec formules et corrigé détaillé", async ({ page }) => {
@@ -95,7 +95,7 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(page.locator("#clsTitle")).toBeFocused();
   await expect(page.locator("#courseNum > details.chap").first()).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/cours\.html\?classe=3e$/);
-  await expect(page).toHaveTitle("Cours de maths 3e – Fallou BÉYE");
+  await expect(page).toHaveTitle("Cours de maths 3e – JollofMaths");
   // choisir un niveau affiche ses classes
   await btn.click();
   await menu.getByRole("link", { name: "Lycée", exact: true }).click();
@@ -142,7 +142,7 @@ test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est cour
     await page.goto(u);
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
-    await expect(page.locator("footer"), u).toHaveText("© 2026 Fallou BÉYE. Cours en ligne en accès libre.");
+    await expect(page.locator("footer"), u).toHaveText("© 2026 JollofMaths. Cours en ligne en accès libre.");
     await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
@@ -198,8 +198,6 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
     { fichier: "/pdfs/geo.pdf", titre: "Devoir de géométrie", classe: "6e", partie: "geo" },
     { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L1" },
     { titre: "incomplet" }] }));
-  await page.goto("/");
-  await expect(page.locator("#stDocs")).toHaveText("23"); // 10 parties de cours + 10 manuels + 3 PDF valides
   await page.goto("/cours.html");
   await openClass(page, "Collège", "6e");
   const card = page.locator("#pdfNum .doc");
@@ -223,7 +221,7 @@ test("la taille d'un PDF non renseignée s'affiche toute seule", async ({ page }
   await expect(page.locator("#pdfNum .doc .meta")).toHaveText(/^Fiche · \d+ Ko$/);
 });
 
-test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", async ({ page }) => {
+test("accroche, liens et vidéos viennent de donnees/*.json (Pages CMS)", async ({ page }) => {
   await page.route("**/donnees/profil.json", r => r.fulfill({ json: {
     lead: "Phrase d’accueil de test.", about1: "Paragraphe de test.", about2: "Thèse : sujet de test\nLigne sans libellé",
     email: "test@example.org", youtube: "https://www.youtube.com/@test", instagram: "", tiktok: "", linkedin: "javascript:alert(1)" } }));
@@ -231,9 +229,6 @@ test("présentation, liens et vidéos viennent de donnees/*.json (Pages CMS)", a
     { titre: "Vidéo de test", lien: "https://www.youtube.com/watch?v=x", duree: "4 min", niveau: "L2", symbole: "∑", accessibilite: ["Sous-titres"] }] }));
   await page.goto("/");
   await expect(page.locator(".hero .lead")).toHaveText("Phrase d’accueil de test.");
-  const facts = page.locator("#presentation .about p").nth(1);
-  await expect(facts.locator("strong")).toHaveText("Thèse :");
-  await expect(facts).toContainText("Ligne sans libellé");
   const social = page.locator(".social a");
   await expect(social).toHaveCount(2); // lien vide masqué, lien non https refusé
   await expect(social.last()).toHaveText("Email");
@@ -390,12 +385,45 @@ test("le bouton de thème bascule et mémorise le choix", async ({ page }) => {
   await expect(page.locator("#themeBtn")).toHaveAccessibleName(/thème sombre/);
 });
 
-test("le curseur d'optimisation met à jour le rapport isopérimétrique", async ({ page }) => {
+test("livre du héros : changer de classe met à jour la fiche et le lien d'achat", async ({ page }) => {
   await page.goto("/");
-  const range = page.locator("#opt");
-  await range.fill("100");
-  await expect(page.locator("#ratio")).toHaveText("1,00");
-  await expect(page.locator("#verdict")).toContainText("Optimum atteint");
+  await page.locator('[data-lc="5e"]').click();
+  await page.locator('[data-lt="geo"]').click();
+  await expect(page.locator("#livreTitre")).toHaveText("Maths 5e, activités géométriques");
+  await expect(page.locator("#livrePages")).toHaveText("116 pages");
+  await expect(page.locator("#livreAchat")).toHaveAttribute("href", /^https:\/\/svbzomyw\.mychariow\.market\/prd_/);
+});
+
+test("programme : recherche dans toutes les classes et suivi des chapitres vus", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#progListes .pchap")).toHaveCount(13); // 3e : 6 + 7 chapitres
+  await page.locator("#progListes input[type=checkbox]").first().check();
+  await expect(page.locator("#progTexte")).toHaveText("3e : 1 chapitre vu sur 13");
+  await page.locator("#progQ").fill("thales");
+  await expect(page.locator("#progListes .pchap")).toHaveCount(1);
+  await expect(page.locator("#progListes .chap-t")).toHaveAttribute("href", "cours.html?classe=3e");
+  await page.locator("#progQ").fill("");
+  await page.locator('[data-pc="2nde S"]').click();
+  await expect(page.locator("#progListes .pchap")).toHaveCount(14);
+});
+
+test("commentaires : seuls les commentaires publiés s'affichent, l'envoi confirme la relecture", async ({ page }) => {
+  let envoi = null;
+  await page.route("**/rest/v1/commentaires**", r => {
+    if (r.request().method() === "POST") { envoi = r.request().postDataJSON(); return r.fulfill({ status: 201, body: "" }); }
+    return r.fulfill({ json: [{ nom: "<b>Awa</b>", classe: "3e", note: 5, message: "Merci !", cree_le: "2026-12-01T10:00:00Z" }] });
+  });
+  await page.goto("/");
+  await page.locator("#avis").scrollIntoViewIfNeeded();
+  await expect(page.locator(".avis-item")).toHaveCount(1);
+  await expect(page.locator(".avis-nom")).toHaveText("<b>Awa</b>"); // texte échappé, jamais interprété
+  await page.getByRole("button", { name: "Publier le commentaire" }).click();
+  await expect(page.locator("#avisEtat")).toHaveText("Écris ton prénom.");
+  await page.getByLabel("Prénom").fill("Moussa");
+  await page.getByLabel("Message").fill("Très clair, merci.");
+  await page.getByRole("button", { name: "Publier le commentaire" }).click();
+  await expect(page.locator("#avisEtat")).toContainText("publié après relecture");
+  expect(envoi).toMatchObject({ nom: "Moussa", message: "Très clair, merci." });
 });
 
 test("les boutons Collège / Lycée / Université du héros ouvrent le bon niveau", async ({ page }) => {
@@ -465,7 +493,7 @@ test("menu « Manuels PDF » : une classe n'affiche que ses manuels", async ({ p
   await expect(shops).toHaveCount(1);
   await expect(shops.first()).toContainText("Classe de 6e");
   await expect(page.locator("#shopFilters [aria-pressed=true]")).toHaveText("6e");
-  await expect(page).toHaveTitle("Manuels PDF 6e – Fallou BÉYE");
+  await expect(page).toHaveTitle("Manuels PDF 6e – JollofMaths");
   // sur la page des manuels, le menu filtre sur place
   await page.locator("#manBtn").click();
   await page.locator("#manMenu").getByRole("link", { name: "3e", exact: true }).click();

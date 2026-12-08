@@ -71,3 +71,13 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 - **Vérification technique**, en local : `npm run lint` contrôle les fichiers `donnees/*.json` (champs obligatoires, PDF présents et valides, liens en https).
 
 > L'ancien espace d'ajout intégré au site ne fonctionne que si le site est ouvert dans Claude. Sur GitHub Pages, il reste masqué : c'est Pages CMS qui le remplace.
+
+## Valider les commentaires
+
+Les commentaires laissés en bas de la page d'accueil (section « Vos commentaires ») sont enregistrés dans le projet Supabase **jollofmaths**. Ils ne s'affichent qu'après ta validation :
+
+1. Ouvre [supabase.com/dashboard](https://supabase.com/dashboard), projet **jollofmaths**, puis **Table Editor** → table **commentaires**.
+2. Pour publier un commentaire, coche sa case **approuve** (passe-la à `true`) et enregistre.
+3. Pour refuser un commentaire, supprime sa ligne (ou laisse `approuve` à `false` : il reste invisible).
+
+Les visiteurs peuvent seulement proposer un commentaire : ils ne peuvent ni le publier eux-mêmes, ni modifier ou lire ceux qui ne sont pas validés.
