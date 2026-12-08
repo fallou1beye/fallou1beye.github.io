@@ -193,6 +193,7 @@ test("boutique de l'accueil : prix et lien du pack complet viennent de donnees/b
   await expect(b.locator('[data-prix="prix_manuel"]')).toHaveText("1\u00a0600 F");
   await expect(b.locator('[data-prix="prix_pack_classe"]')).toHaveText("2\u00a0800 F");
   await expect(b.locator("[data-prix-barre]")).toHaveText("3\u00a0200 F");
+  await expect(b.locator("[data-eco]")).toHaveText("Économise 40000a0F");
   await expect(b.locator('[data-prix="prix_pack_complet"]')).toHaveText("9\u00a0000 F");
   await expect(page.locator("#offrePackComplet")).toHaveAttribute("href", "https://exemple.org/pack");
 });

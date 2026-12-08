@@ -147,6 +147,8 @@ const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" 
     $$("[data-prix]").forEach(el => { const v = +d[el.dataset.prix]; if (v) el.textContent = F(v); });
     const barre = $("[data-prix-barre]"), pm = +d.prix_manuel, pc = +d.prix_pack_classe;
     if (barre) { if (pm && pc && pc < 2 * pm) barre.textContent = F(2 * pm); else barre.remove(); }
+    const eco = $("[data-eco]");
+    if (eco) { if (pm && pc && pc < 2 * pm) eco.textContent = "Économise " + F(2 * pm - pc); else eco.remove(); }
     const pack = $("#offrePackComplet");
     if (pack && String(d.lien_pack_complet || "").startsWith("https://")) pack.href = d.lien_pack_complet;
   }).catch(() => {});
