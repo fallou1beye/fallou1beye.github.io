@@ -469,6 +469,20 @@ def preamble_for_figures(main):
     return "\n".join(keep)
 
 
+EXPOSANTS = dict(zip("0123456789aehilmnorst", "⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵉʰⁱˡᵐⁿᵒʳˢᵗ"))
+
+
+def nettoyer(html):
+    """Dernières corrections pour MathJax : commandes de mise en page LaTeX qu'il ne connaît pas."""
+    html = re.sub(r"\\penalty-?\d+\s*", "", html)                     # coupures de ligne de LaTeX
+    html = re.sub(r"\\pv(?![a-zA-Z]{3})", r"\\,;\\, ", html)           # \pv = point-virgule des intervalles
+    html = re.sub(r"\\adjustbox\{[^{}]*\}\{\$(.*?)\$\}", r"\1", html, flags=re.S)
+    html = re.sub(r"\\textsuperscript\{([^{}]*)\}",
+                  lambda m: "".join(EXPOSANTS.get(c, c) for c in m.group(1)), html)
+    html = re.sub(r"(\S) –(?=[^\s\d])", r"\1 – ", html)            # « Série A –Je » → « Série A – Je »
+    return html
+
+
 def main():
     args = sys.argv[1:]
     alts = {}
@@ -534,6 +548,10 @@ def main():
     if os.path.exists(path):
         s = read(path)
         data = json.loads(s[s.index("]=") + 2:len(s.rstrip().rstrip(";"))])
+    for ch in chapters:
+        ch["html"] = nettoyer(ch["html"])
+        if ch.get("label"):
+            ch["label"] = nettoyer(ch["label"])
     data[part] = {"chapters": chapters, "corr": ""}
     if titre_partie:
         data[part]["titre"] = titre_partie

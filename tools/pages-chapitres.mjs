@@ -183,6 +183,7 @@ ${x.html}
   const achatClasse = mc && String(mc.lien || "").startsWith("https://")
     ? `<p class="meta classe-manuel">Le manuel complet de ${esc(c)} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>` : "";
   const n = liste.filter(x => !x.annexe).length;
+  const pleines = parties(c).filter(p => liste.some(x => x.partie === p));
   const chemin = `cours/${dossier(c)}/`;
   const noms = parties(c).filter(p => liste.some(x => x.partie === p && !x.annexe)).map(p => minus(intitule(c, p)));
   const description = `Cours de maths ${c} en accès libre, programme du Sénégal : ${n} chapitres (${noms.slice(0, -1).join(", ")}${noms.length > 1 ? " et " : ""}${noms[noms.length - 1]}), avec exemples, exercices corrigés et formulaires.`;
@@ -190,7 +191,8 @@ ${x.html}
   <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="../../cours.html">Cours</a> · ${esc(c)}</nav>
   <h1 id="t-classe">Cours de maths ${esc(c)}</h1>
   <p class="intro">${n} chapitres en accès libre, dans l’ordre du programme du Sénégal. Chaque chapitre contient le cours, des exemples et des exercices corrigés pas à pas.</p>
-  <div class="grid classe-parties">${parties(c).map(bloc).join("")}</div>
+  ${pleines.length > 1 ? `<nav class="classe-sommaire" aria-label="Parties du programme"><ul>${pleines.map(p => { const k = liste.filter(x => x.partie === p && !x.annexe).length; return `<li><a class="chip" href="#t-${p}">${esc(intitule(c, p).charAt(0).toUpperCase() + intitule(c, p).slice(1))}${k ? ` <span class="nb">${k}</span>` : ""}</a></li>`; }).join("")}</ul></nav>` : ""}
+  <div class="grid classe-parties" data-n="${pleines.length}">${pleines.map(bloc).join("")}</div>
   ${achatClasse}
   <div id="pdfsClasse" class="classe-pdfs" data-classe="${esc(c)}" hidden></div>
 </section>`;
