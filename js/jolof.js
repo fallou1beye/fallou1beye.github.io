@@ -7,43 +7,43 @@ const $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c" };
+const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c", "1re S1": "#1e5631", "1re S2": "#14506b" };
 const slug = c => c.toLowerCase().replace(/\s+/g, "-");
-const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" ? "numerique" : "geometrie"}.webp`;
+/* un manuel complet par classe */
+const couverture = c => `images/couvertures/maths-${slug(c)}-complet.webp`;
+const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
 
 /* ================= Livre 3D ================= */
 (() => {
   const scene = $("#scene3d"); if (!scene) return;
-  const etat = { c: "3e", t: "num" };
-  let MAN = {}; /* "3e|num" -> { pages, lien, titre } */
-  let prix = 1500, livre = null;
+  const etat = { c: "3e" };
+  let MAN = {}; /* "3e" -> { pages, prix, lien } */
+  let prix = 2500, livre = null;
 
   const fiche = () => {
-    const m = MAN[etat.c + "|" + etat.t] || {};
-    $("#livreTitre").textContent = `Maths ${etat.c}, activités ${etat.t === "num" ? "numériques" : "géométriques"}`;
+    const m = MAN[etat.c] || {};
+    $("#livreTitre").textContent = `Maths ${etat.c}, le manuel complet`;
     $("#livrePages").textContent = m.pages ? m.pages + " pages" : "";
-    $(".livre-prix").textContent = prix.toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
+    $(".livre-prix").textContent = F(m.prix || prix);
     const a = $("#livreAchat");
     if (m.lien) { a.href = m.lien; a.hidden = false; } else a.hidden = true;
-    $("#livreSecours").src = couverture(etat.c, etat.t);
+    $("#livreSecours").src = couverture(etat.c);
     scene.style.setProperty("--classe", COULEUR[etat.c]);
   };
   fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     if (+d.prix_manuel) prix = +d.prix_manuel;
-    (d.manuels || []).forEach(m => { if (m && m.classe) MAN[m.classe + "|" + (m.partie === "geo" ? "geo" : "num")] = { pages: m.pages, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
+    (d.manuels || []).forEach(m => { if (m && m.classe) MAN[m.classe] = { pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
     fiche(); livre && livre.maj();
   }).catch(() => {});
 
-  const choisir = (c, t) => {
-    if (c === etat.c && t === etat.t) return;
-    etat.c = c; etat.t = t;
+  const choisir = c => {
+    if (c === etat.c) return;
+    etat.c = c;
     $$("[data-lc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lc === c));
-    $$("[data-lt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lt === t));
     fiche(); livre ? livre.tourner() : null;
   };
-  $$("[data-lc]").forEach(b => b.addEventListener("click", () => choisir(b.dataset.lc, etat.t)));
-  $$("[data-lt]").forEach(b => b.addEventListener("click", () => choisir(etat.c, b.dataset.lt)));
+  $$("[data-lc]").forEach(b => b.addEventListener("click", () => choisir(b.dataset.lc)));
   fiche();
 
   const co = navigator.connection || {};
@@ -62,18 +62,18 @@ const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" 
     const l2 = new THREE.DirectionalLight(0xffe7a8, .8); l2.position.set(3, -1, -2); sc.add(l2);
 
     const tex = new THREE.TextureLoader(), cache = {};
-    const couv = (c, t) => {
-      const k = c + t;
-      if (!cache[k]) { const x = tex.load(couverture(c, t)); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; cache[k] = x; }
+    const couv = c => {
+      const k = c;
+      if (!cache[k]) { const x = tex.load(couverture(c)); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; cache[k] = x; }
       return cache[k];
     };
     const toile = (w, h, f) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; f(cv.getContext("2d"), w, h); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; return x; };
     const tranche = toile(64, 512, (g, w, h) => { g.fillStyle = "#f7f4ec"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { g.fillStyle = `rgba(120,110,90,${.06 + Math.random() * .08})`; g.fillRect(x, 0, 1, h); } });
-    const dos = (c, t) => toile(96, 1024, (g, w, h) => {
+    const dos = c => toile(96, 1024, (g, w, h) => {
       g.fillStyle = COULEUR[c]; g.fillRect(0, 0, w, h);
       g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(0, 40, w, 6); g.fillRect(0, h - 46, w, 6);
       g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "700 38px Poppins, Arial, sans-serif"; g.fillText(`MATHS ${c.toUpperCase()}  ·  ${t === "num" ? "NUMÉRIQUE" : "GÉOMÉTRIE"}`, 0, 0); g.restore();
+      g.font = "700 38px Poppins, Arial, sans-serif"; g.fillText(`MATHS ${c.toUpperCase()}  ·  MANUEL COMPLET`, 0, 0); g.restore();
     });
     const M = {
       devant: new THREE.MeshStandardMaterial({ roughness: .5 }), arriere: new THREE.MeshStandardMaterial({ roughness: .6 }),
@@ -82,10 +82,10 @@ const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" 
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.986, 1), [M.pages, M.dos, M.pages, M.pages, M.devant, M.arriere]);
     const grp = new THREE.Group(); grp.add(mesh); sc.add(grp);
     const maj = () => {
-      M.devant.map = couv(etat.c, etat.t); M.devant.needsUpdate = true;
+      M.devant.map = couv(etat.c); M.devant.needsUpdate = true;
       M.arriere.color.set(COULEUR[etat.c]);
-      if (M.dos.map) M.dos.map.dispose(); M.dos.map = dos(etat.c, etat.t); M.dos.needsUpdate = true;
-      const m = MAN[etat.c + "|" + etat.t]; mesh.scale.z = .05 + (m && m.pages ? m.pages : 110) * .00105;
+      if (M.dos.map) M.dos.map.dispose(); M.dos.map = dos(etat.c); M.dos.needsUpdate = true;
+      const m = MAN[etat.c]; mesh.scale.z = .05 + (m && m.pages ? m.pages : 220) * .00075;
     };
     maj(); if (document.fonts) document.fonts.ready.then(maj);
 
@@ -138,17 +138,25 @@ const couverture = (c, t) => `images/couvertures/maths-${slug(c)}-${t === "num" 
   }
 })();
 
-/* ================= Boutique : prix et lien du pack complet depuis donnees/boutique.json ================= */
+/* ================= Boutique : prix des manuels et du pack depuis donnees/boutique.json ================= */
 (() => {
   if (!$("#boutique")) return;
-  const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
   fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d) return;
+    if (!d || !Array.isArray(d.manuels)) return;
+    const prixDe = m => +m.prix > 0 ? +m.prix : +d.prix_manuel;
+    /* prix d'un manuel des classes indiquées (« dès … » s'ils diffèrent) */
+    $$("[data-prix-classes]").forEach(el => {
+      const cl = el.dataset.prixClasses.split(","), v = d.manuels.filter(m => m && cl.includes(m.classe)).map(prixDe).filter(Boolean);
+      if (v.length) el.textContent = (Math.min(...v) === Math.max(...v) ? "" : "dès ") + F(Math.min(...v));
+    });
     $$("[data-prix]").forEach(el => { const v = +d[el.dataset.prix]; if (v) el.textContent = F(v); });
-    const barre = $("[data-prix-barre]"), pm = +d.prix_manuel, pc = +d.prix_pack_classe;
-    if (barre) { if (pm && pc && pc < 2 * pm) barre.textContent = F(2 * pm); else barre.remove(); }
-    const eco = $("[data-eco]");
-    if (eco) { if (pm && pc && pc < 2 * pm) eco.textContent = "Économise " + F(2 * pm - pc); else eco.remove(); }
+    /* pack : prix barré = somme des manuels qu'il contient */
+    const pc = +d.prix_pack_complet, cl = Array.isArray(d.classes_pack_complet) ? d.classes_pack_complet : [];
+    const total = d.manuels.filter(m => m && cl.includes(m.classe)).reduce((s, m) => s + prixDe(m), 0);
+    const barre = $("[data-prix-barre]"), eco = $("[data-eco]");
+    if (barre) { if (pc && total > pc) barre.textContent = F(total); else barre.remove(); }
+    if (eco) { if (pc && total > pc) eco.textContent = "Économise " + F(total - pc); else eco.remove(); }
+    const nom = $("[data-pack-nom]"); if (nom && String(d.titre_pack_complet || "").trim()) nom.textContent = d.titre_pack_complet.trim();
     const pack = $("#offrePackComplet");
     if (pack && String(d.lien_pack_complet || "").startsWith("https://")) pack.href = d.lien_pack_complet;
   }).catch(() => {});

@@ -28,9 +28,9 @@ Les manuels vendus ne sont **jamais** mis sur le site : tout ce qui est dans `pd
 L'élève paie en ligne (Wave, Orange Money ou carte) et reçoit son PDF tout seul : tu n'as rien à faire.
 
 1. Crée ton compte sur [chariow.com](https://www.chariow.com/) et ta boutique, puis renseigne comment tu veux recevoir l'argent (retraits).
-2. Crée un **produit numérique** par manuel : titre, prix, et **dépose le PDF** du manuel. Fais de même pour chaque pack de classe (les 2 PDF) et pour le pack complet (les 8 PDF), si tu les proposes.
+2. Crée un **produit numérique** par manuel : titre, prix, et **dépose le PDF** du manuel. Chaque classe a **un seul manuel complet**. Fais de même pour le pack (ex. **Pack Collège** : les 4 PDF de la 6e à la 3e).
 3. Copie l'**adresse de la page de chaque produit** (elle commence par `https://`).
-4. Dans Pages CMS, **Manuels à vendre** : colle chaque adresse dans le champ **Lien Chariow** du manuel, du pack de classe ou du pack complet, puis **Save**.
+4. Dans Pages CMS, **Manuels à vendre** : colle chaque adresse dans le champ **Lien Chariow** du manuel ou du pack, puis **Save**.
 5. Sur le site, le bouton devient « Acheter » et ouvre la page de paiement. Quand tous les liens sont remplis, « Comment acheter » explique le paiement en ligne. Fais un premier achat test pour vérifier.
 
 Un produit sans lien garde le bouton « Commander » (WhatsApp) décrit ci-dessous. Pense à garder les **mêmes prix** sur le site et sur Chariow.
@@ -39,7 +39,7 @@ Un produit sans lien garde le bouton « Commander » (WhatsApp) décrit ci-desso
 
 1. **Manuels à vendre** : renseigne le **numéro WhatsApp** qui reçoit les commandes (ex. `77 123 45 67`). Tant qu'il est vide, le bouton « Commander » ouvre un e-mail vers l'adresse de « Ma présentation ».
 2. Renseigne les numéros **Wave** et **Orange Money** pour qu'ils s'affichent dans « Comment acheter » (facultatif).
-3. Les **prix** (manuel, 2 manuels d'une classe, pack complet) et la liste des manuels se modifient au même endroit.
+3. Les **prix** se modifient au même endroit : chaque manuel a son propre **Prix** (vide : prix par défaut), et le pack a son **nom**, son **prix** et ses **classes**. Le prix barré et « Économise » se calculent tout seuls.
 4. Quand une commande arrive, vérifie le paiement dans Wave ou Orange Money, puis envoie le PDF à l'élève par WhatsApp ou par e-mail.
 
 ### Ajouter un PDF gratuit
@@ -61,7 +61,7 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 
 ## Ce qui passe toujours par Claude
 
-- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`). Envoie les sources `.tex`. Chaque exercice est mis en ligne avec son corrigé détaillé (bouton « Voir la correction »).
+- **Un nouveau cours complet en LaTeX** : il doit être converti en pages web avec ses encadrés, ses figures et ses formules (outil `tools/tex2course.py`, ou `tools/manuel2course.py` pour un manuel complet découpé en parties, comme la 2nde S et la 1re S). Envoie les sources `.tex`. Chaque exercice est mis en ligne avec son corrigé détaillé (bouton « Voir la correction »).
 - Les changements de mise en page ou de design.
 - **Les pages de chapitre pour Google** (`cours/<classe>/…`) : elles sont régénérées avec `npm run pages` après chaque modification d’un cours, d’un corrigé, d’un lien ou d’un prix de la boutique. Le fichier `sitemap.xml` est mis à jour en même temps.
 
@@ -82,6 +82,18 @@ Les commentaires laissés en bas de la page d'accueil (section « Vos commentair
 3. Pour refuser un commentaire, supprime sa ligne (ou laisse `approuve` à `false` : il reste invisible).
 
 Les visiteurs peuvent seulement proposer un commentaire : ils ne peuvent ni le publier eux-mêmes, ni modifier ou lire ceux qui ne sont pas validés.
+
+## Voir le nombre de visiteurs
+
+Le site compte ses visites lui-même, sans cookie ni donnée personnelle (pas d'adresse IP, pas de nom) : seulement la page vue, la date et le site d'où vient le visiteur (Google, TikTok…).
+
+1. Ouvre [supabase.com/dashboard](https://supabase.com/dashboard), projet **jollofmaths**, puis **Table Editor**.
+2. Vue **visites_par_jour** : pour chaque jour, le nombre de **visiteurs**, de **nouveaux visiteurs** et de **pages vues**.
+3. Vue **pages_les_plus_vues** : les pages les plus lues des 30 derniers jours.
+
+Pour un total, ouvre **SQL Editor** et lance : `select sum(visiteurs) as visiteurs, sum(pages_vues) as pages_vues from visites_par_jour;`
+
+Un même élève compte pour un visiteur par jour. Ce qui est vu en local (pendant les tests) n'est pas compté. Les ventes, elles, se suivent dans Chariow, rubrique **Analytiques**.
 
 ## Être trouvé sur Google et Bing
 

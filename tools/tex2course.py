@@ -161,17 +161,23 @@ def inline(t):
     t = re.sub(r"\\\((.*?)\\\)|\\\[(.*?)\\\]", keep, t, flags=re.S)
     t = html.escape(t, quote=False)
     t = re.sub(r"\\\\(\[[^\]]*\])?", "<br>", t)
-    t = re.sub(r"\\(noindent|bigskip|medskip|smallskip|clearpage|newpage|centering|small|footnotesize|scriptsize|normalsize|large|Large|hfill|strut|hline)(?![a-zA-Z])\s*", "", t)
+    t = re.sub(r"\\par(?![a-zA-Z])\s*", "<br>", t)  # paragraphe dans une case de tableau
+    t = re.sub(r"\\(noindent|bigskip|medskip|smallskip|clearpage|newpage|centering|small|footnotesize|scriptsize|normalsize|large|Large|hfill|strut|hline|normalfont|itshape|upshape|bfseries|sffamily)(?![a-zA-Z])\s*", "", t)
     t = re.sub(r"\\cline\{[^}]*\}", "", t)
-    t = re.sub(r"\\needspace\{[^}]*\}|\\vspace\*?\{[^}]*\}|\\renewcommand\{\\arraystretch\}\{[^}]*\}|\\rowcolor\{[^}]*\}", "", t)
-    simple = {"textbf": "b", "emph": "i", "textit": "i", "textsuperscript": "sup", "textsubscript": "sub"}
+    t = re.sub(r"\\setlength\{\\\w+\}\{[^}]*\}|\\needspace\{[^}]*\}|\\vspace\*?\{[^}]*\}|\\renewcommand\{\\arraystretch\}\{[^}]*\}|\\rowcolor\{[^}]*\}", "", t)
+    simple = {"textbf": "b", "emph": "i", "textit": "i", "textsuperscript": "sup", "textsubscript": "sub",
+              "textsf": "span", "textrm": "span", "textsc": "span", "mbox": "span", "texttt": "code", "underline": "u"}
     for _ in range(6):  # commandes imbriquées : de l'intérieur vers l'extérieur
-        t = re.sub(r"\\(textbf|emph|textit|textsuperscript|textsubscript)\{([^{}]*)\}",
+        t = re.sub(r"\\(textbf|emph|textit|textsuperscript|textsubscript|textsf|textrm|textsc|mbox|texttt|underline)\{([^{}]*)\}",
                    lambda m: "<%s>%s</%s>" % (simple[m.group(1)], m.group(2), simple[m.group(1)]), t)
         t = re.sub(r"\\colorbox\{[^{}]*\}\{([^{}]*)\}", r"\1", t)
         t = re.sub(r"\\textcolor\{[^{}]*\}\{([^{}]*)\}", r"\1", t)
-        t = re.sub(r"(?<!\\)\{([^{}]*)\}", r"\1", t)  # accolades de groupe restantes
+        t = re.sub(r"(?<![\\a-zA-Z])\{([^{}]*)\}", r"\1", t)  # accolades de groupe restantes (pas l'argument d'une commande)
     t = re.sub(r"\\color\{[^}]*\}", "", t)
+    t = re.sub(r"\\(oe|OE|ae|AE)(?![a-zA-Z])(\{\}|\s)?", lambda m: {"oe": "œ", "OE": "Œ", "ae": "æ", "AE": "Æ"}[m.group(1)], t)
+    t = re.sub(r"\\textendash(?![a-zA-Z])(\{\})?\s?", "–", t)
+    t = re.sub(r"\\textemdash(?![a-zA-Z])(\{\})?\s?", "—", t)
+    t = re.sub(r"\\textperiodcentered(?![a-zA-Z])(\{\})?\s?", "·", t)
     t = t.replace("\\dots", "…").replace("\\ldots", "…").replace("\\qquad", "\u2003\u2003").replace("\\quad", "\u2003")
     t = t.replace("---", "—").replace("--", "–").replace("\\,", NNBSP).replace("\\ ", " ").replace("~", NBSP)
     t = t.replace("\\&", "&amp;").replace("\\%", "%").replace("\\_", "_").replace("\\#", "#")
@@ -223,15 +229,28 @@ class Converter:
         self.figs, self.corr = figs, corr
         self.sec = 0
 
-    def lst(self, body, tag):
+    def lst(self, body, tag, cls=""):
         items = re.split(r"\\item(?![a-zA-Z])", body)
         lis = []
         for it in items[1:]:
             lis.append("<li>%s</li>" % self.blocks(it, para=False))
-        return "<%s>%s</%s>" % (tag, "".join(lis), tag)
+        return "<%s%s>%s</%s>" % (tag, ' class="%s"' % cls if cls else "", "".join(lis), tag)
+
+    def grille(self, body):
+        """qgrille des manuels : questions courtes « \\ql{a} … & \\ql{b} … \\\\ », lues ligne par ligne."""
+        cells = [c.strip() for r in re.split(r"\\\\", body) for c in re.split(r"(?<!\\)&", r)]
+        lis = []
+        for c in cells:
+            if not c:
+                continue
+            m = re.match(r"\\textbf\{([^{}]*)\)\}~?", c)  # \ql{a} -> \textbf{a)}~ (voir prep)
+            lab = '<span class="lb">%s)</span>' % inline(m.group(1)) if m else ""
+            lis.append("<li>%s%s</li>" % (lab, self.blocks(c[m.end():] if m else c, para=False)))
+        return '<ul class="qg">%s</ul>' % "".join(lis)
 
     def table(self, body):
         body = re.sub(r"\\renewcommand\{\\arraystretch\}\{[^}]*\}", "", body)
+        body = re.sub(r"\\(toprule|midrule|bottomrule)(\[[^\]]*\])?|\\cmidrule(\([^)]*\))?\{[^}]*\}", "", body)  # booktabs
         _, i = group(body, skip_ws(body, 0))  # spécification de colonnes
         rows = [r for r in re.split(r"\\\\", body[i:]) if r.replace("\\hline", "").strip()]
         out = []
@@ -304,7 +323,8 @@ class Converter:
                     body, i = env_body(t, j, name)
                     if self.lisible:
                         body = eclater(body)
-                    out.append(("b", '<div class="cb cb-exo"><div class="cb-t">Exercice %s</div>%s</div>' % (inline(num), self.blocks(body))))
+                    titre = inline(num) if re.match(r"[A-Za-zÉé]", num.strip()) else "Exercice " + inline(num)
+                    out.append(("b", '<div class="cb cb-exo"><div class="cb-t">%s</div>%s</div>' % (titre, self.blocks(body))))
                     c = self.corr.pop(num.strip(), None)
                     if c is None:
                         print("⚠ pas de corrigé pour l'exercice", num)
@@ -314,6 +334,27 @@ class Converter:
                     _, j = opt_arg(t, m.end())
                     body, i = env_body(t, j, name)
                     out.append(("b", self.lst(body, "ul" if name == "itemize" else "ol")))
+                elif name in ("questions", "etapes"):  # listes des manuels : a), b)… et 1), 2)…
+                    _, j = opt_arg(t, m.end())
+                    body, i = env_body(t, j, name)
+                    out.append(("b", self.lst(body, "ol", "qa" if name == "questions" else "qn")))
+                elif name == "minipage":  # mise en colonnes du livre : contenu à la suite en ligne
+                    _, j = opt_arg(t, m.end())
+                    _, j = group(t, skip_ws(t, j))  # largeur
+                    body, i = env_body(t, j, name)
+                    out.append(("b", self.blocks(body)))
+                elif name == "qgrille":
+                    _, j = opt_arg(t, m.end())
+                    _, j = group(t, skip_ws(t, j))  # nombre de colonnes
+                    body, i = env_body(t, j, name)
+                    out.append(("b", self.grille(body)))
+                elif name == "corriges":  # corrigé d'un devoir (annexes) : replié sous le devoir
+                    titre, j = group(t, skip_ws(t, m.end()))
+                    body, i = env_body(t, j, name)
+                    body = re.sub(r"\\begin\{corrige\}\{([^}]*)\}", r"\\par\\textbf{Exercice~\1}\\par ", body).replace("\\end{corrige}", "\\par ")
+                    body = re.sub(r"\\corr\{([^}]*)\}", r"\\par\\textbf{\1}~", body)
+                    out.append(("b", '<details class="corr-one"><summary><span class="ck">✓</span> Voir le corrigé%s</summary><div class="cxb1">%s</div></details>' % (
+                        "" if titre.strip() in ("", "Devoir") else " : " + inline(titre), self.blocks(body))))
                 elif name == "center":
                     body, i = env_body(t, m.end(), name)
                     if "tikzpicture" in body:
@@ -323,8 +364,11 @@ class Converter:
                 elif name == "tikzpicture":
                     body, i = env_body(t, m.end(), name)
                     out.append(("b", self.figs.render("\\begin{tikzpicture}" + body + "\\end{tikzpicture}")))
-                elif name == "tabular":
+                elif name in ("tabular", "tabularx", "tabular*"):
                     body, i = env_body(t, m.end(), name)
+                    if name != "tabular":  # largeur, puis spécification de colonnes
+                        _, k = group(body, skip_ws(body, 0))
+                        body = body[k:]
                     out.append(("b", self.table(body)))
                 else:
                     raise ValueError("environnement non géré : " + name)
@@ -339,6 +383,9 @@ def prep(t):
     t = re.sub(r"\\begin\{align\*\}(.*?)\\end\{align\*\}", lambda m: "\\[\\begin{aligned}" + m.group(1) + "\\end{aligned}\\]", t, flags=re.S)
     t = re.sub(r"\\enonce(?![a-zA-Z])\s*", r"\\par\\textbf{Énoncé.}~", t)
     t = re.sub(r"\\solution(?![a-zA-Z])\s*", r"\\par\\textbf{Solution rédigée.}~", t)
+    t = re.sub(r"\\(qc|ql)\{([^{}]*)\}\s*", r"\\textbf{\2)}~", t)  # repères de question des manuels complets
+    t = re.sub(r"\\begin\{adjustbox\}\{[^}]*\}|\\end\{adjustbox\}", "", t)  # largeur de page : sans objet en ligne (SVG)
+    t = re.sub(r"\\begin\{multicols\}\{[^}]*\}|\\end\{multicols\}", "", t)  # colonnes : sans objet en ligne
     for _ in range(3):
         t = re.sub(r"\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{(?:[^{}]|\{[^{}]*\})*\}", r"\1", t)
     return t
@@ -437,6 +484,14 @@ def main():
         k = args.index("--sans")
         SKIP.update(x.strip() for x in args[k + 1].split(","))
         del args[k:k + 2]
+    titre_partie = None  # --titre-partie "Géométrie" : intitulé de la partie (manuels complets)
+    if "--titre-partie" in args:
+        k = args.index("--titre-partie")
+        titre_partie = args[k + 1]
+        del args[k:k + 2]
+    num_fichier = "--num-fichier" in args  # chapitre n<k>.tex numéroté k (numérotation du manuel)
+    if num_fichier:
+        args.remove("--num-fichier")
     src, cls, part = args
     main_tex = strip_comments(read(os.path.join(src, "main.tex")))
     for x in re.finditer(r"\\newcommand\{\\([a-zA-Z]+)\}(?:\[(\d)\])?\{", main_tex):
@@ -455,8 +510,9 @@ def main():
             title, i = group(t, m.end() - 1)
             conv = Converter(figs, corr)
             title = re.sub(r"\\\(\\mathbb\{(\w)\}\\\)|\\\(\\(R|N|Z|Q|D)\\\)", lambda x: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "D": "𝔻"}[x.group(1) or x.group(2)], title)  # titre affiché en texte brut
-            chapters.append({"n": len(chapters) + 1, "title": inline(title),"html": conv.blocks(t[i:])})
-            print("chapitre %d : %s (%d Ko)" % (len(chapters), chapters[-1]["title"], len(chapters[-1]["html"]) // 1024))
+            n = int(name[1:]) if num_fichier else len(chapters) + 1
+            chapters.append({"n": n, "title": inline(title),"html": conv.blocks(t[i:])})
+            print("chapitre %d : %s (%d Ko)" % (n, chapters[-1]["title"], len(chapters[-1]["html"]) // 1024))
         if os.path.exists(os.path.join(src, "annexes.tex")):
             t = prep(strip_comments(read(os.path.join(src, "annexes.tex"))))
             if detailed:
@@ -479,6 +535,8 @@ def main():
         s = read(path)
         data = json.loads(s[s.index("]=") + 2:len(s.rstrip().rstrip(";"))])
     data[part] = {"chapters": chapters, "corr": ""}
+    if titre_partie:
+        data[part]["titre"] = titre_partie
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("window.COURSES=window.COURSES||{};window.COURSES[" + json.dumps(cls, ensure_ascii=False) + "]=" + body + ";\n")

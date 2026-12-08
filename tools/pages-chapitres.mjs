@@ -17,9 +17,15 @@ const P = f => new URL(f, ROOT);
 const lire = f => readFileSync(P(f), "utf8");
 const SITE = "https://" + lire("CNAME").trim().replace(/\/+$/, "");
 const AUJ = new Date().toISOString().slice(0, 10);
-const CLASSES = ["6e", "5e", "4e", "3e", "2nde S"];
+const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2"];
 const PARTIE = { num: "activités numériques", geo: "activités géométriques" };
 const PARTIE_COURT = { num: "Numérique", geo: "Géométrie" };
+/* Parties d'une classe : num et geo pour le collège ; celles du manuel complet ailleurs (alg, ana, geo, stat, ann),
+   avec leur intitulé (champ « titre » de courses/<classe>.js) */
+const parties = c => Object.keys(COURSES[c] || {}).filter(p => COURSES[c][p] && Array.isArray(COURSES[c][p].chapters));
+const intitule = (c, p) => (COURSES[c][p] && COURSES[c][p].titre) || PARTIE[p] || p;
+const court = (c, p) => (COURSES[c][p] && COURSES[c][p].titre) || PARTIE_COURT[p] || p;
+const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const SPEC = { "𝔻": "d", "ℚ": "q", "ℝ": "r", "ℕ": "n", "ℤ": "z", "’": "-", "'": "-" };
@@ -33,7 +39,9 @@ for (const c of CLASSES) require(fileURLToPath(P("courses/" + c + ".js")));
 for (const c of CLASSES) { const f = "corr-" + c + ".js"; if (existsSync(P(f))) require(fileURLToPath(P(f))); }
 const { COURSES, CORR } = global.window;
 const SHOP = JSON.parse(lire("donnees/boutique.json"));
-const manuel = (c, p) => (SHOP.manuels || []).find(m => m.classe === c && (m.partie === "geo" ? "geo" : "num") === p);
+/* un manuel complet par classe (champ « prix » propre, sinon prix commun) */
+const manuel = c => (SHOP.manuels || []).find(m => m.classe === c);
+const prixManuel = m => Number(m.prix) > 0 ? Number(m.prix) : SHOP.prix_manuel;
 const prix = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
 
 /* ---------- Gabarit : en-tête et pied de cours.html ---------- */
@@ -60,10 +68,10 @@ function page({ titre, description, chemin, contenu, jsonld }) {
 
 /* ---------- Chapitres ---------- */
 const pages = []; /* { classe, partie, n, titre, fichier, html } */
-for (const c of CLASSES) for (const p of ["num", "geo"]) {
+for (const c of CLASSES) for (const p of parties(c)) {
   const d = COURSES[c] && COURSES[c][p]; if (!d) continue;
   d.chapters.forEach(ch => {
-    const titre = (ch.title || ch.label.replace(/^Annexe [A-Z] · /, "")).trim();
+    const titre = (ch.title || ch.label.replace(/^[^·]+ · /, "")).trim();
     pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, label: ch.label || `Chapitre ${ch.n} · ${titre}`, html: ch.html });
   });
 }
@@ -71,7 +79,7 @@ for (const c of CLASSES) for (const p of ["num", "geo"]) {
 for (const c of CLASSES) {
   const vus = new Set();
   pages.filter(x => x.classe === c).forEach(x => {
-    let f = slug(x.titre); if (x.annexe) f += "-" + slug(PARTIE_COURT[x.partie]);
+    let f = slug(x.titre); if (x.annexe && PARTIE_COURT[x.partie]) f += "-" + slug(PARTIE_COURT[x.partie]);
     while (vus.has(f)) f += "-" + x.partie;
     vus.add(f); x.fichier = f + ".html";
   });
@@ -118,27 +126,27 @@ for (const c of CLASSES) {
   mkdirSync(new URL(dossier(c) + "/", sortie), { recursive: true });
 
   liste.forEach((x, i) => {
-    const prec = liste[i - 1], suiv = liste[i + 1], m = manuel(c, x.partie);
+    const prec = liste[i - 1], suiv = liste[i + 1], m = manuel(c);
     const libelle = x.annexe ? x.titre : `Chapitre ${x.n} : ${x.titre}`;
     /* titre le plus complet qui tient en 70 caractères (au-delà, Google le coupe) */
     const titre = (x.annexe
-      ? [`${x.titre}, maths ${c} (${PARTIE_COURT[x.partie].toLowerCase()}) – JolofMaths`, `${x.titre}, maths ${c} – JolofMaths`, `${x.titre}, maths ${c}`]
+      ? [`${x.titre}, maths ${c} (${minus(court(c, x.partie))}) – JolofMaths`, `${x.titre}, maths ${c} – JolofMaths`, `${x.titre}, maths ${c}`]
       : [`${x.titre} : cours et exercices corrigés, maths ${c} – JolofMaths`, `${x.titre} : cours et exercices, maths ${c} – JolofMaths`, `${x.titre} : cours de maths ${c} – JolofMaths`, `${x.titre}, maths ${c} – JolofMaths`, `${x.titre}, maths ${c}`])
       .find(t => t.length <= 70) || x.titre.slice(0, 70);
     const objectif = x.objectif ? " Objectif : " + x.objectif.replace(/\.$/, "") + "." : "";
-    let description = `Cours de maths ${c} (${PARTIE[x.partie]}), programme du Sénégal : ${x.titre.charAt(0).toLowerCase() + x.titre.slice(1)}, avec exemples et exercices corrigés pas à pas.${objectif}`;
+    let description = `Cours de maths ${c} (${minus(intitule(c, x.partie))}), programme du Sénégal : ${x.titre.charAt(0).toLowerCase() + x.titre.slice(1)}, avec exemples et exercices corrigés pas à pas.${objectif}`;
     if (description.length > 300) description = description.slice(0, 297).replace(/\s+\S*$/, "") + "…";
     const chemin = `cours/${dossier(c)}/${x.fichier}`;
     const achat = m && String(m.lien || "").startsWith("https://")
       ? `<aside class="card chap-manuel" aria-label="Manuel PDF">
-  <div><strong>Tout le programme de ${esc(c)} en PDF</strong><p class="meta">Manuel de maths ${esc(c)}, ${esc(PARTIE[x.partie])}${m.pages ? ` : ${m.pages} pages` : ""}, avec les corrigés détaillés de tous les exercices.</p></div>
-  <span class="price">${prix(SHOP.prix_manuel)}</span>
+  <div><strong>Tout le programme de ${esc(c)} en PDF</strong><p class="meta">Le manuel complet de maths ${esc(c)}${m.pages ? ` : ${m.pages} pages` : ""}, avec les corrigés détaillés de tous les exercices.</p></div>
+  <span class="price">${prix(prixManuel(m))}</span>
   <a class="btn btn-primary" href="${esc(m.lien)}" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
 </aside>` : "";
     const contenu = `<article class="sec chapitre" aria-labelledby="t-chap">
-  <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="index.html">Cours de ${esc(c)}</a> · ${esc(PARTIE_COURT[x.partie])}</nav>
+  <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="index.html">Cours de ${esc(c)}</a> · ${esc(court(c, x.partie))}</nav>
   <h1 id="t-chap">${esc(x.titre)}</h1>
-  <p class="intro">Maths ${esc(c)}, ${esc(PARTIE[x.partie])}${x.annexe ? "" : `, chapitre ${x.n}`}. Programme du Sénégal.</p>
+  <p class="intro">Maths ${esc(c)}, ${esc(minus(intitule(c, x.partie)))}${x.annexe ? "" : `, chapitre ${x.n}`}. Programme du Sénégal.</p>
   <div class="chbody">
 ${x.html}
   </div>
@@ -158,33 +166,37 @@ ${x.html}
         { "@type": "ListItem", position: 1, name: "Accueil", item: SITE + "/" },
         { "@type": "ListItem", position: 2, name: "Cours de " + c, item: `${SITE}/cours/${dossier(c)}/` },
         { "@type": "ListItem", position: 3, name: x.titre, item: SITE + "/" + chemin }] }] };
-    writeFileSync(new URL(dossier(c) + "/" + x.fichier, sortie), page({ titre, description, chemin, contenu, jsonld, maths: true }));
+    writeFileSync(new URL(dossier(c) + "/" + x.fichier, sortie), page({ titre, description, chemin, contenu, jsonld, maths: true }).replace(/[ 	]+$/gm, ""));
     sitemap.push([chemin, x.annexe ? "0.5" : "0.8"]);
   });
 
   /* page de la classe */
   const bloc = p => {
     const l = liste.filter(x => x.partie === p); if (!l.length) return "";
-    const m = manuel(c, p);
+    const tous = l.every(x => x.annexe);
     return `<section class="card classe-partie" aria-labelledby="t-${p}">
-    <h2 id="t-${p}">Activités ${p === "num" ? "numériques" : "géométriques"}</h2>
-    <ol class="classe-chap">${l.map(x => `<li${x.annexe ? ' class="annexe"' : ""}><a href="${x.fichier}">${esc(x.titre)}</a></li>`).join("")}</ol>
-    ${m && String(m.lien || "").startsWith("https://") ? `<p class="meta">Le manuel PDF${m.pages ? ` (${m.pages} pages)` : ""} : <a href="${esc(m.lien)}" target="_blank" rel="noopener">acheter pour ${prix(SHOP.prix_manuel)}<span class="sr"> (nouvel onglet)</span></a></p>` : ""}
+    <h2 id="t-${p}">${esc(intitule(c, p).charAt(0).toUpperCase() + intitule(c, p).slice(1))}</h2>
+    <ol class="classe-chap"${!tous && l[0].n > 1 ? ` start="${l[0].n}"` : ""}>${l.map(x => `<li${x.annexe ? ' class="annexe"' : ""}><a href="${x.fichier}">${esc(x.titre)}</a></li>`).join("")}</ol>
   </section>`;
   };
+  const mc = manuel(c);
+  const achatClasse = mc && String(mc.lien || "").startsWith("https://")
+    ? `<p class="meta classe-manuel">Le manuel complet de ${esc(c)} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>` : "";
   const n = liste.filter(x => !x.annexe).length;
   const chemin = `cours/${dossier(c)}/`;
-  const description = `Cours de maths ${c} en accès libre, programme du Sénégal : ${n} chapitres d’activités numériques et géométriques, avec exemples, exercices corrigés et formulaires.`;
+  const noms = parties(c).filter(p => liste.some(x => x.partie === p && !x.annexe)).map(p => minus(intitule(c, p)));
+  const description = `Cours de maths ${c} en accès libre, programme du Sénégal : ${n} chapitres (${noms.slice(0, -1).join(", ")}${noms.length > 1 ? " et " : ""}${noms[noms.length - 1]}), avec exemples, exercices corrigés et formulaires.`;
   const contenu = `<section class="sec chapitre" aria-labelledby="t-classe">
   <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="../../cours.html">Cours</a> · ${esc(c)}</nav>
   <h1 id="t-classe">Cours de maths ${esc(c)}</h1>
   <p class="intro">${n} chapitres en accès libre, dans l’ordre du programme du Sénégal. Chaque chapitre contient le cours, des exemples et des exercices corrigés pas à pas.</p>
-  <div class="grid classe-parties">${bloc("num")}${bloc("geo")}</div>
+  <div class="grid classe-parties">${parties(c).map(bloc).join("")}</div>
+  ${achatClasse}
   <div id="pdfsClasse" class="classe-pdfs" data-classe="${esc(c)}" hidden></div>
 </section>`;
   const jsonld = { "@context": "https://schema.org", "@type": "ItemList", name: "Cours de maths " + c, url: SITE + "/" + chemin,
     itemListElement: liste.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.titre, url: `${SITE}/cours/${dossier(c)}/${x.fichier}` })) };
-  writeFileSync(new URL(dossier(c) + "/index.html", sortie), page({ titre: `Cours de maths ${c} en ligne, programme du Sénégal – JolofMaths`, description, chemin, contenu, jsonld, maths: false }));
+  writeFileSync(new URL(dossier(c) + "/index.html", sortie), page({ titre: `Cours de maths ${c} en ligne, programme du Sénégal – JolofMaths`, description, chemin, contenu, jsonld, maths: false }).replace(/[ 	]+$/gm, ""));
   sitemap.splice(3, 0, [chemin, "0.9"]);
 }
 

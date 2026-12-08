@@ -15,31 +15,21 @@ content:
     type: file
     path: donnees/boutique.json
     fields:
+      - name: titre_pack_complet
+        label: Nom du pack
+        description: "Ex. : Pack Collège."
+        type: string
       - name: classes_pack_complet
-        label: Classes comprises dans le pack complet
+        label: Classes comprises dans le pack
         description: "Ex. : 6e, 5e, 4e, 3e (collège). Vide : tous les manuels."
         type: select
         options:
           multiple: true
-          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S", "L1", "L2", "L3", "M1", "M2"]
       - name: lien_pack_complet
-        label: Lien Chariow du pack complet
+        label: Lien Chariow du pack
         description: "Adresse de la page du produit sur Chariow (https://…). Vide : commande par WhatsApp."
         type: string
-      - name: packs_classe
-        label: Liens Chariow des packs de classe (2 manuels)
-        type: object
-        list: true
-        fields:
-          - name: classe
-            label: Classe
-            type: select
-            options:
-              values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
-          - name: lien
-            label: Lien Chariow du pack
-            description: "Vide : commande par WhatsApp."
-            type: string
       - name: whatsapp
         label: Numéro WhatsApp pour les commandes
         description: "Ex. : 77 123 45 67. Vide : les commandes partent par e-mail."
@@ -53,14 +43,12 @@ content:
         description: "Affiché dans « Comment acheter ». Vide : non affiché."
         type: string
       - name: prix_manuel
-        label: Prix d’un manuel (F CFA)
-        type: number
-      - name: prix_pack_classe
-        label: Prix des 2 manuels d’une classe (F CFA)
+        label: Prix d’un manuel par défaut (F CFA)
+        description: "Utilisé quand le manuel n’a pas son propre prix."
         type: number
       - name: prix_pack_complet
-        label: Prix du pack complet (F CFA)
-        description: "0 pour ne pas proposer de pack complet."
+        label: Prix du pack (F CFA)
+        description: "0 pour ne pas proposer de pack."
         type: number
       - name: manuels
         label: Manuels
@@ -76,15 +64,11 @@ content:
             type: select
             required: true
             options:
-              values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
-          - name: partie
-            label: Partie du cours
-            type: select
-            required: true
-            options:
-              values:
-                - { value: num, label: Activités numériques }
-                - { value: geo, label: Activités géométriques }
+              values: ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          - name: prix
+            label: Prix du manuel (F CFA)
+            description: "Ex. : 2000. Vide : prix par défaut."
+            type: number
           - name: pages
             label: Nombre de pages
             type: number
@@ -118,7 +102,7 @@ content:
         type: select
         required: true
         options:
-          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S", "L1", "L2", "L3", "M1", "M2"]
       - name: partie
         label: Partie du cours
         type: select
@@ -168,7 +152,7 @@ content:
         label: Niveau
         type: select
         options:
-          values: ["6e", "5e", "4e", "3e", "2nde S", "1ère S", "Tle S", "L1", "L2", "L3", "M1", "M2"]
+          values: ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S", "L1", "L2", "L3", "M1", "M2"]
       - name: symbole
         label: Symbole sur la vignette
         description: "Facultatif. Ex. : uₙ → ℓ ; si vide, le niveau est affiché."

@@ -56,7 +56,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           </div>
           <div class="ddcol">
             <a class="ddlv" href="../../cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
-            <ul aria-label="Classes du lycée"><li><a href="../../cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="../../cours.html?classe=1ère+S" data-cls="1ère S">1ère&nbsp;S</a></li><li><a href="../../cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+            <ul aria-label="Classes du lycée"><li><a href="../../cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="../../cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="../../cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="../../cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
           </div>
           <div class="ddcol">
             <a class="ddlv" href="../../cours.html?niveau=Université" data-cyc-go="Université">Université</a>
@@ -70,7 +70,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           <div class="ddcol">
             <a class="ddlv" href="../../manuels.html" data-mcls="">Tous les manuels</a>
             <p class="ddsub">Collège</p><ul aria-label="Manuels du collège"><li><a href="../../manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="../../manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="../../manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="../../manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
-            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="../../manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li></ul>
+            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="../../manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="../../manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="../../manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li></ul>
           </div>
         </div>
       </li>
@@ -94,9 +94,9 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 <h4 class="serie">Nombres et calculs</h4><div class="center"><div class="tw"><table><tbody><tr><th scope="col">Notion</th><th scope="col">Formule</th></tr><tr><td>Puissance</td><td>\(a^n = a \times a \times \cdots \times a\) (\(n\) facteurs)</td></tr><tr><td>Produit de puissances</td><td>\(a^m \times a^n = a^{m+n}\)</td></tr><tr><td>Puissance d’un produit</td><td>\((a \times b)^n = a^n \times b^n\)</td></tr><tr><td>Puissance d’une puissance</td><td>\((a^m)^n = a^{m \times n}\)</td></tr><tr><td>Division euclidienne</td><td>\(a = b \times q + r\), \(r &lt; b\)</td></tr><tr><td>PGCD et PPCM</td><td>\(\mathrm{PGCD}(a\,;b) \times \mathrm{PPCM}(a\,;b) = a \times b\)</td></tr><tr><td>Fractions égales</td><td>\(\dfrac{a}{b} = \dfrac{a \times k}{b \times k}\)</td></tr><tr><td>Somme de fractions</td><td>\(\dfrac{a}{d} + \dfrac{b}{d} = \dfrac{a + b}{d}\)</td></tr><tr><td>Produit de fractions</td><td>\(\dfrac{a}{b} \times \dfrac{c}{d} = \dfrac{a \times c}{b \times d}\)</td></tr><tr><td>Fraction divisée par un entier</td><td>\(\dfrac{a}{b} \div c = \dfrac{a}{b \times c}\)</td></tr><tr><td>Distributivité</td><td>\(k(a + b) = ka + kb\)</td></tr></tbody></table></div></div><h4 class="serie">Critères de divisibilité</h4><div class="center"><div class="tw"><table><tbody><tr><th scope="col">Par</th><th scope="col">Critère</th></tr><tr><td>\(2\)</td><td>le chiffre des unités est \(0, 2, 4, 6\) ou \(8\)</td></tr><tr><td>\(3\) ou \(9\)</td><td>la somme des chiffres est divisible par \(3\) ou par \(9\)</td></tr><tr><td>\(4\)</td><td>les deux derniers chiffres forment un multiple de \(4\)</td></tr><tr><td>\(5\)</td><td>le chiffre des unités est \(0\) ou \(5\)</td></tr><tr><td>\(10\)</td><td>le chiffre des unités est \(0\)</td></tr><tr><td>\(25\)</td><td>les deux derniers chiffres sont \(00, 25, 50\) ou \(75\)</td></tr></tbody></table></div></div><h4 class="serie">Nombres relatifs</h4><ul><li>Même signe&nbsp;: on additionne les valeurs absolues, on garde le signe. Signes contraires&nbsp;: on soustrait, signe du plus grand en valeur absolue.</li><li>\(a - b = a + (-b)\) ; \(-(-b) = +b\) ; \((-1) \times a = -a\).</li><li>Produit et quotient&nbsp;: même signe \(\to +\), signes contraires \(\to -\). Pas de division par \(0\).</li><li>\((-a)^n\)&nbsp;: positif si \(n\) pair, négatif si \(n\) impair ; \(-a^2 \neq (-a)^2\).</li><li>Équation \(a + x = b \iff x = b - a\) ; \(ax = b \iff x = \frac{b}{a}\) (\(a \neq 0\)).</li><li>Inéquation \(x + a &lt; b \iff x &lt; b - a\).</li></ul><h4 class="serie">Proportionnalité et grandeurs</h4><ul><li>Coefficient de proportionnalité \(= \dfrac{y}{x}\) ; représentation graphique&nbsp;: points alignés avec \(O\).</li><li>\(p\,\%\) de \(Q\) \(= \dfrac{p}{100} \times Q\) ; \(A\) représente \(\dfrac{A}{B} \times 100\,\%\) de \(B\).</li><li>Échelle \(=\) distance sur la carte \(\div\) distance réelle (même unité).</li><li>\(v = \dfrac{d}{t}\) ; \(d = v \times t\) ; \(t = \dfrac{d}{v}\) ; \(1\) m/s \(= 3{,}6\) km/h.</li></ul>
   </div>
   <aside class="card chap-manuel" aria-label="Manuel PDF">
-  <div><strong>Tout le programme de 5e en PDF</strong><p class="meta">Manuel de maths 5e, activités numériques : 145 pages, avec les corrigés détaillés de tous les exercices.</p></div>
-  <span class="price">1 500 F</span>
-  <a class="btn btn-primary" href="https://svbzomyw.mychariow.market/prd_ql3takm1" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
+  <div><strong>Tout le programme de 5e en PDF</strong><p class="meta">Le manuel complet de maths 5e : 262 pages, avec les corrigés détaillés de tous les exercices.</p></div>
+  <span class="price">2 000 F</span>
+  <a class="btn btn-primary" href="https://svbzomyw.mychariow.market/prd_ao3mwd53" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
 </aside>
   <nav class="chap-suite" aria-label="Chapitres voisins">
     <a class="btn btn-ghost" href="repere-et-representation-graphique.html" rel="prev"><span class="sr">Précédent : </span>Repère et représentation graphique</a>
@@ -105,7 +105,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 </article>
 </main>
 <footer>
-<p class="footer-cours">Cours gratuits : <a href="../../cours/6e/">6e</a> · <a href="../../cours/5e/">5e</a> · <a href="../../cours/4e/">4e</a> · <a href="../../cours/3e/">3e</a> · <a href="../../cours/2nde-s/">2nde S</a></p>
+<p class="footer-cours">Cours gratuits : <a href="../../cours/6e/">6e</a> · <a href="../../cours/5e/">5e</a> · <a href="../../cours/4e/">4e</a> · <a href="../../cours/3e/">3e</a> · <a href="../../cours/2nde-s/">2nde S</a> · <a href="../../cours/1re-s1/">1re S1</a> · <a href="../../cours/1re-s2/">1re S2</a></p>
 <p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
 </footer>
 </div>

@@ -311,6 +311,14 @@ ol.inl{list-style:none;padding:0;margin:.4rem 0;display:flex;flex-wrap:wrap;gap:
 ol.inl li{counter-increment:q}
 ol.inl li::before{content:counter(q,lower-alpha) ") ";font-weight:700}
 ol.lab{list-style:none;padding-left:0}ol.lab li{margin:.45rem 0}.lb{font-weight:700;color:var(--c-def);margin-right:.4rem}
+/* listes des manuels complets : a), b)… (questions) et 1), 2)… (étapes), une question par ligne */
+ol.qa,ol.qn{list-style:none;padding-left:1.9rem;counter-reset:q}
+ol.qa>li,ol.qn>li{counter-increment:q;position:relative;margin:.35rem 0}
+ol.qa>li::before,ol.qn>li::before{position:absolute;left:-1.9rem;width:1.6rem;text-align:right;font-weight:700;color:var(--c-def)}
+ol.qa>li::before{content:counter(q,lower-alpha) ")"}
+ol.qn>li::before{content:counter(q) ")"}
+/* grille de questions courtes */
+ul.qg{list-style:none;padding:0;margin:.4rem 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.35rem 1.4rem}
 .rd{color:var(--c-att);font-weight:700}
 details.corr-one{margin:var(--s-1) 0 var(--s-4) clamp(0rem,2vw,1rem);border:1.5px solid var(--brand-soft);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
 details.corr-one>summary{display:flex;align-items:center;gap:var(--s-2);min-height:44px;padding:var(--s-2) var(--s-3);cursor:pointer;list-style:none;font-weight:600;font-size:.95rem;color:var(--c-def)}
@@ -413,9 +421,6 @@ footer p{margin:0 auto;max-width:60ch}
 .livre-choix{display:grid;gap:var(--s-3)}
 .livre-classes{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .livre-classes .chip{min-height:44px;min-width:44px;padding:.35rem .95rem}
-.livre-tomes{display:inline-flex;width:max-content;max-width:100%;padding:4px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface-2)}
-.livre-tomes button{min-height:44px;padding:0 1rem;border:0;border-radius:var(--r-pill);background:none;color:var(--heading);font:600 .9rem var(--font);cursor:pointer}
-.livre-tomes button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .livre-fiche{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4)}
 .livre-fiche p{margin:0;flex:1 1 12rem;line-height:1.35}
 .livre-fiche strong{display:block;color:var(--heading)}

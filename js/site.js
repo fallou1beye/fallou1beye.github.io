@@ -72,7 +72,7 @@ const ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 /* ---------- Filtres niveau / classe ---------- */
 let level = "", sub = "";
-const CYC = { "Collège": ["6e", "5e", "4e", "3e"], "Lycée": ["2nde S", "1ère S", "Tle S"], "Université": ["L1", "L2", "L3", "M1", "M2"] };
+const CYC = { "Collège": ["6e", "5e", "4e", "3e"], "Lycée": ["2nde S", "1re S1", "1re S2", "Tle S"], "Université": ["L1", "L2", "L3", "M1", "M2"] };
 const fb = $("#filters");
 let builtFor = "";
 function pdfCard(d, i) {
@@ -110,7 +110,7 @@ function renderPdfs() {
   [["num", "pdfNum"], ["geo", "pdfGeo"]].forEach(([p, id]) => {
     const box = document.getElementById(id); if (!box) return;
     const L = STATIC_PDFS.concat(LIVE).filter(d => d.n === sub && (d.part || "num") === p);
-    const m = SHOP && SHOP.manuels.find(x => x.classe === sub && x.partie === p);
+    const m = p === "num" && SHOP && SHOP.manuels.find(x => x.classe === sub); /* un manuel par classe, sous le premier onglet */
     box.innerHTML = (m ? buyCard(m) : "") + (L.length ? '<h4 class="pdfh">Documents gratuits</h4><div class="grid pdfs">' + L.map(pdfCard).join("") + "</div>" : "");
     fillSizes(box);
   });
@@ -120,7 +120,7 @@ function renderPdfs() {
    L'élève commande sur WhatsApp (ou par e-mail tant qu'aucun numéro n'est renseigné),
    paie par Wave ou Orange Money, puis reçoit le PDF. */
 let SHOP = null, SHOP_MAIL = "fallou1.beye@uadb.edu.sn";
-const PARTS = { num: "activités numériques", geo: "activités géométriques" };
+const PARTS = { num: "activités numériques", geo: "activités géométriques", complet: "le manuel complet" };
 const fcfa = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F CFA";
 /* Numéro sénégalais à 9 chiffres : on ajoute l'indicatif 221 */
 const waNum = s => { const d = String(s || "").replace(/\D/g, ""); return d.length === 9 ? "221" + d : d.length >= 11 ? d : ""; };
@@ -136,21 +136,21 @@ function orderLink(what, prix, cls, lien) {
     : "mailto:" + SHOP_MAIL + "?subject=" + encodeURIComponent("Commande : " + what) + "&body=" + encodeURIComponent(msg);
   return `<a class="${cls || "btn btn-primary"}" href="${esc(href)}"${w ? ' target="_blank" rel="noopener"' : ""}>Commander<span class="sr"> : ${esc(what)}${w ? " (WhatsApp, nouvel onglet)" : " (par e-mail)"}</span></a>`;
 }
-const mTitle = m => m.titre || `Maths ${m.classe} – ${PARTS[m.partie] || ""}`;
+const mTitle = m => m.titre || `Maths ${m.classe} – ${PARTS[m.partie || "complet"] || ""}`;
+/* prix propre au manuel (champ « prix »), sinon le prix commun */
+const mPrix = m => Number(m.prix) > 0 ? Number(m.prix) : SHOP.prix_manuel;
 /* Page de garde du manuel : images/couvertures/maths-6e-numerique.webp (champ « couverture » pour une autre image du site) */
 const mCover = m => {
   const c = String(m.couverture || "").trim();
   if (c) return /^[\w\/.-]+\.(webp|png|jpe?g)$/i.test(c) && !c.includes("..") ? c.replace(/^\//, "") : "";
-  const p = { num: "numerique", geo: "geometrie" }[m.partie];
+  const p = { num: "numerique", geo: "geometrie" }[m.partie] || "complet";
   return p ? `images/couvertures/maths-${String(m.classe).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p}.webp` : "";
 };
 const coverImg = (m, cls, alt) => { const u = mCover(m); return u ? `<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" width="423" height="600" loading="lazy" decoding="async">` : ""; };
 const mMeta = m => [m.pages && m.pages + " pages", m.chapitres && m.chapitres + " chapitres", "cours, exercices et corrigés détaillés"].filter(Boolean).join(" · ");
 function buyCard(m) {
-  const both = SHOP.manuels.filter(x => x.classe === m.classe).length > 1;
   return `<div class="card buy"><div class="buy-info"><p class="kicker">Manuel PDF</p><h4>${esc(mTitle(m))}</h4><p class="meta">${esc(mMeta(m))}</p></div>`
-    + `<div class="buy-act"><strong class="price">${fcfa(SHOP.prix_manuel)}</strong>${orderLink(mTitle(m), SHOP.prix_manuel, "", m.lien)}`
-    + (both ? `<a class="link-cta" href="manuels.html?classe=${encodeURIComponent(m.classe).replace(/%20/g, "+")}">Les 2 manuels de ${esc(m.classe)} : ${fcfa(SHOP.prix_pack_classe)}</a>` : "") + `</div></div>`;
+    + `<div class="buy-act"><strong class="price">${fcfa(mPrix(m))}</strong>${orderLink(mTitle(m), mPrix(m), "", m.lien)}</div></div>`;
 }
 /* Page Manuels : filtre par classe (manuels.html?classe=6e), aussi via le menu « Manuels PDF » */
 let SHOPCLS = new URLSearchParams(location.search).get("classe") || "";
@@ -161,6 +161,7 @@ function setShopCls(c) {
 }
 const packLink = c => { const p = Array.isArray(SHOP.packs_classe) && SHOP.packs_classe.find(x => x && x.classe === c); return p ? p.lien : ""; };
 /* Manuels du pack complet : classes de « classes_pack_complet » (par défaut, tous) */
+const packNom = () => String(SHOP.titre_pack_complet || "").trim() || "Pack complet";
 const packComplet = () => { const c = Array.isArray(SHOP.classes_pack_complet) && SHOP.classes_pack_complet.length ? SHOP.classes_pack_complet : null; return c ? SHOP.manuels.filter(m => c.includes(m.classe)) : SHOP.manuels; };
 function renderShop() {
   const g = $("#shopGrid"), how = $("#shopHow"); if (!g || !SHOP) return;
@@ -176,13 +177,14 @@ function renderShop() {
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
     return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list docs">`
-      + L.map(m => `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(PARTS[m.partie] ? PARTS[m.partie][0].toUpperCase() + PARTS[m.partie].slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(SHOP.prix_manuel)}</b>${orderLink(mTitle(m), SHOP.prix_manuel, "btn", m.lien)}</span></li>`).join("")
-      + `</ul>` + (L.length > 1 ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
+      + L.map(m => { const P = PARTS[m.partie || "complet"]; return `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(P ? P[0].toUpperCase() + P.slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(mPrix(m))}</b>${orderLink(mTitle(m), mPrix(m), "btn", m.lien)}</span></li>`; }).join("")
+      + `</ul>` + (L.length > 1 && SHOP.prix_pack_classe ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
   }).join("")
     + (() => {
       const PC = packComplet(); if (SHOPCLS || !SHOP.prix_pack_complet || PC.length <= 2) return "";
-      const de = PC[0].classe, a = PC[PC.length - 1].classe, n = PC.length;
-      return `<article class="card shop best"><p class="kicker">Meilleur prix</p><h3>Pack complet</h3><div class="cover-strip" aria-hidden="true">${PC.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${n} manuels, de la ${esc(de)} à la ${esc(a)}.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}</p>${orderLink("pack complet (" + n + " manuels, " + de + " à " + a + ")", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>`;
+      const de = PC[0].classe, a = PC[PC.length - 1].classe, n = PC.length, nom = packNom();
+      const total = PC.reduce((s, m) => s + mPrix(m), 0), eco = total - SHOP.prix_pack_complet;
+      return `<article class="card shop best"><p class="kicker">${eco > 0 ? "Économise " + esc(fcfa(eco)) : "Meilleur prix"}</p><h3>${esc(nom)}</h3><div class="cover-strip" aria-hidden="true">${PC.map(m => coverImg(m, "mini", "")).join("")}</div><p>Les ${n} manuels, de la ${esc(de)} à la ${esc(a)}.</p><p class="price">${fcfa(SHOP.prix_pack_complet)}${eco > 0 ? ` <s>${fcfa(total)}</s>` : ""}</p>${orderLink(nom + " (" + n + " manuels, " + de + " à " + a + ")", SHOP.prix_pack_complet, "", SHOP.lien_pack_complet)}</article>`;
     })();
   g.querySelectorAll("img.cover, img.mini").forEach(i => i.addEventListener("error", () => i.remove(), { once: true }));
   /* Données structurées : chaque manuel est un produit avec son prix, lisible par les moteurs de recherche */
@@ -192,10 +194,11 @@ function renderShop() {
     itemListElement: SHOP.manuels.map((m, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: mTitle(m),
       description: mMeta(m), brand: { "@type": "Brand", name: "JolofMaths" },
       ...(mCover(m) ? { image: new URL(mCover(m), RACINE).href } : {}),
-      offers: { "@type": "Offer", price: SHOP.prix_manuel, priceCurrency: "XOF", availability: "https://schema.org/InStock", url: payUrl(m.lien) || location.href } } })) }).replace(/</g, "\\u003c");
+      offers: { "@type": "Offer", price: mPrix(m), priceCurrency: "XOF", availability: "https://schema.org/InStock", url: payUrl(m.lien) || location.href } } })) }).replace(/</g, "\\u003c");
   if (how) {
     /* Tout est en vente sur Chariow : achat direct ; sinon (ou en partie) commande par WhatsApp */
-    const links = SHOP.manuels.map(m => m.lien).concat(SHOP.manuels.length > 1 ? [...new Set(SHOP.manuels.map(m => m.classe))].map(packLink) : [], SHOP.prix_pack_complet ? [SHOP.lien_pack_complet] : []);
+    const parClasse = [...new Set(SHOP.manuels.map(m => m.classe))].filter(c => SHOP.prix_pack_classe && SHOP.manuels.filter(m => m.classe === c).length > 1);
+    const links = SHOP.manuels.map(m => m.lien).concat(parClasse.map(packLink), SHOP.prix_pack_complet ? [SHOP.lien_pack_complet] : []);
     const nPay = links.filter(payUrl).length;
     if (nPay && nPay === links.length) {
       how.innerHTML = `<li><strong>Clique</strong> sur « Acheter » : la page de paiement sécurisée s’ouvre.</li>`
@@ -212,7 +215,7 @@ function renderShop() {
 }
 getJSON("donnees/boutique.json").then(s => {
   if (!s || !Array.isArray(s.manuels)) return;
-  s.manuels = s.manuels.filter(m => m && m.classe && (m.titre || m.partie));
+  s.manuels = s.manuels.filter(m => m && m.classe);
   SHOP = s; renderShop(); if (sub) renderPdfs(); updStats();
 }).catch(() => {});
 function syncClass() {
@@ -559,7 +562,7 @@ async function siteInit() {
   V.innerHTML = `<h3>Ajouter ou modifier une vidéo</h3>
   <label for="vT">Titre</label><input id="vT" type="text">
   <label for="vD">Durée (ex. : 6 min)</label><input id="vD" type="text">
-  <label for="vN">Niveau</label><select id="vN"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1ère S</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
+  <label for="vN">Niveau</label><select id="vN"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
   <label for="vU">Lien de la vidéo (https://…)</label><input id="vU" type="url">
   <fieldset class="chk"><legend>Accessibilité</legend><label><input class="vb" type="checkbox" value="Sous-titres">Sous-titres</label><label><input class="vb" type="checkbox" value="Transcription">Transcription</label><label><input class="vb" type="checkbox" value="Audiodescription">Audiodescription</label></fieldset>
   <div class="row"><button type="button" class="btn btn-primary" id="vSave">Ajouter la vidéo</button><button type="button" class="btn" id="vCancel">Annuler</button></div><p id="vStat" class="meta" aria-live="polite"></p>`;
@@ -581,3 +584,24 @@ async function siteInit() {
     if (r) { if (r.dataset.arm !== "1") { r.dataset.arm = "1"; r.textContent = "Confirmer"; return; } try { await DB.doc("videos/" + r.dataset.id).delete(); } catch (x) { r.textContent = "Suppression impossible"; } }
   });
 }
+
+/* Compteur de visites (Supabase, table « visites ») : sans cookie ni donnée personnelle.
+   On enregistre la page, si c'est le premier passage sur ce navigateur et si c'est la première page du jour.
+   Seulement sur le site en ligne (pas en local ni pendant les tests). Lecture : vues « visites_par_jour » et « pages_les_plus_vues ». */
+(() => {
+  if (!/(^|\.)falloubeye\.com$/.test(location.hostname) || navigator.webdriver) return;
+  let nouveau = false, jour = false;
+  try {
+    const auj = new Date().toISOString().slice(0, 10);
+    nouveau = !localStorage.getItem("jm_vu"); jour = localStorage.getItem("jm_jour") !== auj;
+    localStorage.setItem("jm_vu", "1"); localStorage.setItem("jm_jour", auj);
+  } catch (e) { /* stockage refusé : la page est quand même comptée */ }
+  let provenance = null;
+  try { const r = document.referrer && new URL(document.referrer).hostname; if (r && r !== location.hostname) provenance = r.slice(0, 100); } catch (e) { /* referrer illisible */ }
+  const CLE = "sb_publishable_pcy5H_hzw7uxUpXtnt2EFw_fahTenfi"; /* clé publique du projet, faite pour le navigateur */
+  fetch("https://ltgwicsetceyxxqeatkz.supabase.co/rest/v1/visites", {
+    method: "POST", keepalive: true,
+    headers: { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ page: (location.pathname || "/").slice(0, 200), nouveau, premiere_du_jour: jour, provenance }),
+  }).catch(() => {});
+})();

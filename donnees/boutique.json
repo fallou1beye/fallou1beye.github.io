@@ -2,28 +2,72 @@
   "whatsapp": "+221764407894",
   "wave": "",
   "orange_money": "",
-  "prix_manuel": 1500,
-  "prix_pack_classe": 2500,
-  "prix_pack_complet": 8000,
-  "classes_pack_complet": ["6e", "5e", "4e", "3e"],
-  "lien_pack_complet": "https://svbzomyw.mychariow.market/prd_h4ol746u",
-  "packs_classe": [
-    { "classe": "6e", "lien": "https://svbzomyw.mychariow.market/prd_prhretc5" },
-    { "classe": "5e", "lien": "https://svbzomyw.mychariow.market/prd_pd9wunn0" },
-    { "classe": "4e", "lien": "https://svbzomyw.mychariow.market/prd_gzvev3eq" },
-    { "classe": "3e", "lien": "https://svbzomyw.mychariow.market/prd_s24bm0sp" },
-    { "classe": "2nde S", "lien": "https://svbzomyw.mychariow.market/prd_ppcm7kwd" }
+  "prix_manuel": 2500,
+  "titre_pack_complet": "Pack Collège",
+  "prix_pack_complet": 7000,
+  "classes_pack_complet": [
+    "6e",
+    "5e",
+    "4e",
+    "3e"
   ],
+  "lien_pack_complet": "https://svbzomyw.mychariow.market/prd_eiyt68vo",
   "manuels": [
-    { "titre": "Maths 6e – activités numériques", "classe": "6e", "partie": "num", "pages": 125, "chapitres": 10, "lien": "https://svbzomyw.mychariow.market/prd_mfm90dz7" },
-    { "titre": "Maths 6e – activités géométriques", "classe": "6e", "partie": "geo", "pages": 123, "chapitres": 9, "lien": "https://svbzomyw.mychariow.market/prd_e2dwy6ps" },
-    { "titre": "Maths 5e – activités numériques", "classe": "5e", "partie": "num", "pages": 145, "chapitres": 10, "lien": "https://svbzomyw.mychariow.market/prd_ql3takm1" },
-    { "titre": "Maths 5e – activités géométriques", "classe": "5e", "partie": "geo", "pages": 116, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_9yyn13gl" },
-    { "titre": "Maths 4e – activités numériques", "classe": "4e", "partie": "num", "pages": 94, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_ng7c1e9u" },
-    { "titre": "Maths 4e – activités géométriques", "classe": "4e", "partie": "geo", "pages": 145, "chapitres": 8, "lien": "https://svbzomyw.mychariow.market/prd_5z3hcjt2" },
-    { "titre": "Maths 3e – activités numériques", "classe": "3e", "partie": "num", "pages": 98, "chapitres": 6, "lien": "https://svbzomyw.mychariow.market/prd_hok7qbpe" },
-    { "titre": "Maths 3e – activités géométriques", "classe": "3e", "partie": "geo", "pages": 103, "chapitres": 7, "lien": "https://svbzomyw.mychariow.market/prd_zjpn782y" },
-    { "titre": "Maths 2nde S – activités numériques", "classe": "2nde S", "partie": "num", "pages": 100, "chapitres": 7, "lien": "https://svbzomyw.mychariow.market/prd_zb6p8d81" },
-    { "titre": "Maths 2nde S – activités géométriques", "classe": "2nde S", "partie": "geo", "pages": 88, "chapitres": 7, "lien": "https://svbzomyw.mychariow.market/prd_eilswh3z" }
+    {
+      "titre": "Maths 6e – le manuel complet",
+      "classe": "6e",
+      "prix": 2000,
+      "pages": 249,
+      "chapitres": 19,
+      "lien": "https://svbzomyw.mychariow.market/prd_jexlls7t"
+    },
+    {
+      "titre": "Maths 5e – le manuel complet",
+      "classe": "5e",
+      "prix": 2000,
+      "pages": 262,
+      "chapitres": 18,
+      "lien": "https://svbzomyw.mychariow.market/prd_ao3mwd53"
+    },
+    {
+      "titre": "Maths 4e – le manuel complet",
+      "classe": "4e",
+      "prix": 2000,
+      "pages": 244,
+      "chapitres": 16,
+      "lien": "https://svbzomyw.mychariow.market/prd_jj0zn8gx"
+    },
+    {
+      "titre": "Maths 3e – le manuel complet",
+      "classe": "3e",
+      "prix": 2500,
+      "pages": 205,
+      "chapitres": 13,
+      "lien": "https://svbzomyw.mychariow.market/prd_iwxm5mbl"
+    },
+    {
+      "titre": "Maths 2nde S – le manuel complet",
+      "classe": "2nde S",
+      "prix": 2500,
+      "pages": 193,
+      "chapitres": 14,
+      "lien": "https://svbzomyw.mychariow.market/prd_eqbqe3z3"
+    },
+    {
+      "titre": "Maths 1re S1 – le manuel complet",
+      "classe": "1re S1",
+      "prix": 2500,
+      "pages": 193,
+      "chapitres": 18,
+      "lien": "https://svbzomyw.mychariow.market/prd_z84y2xs5"
+    },
+    {
+      "titre": "Maths 1re S2 – le manuel complet",
+      "classe": "1re S2",
+      "prix": 2500,
+      "pages": 220,
+      "chapitres": 18,
+      "lien": "https://svbzomyw.mychariow.market/prd_urmvys0x"
+    }
   ]
 }

@@ -1,0 +1,33 @@
+{
+ "alg": {
+  "1": "Droite graduée en -3, 1, 2 et 5 : l'intervalle I va de -3 (inclus) à 2 (exclu), l'intervalle J va de 1 (exclu) à 5 (inclus) ; ils se chevauchent entre 1 et 2.",
+  "2": "Droite graduée : l'intervalle fermé de a - r à a + r, centré en a, avec une distance r de chaque côté du centre.",
+  "3": "Tableau de signes : 2x - 6 est négatif avant 3 et positif après ; 1 - x est positif avant 1 et négatif après ; le quotient est négatif avant 1, positif entre 1 et 3, nul en 3, négatif après 3, avec une valeur interdite en 1.",
+  "4": "Trois repères avec deux droites : sécantes en un point lorsque le déterminant n'est pas nul (une solution), parallèles (aucune solution), confondues (une infinité de solutions).",
+  "5": "Repère quadrillé avec les droites x + y = 4 et x + 2y = 6 ; la région solution est le quadrilatère coloré de sommets O, (4 ; 0), (2 ; 2) et (0 ; 3).",
+  "6": "Tableau de signes de ax² + bx + c avec deux racines x1 < x2 : signe de a à l'extérieur des racines, signe de -a entre elles, zéro en x1 et x2.",
+  "7": "Trois paraboles : a > 0 et Δ > 0, la courbe coupe l'axe des abscisses en deux points ; a > 0 et Δ = 0, elle le touche en un point ; a < 0 et Δ < 0, elle reste sous l'axe sans le couper.",
+  "8": "À gauche, une parabole qu'une droite verticale coupe une seule fois : c'est une fonction. À droite, un cercle que la verticale x = 1 coupe en deux points : ce n'est pas une fonction.",
+  "9": "Repère quadrillé : parabole Cf d'équation y = x² - 2 et droite Cg d'équation y = x, qui se coupent aux points (-1 ; -1) et (2 ; 2).",
+  "10": "Tableau de signes de f(x) : positif avant -√2, nul en -√2, négatif entre -√2 et √2, nul en √2, positif après.",
+  "11": "Tableau de variations : f décroît sur ]-∞ ; 2], atteint son minimum -3 en x = 2, puis croît sur [2 ; +∞[.",
+  "12": "Cinq courbes de fonctions de référence : x ↦ x² (paire, parabole), x ↦ 1/x (impaire, hyperbole), x ↦ x³ (impaire), x ↦ √x (définie pour x ≥ 0) et x ↦ |x| (paire, en forme de V).",
+  "13": "Tableau de variations sur [-2 ; 4] : f décroît de 5 à -4 entre -2 et 1, puis croît de -4 à 5 entre 1 et 4.",
+  "14": "Parabole d'équation y = x² - 2x - 3 tracée de -2 à 4, passant par (-2 ; 5), (-1 ; 0), (0 ; -3), (1 ; -4), (2 ; -3), (3 ; 0), (4 ; 5), avec son axe de symétrie x = 1 en pointillés.",
+  "15": "Ligne brisée reliant les points (-4 ; 1), (-2 ; -3), (1 ; 3) et (5 ; -1) dans un repère quadrillé."
+ },
+ "stat": {
+  "1": "Diagramme en bâtons du nombre d'enfants (0 à 5) avec les effectifs 2, 5, 8, 6, 3, 1, et polygone des effectifs cumulés croissants 2, 7, 15, 21, 24, 25 ; la ligne N/2 = 12,5 donne la médiane 2."
+ },
+ "geo": {
+  "1": "À gauche, règle du parallélogramme : à partir de A, les vecteurs u (vers B) et v (vers D) ; leur somme u + v est la diagonale AC du parallélogramme ABCD. À droite, relation de Chasles : AB + BC = AC.",
+  "2": "Segment [AB] avec A de coefficient 2 et B de coefficient 1 ; le barycentre G est situé au tiers de AB à partir de A, à 2/3 de AB de B.",
+  "3": "Triangle ABC avec les coefficients 1 en A, 1 en B et 2 en C ; I est le milieu de [AB] et le barycentre G est le milieu de la médiane [IC].",
+  "4": "Cercle trigonométrique de centre O avec les points I et J ; le point M repéré par l'angle x ; la projection sur l'axe horizontal donne cos x, celle sur l'axe vertical donne sin x.",
+  "5": "Deux cercles trigonométriques : à gauche, la verticale cos x = cos a coupe le cercle aux points a et -a ; à droite, l'horizontale sin x = sin a le coupe aux points a et π - a.",
+  "6": "Projection orthogonale H de C sur la droite (AB). À gauche, H est du même côté que B : AB · AC = AB × AH, positif. À droite, H est du côté opposé : AB · AC = -AB × AH, négatif.",
+  "7": "À gauche, la rotation de centre O et d'angle θ envoie M sur M'. À droite, l'homothétie de centre O et de rapport 2 envoie M sur M' et N sur N', avec M'N' = 2 MN.",
+  "8": "Cube ABCDEFGH en perspective cavalière, arêtes cachées en pointillés ; la grande diagonale [AG] est tracée en rouge.",
+  "9": "Deux plans P1 et P2 sécants selon la droite Δ ; la droite d1 du plan P1 et la droite d2 du plan P2 sont parallèles, et Δ leur est parallèle (théorème du toit)."
+ }
+}

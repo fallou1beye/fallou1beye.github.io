@@ -56,7 +56,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           </div>
           <div class="ddcol">
             <a class="ddlv" href="../../cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
-            <ul aria-label="Classes du lycée"><li><a href="../../cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="../../cours.html?classe=1ère+S" data-cls="1ère S">1ère&nbsp;S</a></li><li><a href="../../cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+            <ul aria-label="Classes du lycée"><li><a href="../../cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="../../cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="../../cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="../../cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
           </div>
           <div class="ddcol">
             <a class="ddlv" href="../../cours.html?niveau=Université" data-cyc-go="Université">Université</a>
@@ -70,7 +70,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           <div class="ddcol">
             <a class="ddlv" href="../../manuels.html" data-mcls="">Tous les manuels</a>
             <p class="ddsub">Collège</p><ul aria-label="Manuels du collège"><li><a href="../../manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="../../manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="../../manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="../../manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
-            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="../../manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li></ul>
+            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="../../manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="../../manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="../../manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li></ul>
           </div>
         </div>
       </li>
@@ -94,9 +94,9 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 <h4 class="serie">Thalès, trigonométrie, cercle</h4><div class="center"><div class="tw"><table><tbody><tr><th scope="col">Notion</th><th scope="col">Formule</th></tr><tr><td>Thalès direct</td><td>\(\dfrac{AM}{AB} = \dfrac{AN}{AC} = \dfrac{MN}{BC}\)</td></tr><tr><td>Réciproque</td><td>\(\dfrac{AM}{AB} = \dfrac{AN}{AC}\) (points dans le même ordre) \(\Rightarrow (MN)\mathbin{/\!/}(BC)\)</td></tr><tr><td>Pythagore</td><td>\(BC^2 = AB^2+AC^2\) (rectangle en \(A\))</td></tr><tr><td>Cosinus, sinus, tangente</td><td>\(\cos\hat{B} = \frac{\text{adj}}{\text{hyp}}\), \(\sin\hat{B} = \frac{\text{opp}}{\text{hyp}}\), \(\tan\hat{B} = \frac{\text{opp}}{\text{adj}}\)</td></tr><tr><td>Relations</td><td>\(\cos^2x+\sin^2x = 1\) ; \(\tan x = \frac{\sin x}{\cos x}\) ; \(\cos(90^\circ-x) = \sin x\)</td></tr><tr><td>Angles remarquables</td><td>\(\cos 30^\circ = \frac{\sqrt3}{2}\), \(\sin 30^\circ = \frac12\), \(\tan 30^\circ = \frac{\sqrt3}{3}\), \(\cos 45^\circ = \sin 45^\circ = \frac{\sqrt2}{2}\), \(\tan 60^\circ = \sqrt3\)</td></tr><tr><td>Angles inscrit, au centre</td><td>angle au centre \(= 2\times\) angle inscrit interceptant le même arc</td></tr></tbody></table></div></div><h4 class="serie">Vecteurs et repérage</h4><ul><li>Chasles : \(\overrightarrow{AB}+\overrightarrow{BC} = \overrightarrow{AC}\) ; \(\overrightarrow{AB} = \overrightarrow{DC} \iff ABCD\) parallélogramme ; \(\overrightarrow{AB} = \overrightarrow{CD}\), \(I\) milieu \(\iff \overrightarrow{AI} = \overrightarrow{IB}\).</li><li>Colinéarité : \(\vec{v} = k\vec{u}\) ; \(A\), \(B\), \(C\) alignés \(\iff \overrightarrow{AB}\), \(\overrightarrow{AC}\) colinéaires.</li><li>\(\overrightarrow{AB}(x_B-x_A\,;y_B-y_A)\) ; \(AB = \sqrt{(x_B-x_A)^2+(y_B-y_A)^2}\) ; milieu \(\left(\frac{x_A+x_B}{2}\,;\frac{y_A+y_B}{2}\right)\).</li><li>Colinéaires : \(xy'-x'y = 0\) ; orthogonaux : \(xx'+yy' = 0\).</li><li>\(ax+by+c = 0\), vecteur directeur \((-b\,;a)\) ; \(y = mx+p\), vecteur directeur \((1\,;m)\) ; parallèles : \(m = m'\) ; perpendiculaires : \(mm' = -1\).</li></ul><h4 class="serie">Transformations</h4><ul><li>Symétrie axiale : l’axe est la médiatrice de \([MM']\) ; symétrie centrale : \(I\) milieu de \([MM']\) ; translation : \(\overrightarrow{MM'} = \vec{u}\) ; rotation : \(OM' = OM\) et \(\widehat{MOM'} = \theta\).</li><li>Elles conservent longueurs, angles, aires, parallélisme.</li><li>Deux axes parallèles à distance \(d\) : translation de \(2d\) ; axes perpendiculaires : symétrie centrale ; axes sécants d’angle \(\theta\) : rotation d’angle \(2\theta\).</li></ul><h4 class="serie">Espace</h4><div class="center"><div class="tw"><table><tbody><tr><th scope="col">Solide</th><th scope="col">Aire latérale</th><th scope="col">Volume</th></tr><tr><td>Cône (\(g^2 = r^2+h^2\))</td><td>\(\pi r g\)</td><td>\(\frac{\pi r^2 h}{3}\)</td></tr><tr><td>Pyramide régulière</td><td>\(n\times\frac{c\times a}{2}\)</td><td>\(\frac{A_B\times h}{3}\)</td></tr></tbody></table></div></div><p>Patron du cône : secteur d’angle \(\frac{r}{g}\times 360^\circ\) ; réduction de coefficient \(k\) : longueurs \(\times k\), aires \(\times k^2\), volumes \(\times k^3\) ; \(V_{\text{tronc}} = (1-k^3)V\).</p>
   </div>
   <aside class="card chap-manuel" aria-label="Manuel PDF">
-  <div><strong>Tout le programme de 3e en PDF</strong><p class="meta">Manuel de maths 3e, activités géométriques : 103 pages, avec les corrigés détaillés de tous les exercices.</p></div>
-  <span class="price">1 500 F</span>
-  <a class="btn btn-primary" href="https://svbzomyw.mychariow.market/prd_zjpn782y" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
+  <div><strong>Tout le programme de 3e en PDF</strong><p class="meta">Le manuel complet de maths 3e : 205 pages, avec les corrigés détaillés de tous les exercices.</p></div>
+  <span class="price">2 500 F</span>
+  <a class="btn btn-primary" href="https://svbzomyw.mychariow.market/prd_iwxm5mbl" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
 </aside>
   <nav class="chap-suite" aria-label="Chapitres voisins">
     <a class="btn btn-ghost" href="geometrie-dans-l-espace.html" rel="prev"><span class="sr">Précédent : </span>Géométrie dans l’espace</a>
@@ -105,7 +105,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 </article>
 </main>
 <footer>
-<p class="footer-cours">Cours gratuits : <a href="../../cours/6e/">6e</a> · <a href="../../cours/5e/">5e</a> · <a href="../../cours/4e/">4e</a> · <a href="../../cours/3e/">3e</a> · <a href="../../cours/2nde-s/">2nde S</a></p>
+<p class="footer-cours">Cours gratuits : <a href="../../cours/6e/">6e</a> · <a href="../../cours/5e/">5e</a> · <a href="../../cours/4e/">4e</a> · <a href="../../cours/3e/">3e</a> · <a href="../../cours/2nde-s/">2nde S</a> · <a href="../../cours/1re-s1/">1re S1</a> · <a href="../../cours/1re-s2/">1re S2</a></p>
 <p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
 </footer>
 </div>
