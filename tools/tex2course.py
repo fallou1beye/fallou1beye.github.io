@@ -135,6 +135,8 @@ def expand_macros(m):
                 args.append(a)
             for q, a in enumerate(args, 1):
                 body = body.replace("#%d" % q, a)
+            if not n and re.fullmatch(r"\\[a-zA-Z]+\{[^{}]*\}", body):
+                body = "{" + body + "}"  # symbole seul (\e = \mathrm{e}) : reste un argument entier, ex. \dfrac n\e
             out.append("{" + body + "}" if n else body + ("" if not re.match(r"[a-zA-Z]", m[j:j + 1]) else " "))
             i, changed = j, True
         m = "".join(out)
@@ -230,7 +232,15 @@ class Converter:
         self.sec = 0
 
     def lst(self, body, tag, cls=""):
-        items = re.split(r"\\item(?![a-zA-Z])", body)
+        # \item du premier niveau seulement : ceux des listes imbriquées restent dans leur élément
+        items, depth, last = [], 0, 0
+        for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate)\}|\\item(?![a-zA-Z])", body):
+            if m.group(1):
+                depth += 1 if m.group(1) == "begin" else -1
+            elif depth == 0:
+                items.append(body[last:m.start()])
+                last = m.end()
+        items.append(body[last:])
         lis = []
         for it in items[1:]:
             lis.append("<li>%s</li>" % self.blocks(it, para=False))
@@ -463,7 +473,8 @@ def preamble_for_figures(main):
     for pkg, extra in (("pgfplots", "\\pgfplotsset{compat=1.15}"), ("tkz-tab", "")):
         if re.search(r"\\usepackage(\[[^\]]*\])?\{%s\}" % pkg, main):
             keep.append("\\usepackage{%s}%s" % (pkg, extra))
-    keep += ["\\newcommand{\\%s}%s{%s}" % (k, "[%d]" % n if n else "", b) for k, (n, b) in USER_MACROS.items()]
+    # \providecommand puis \renewcommand : le livre redéfinit aussi des commandes existantes (\leq, \C…)
+    keep += ["\\providecommand{\\%s}{}\\renewcommand{\\%s}%s{%s}" % (k, k, "[%d]" % n if n else "", b) for k, (n, b) in USER_MACROS.items()]
     keep += re.findall(r"\\definecolor\{.*|\\colorlet\{.*", main)
     keep += [l for l in main.splitlines() if re.match(r"\\newcommand\{\\(para|ag|arc|pt|droit)\}", l)]
     return "\n".join(keep)
@@ -508,7 +519,10 @@ def main():
         args.remove("--num-fichier")
     src, cls, part = args
     main_tex = strip_comments(read(os.path.join(src, "main.tex")))
-    for x in re.finditer(r"\\newcommand\{\\([a-zA-Z]+)\}(?:\[(\d)\])?\{", main_tex):
+    # opérateurs du livre (\Arcsin, \ch, \pgcd…) : développés comme des macros, car MathJax ne les connaît pas
+    for x in re.finditer(r"\\DeclareMathOperator\*?\{\\([a-zA-Z]+)\}\{([^{}]*)\}", main_tex):
+        USER_MACROS[x.group(1)] = (0, "\\operatorname{%s}" % x.group(2))
+    for x in re.finditer(r"\\(?:re)?newcommand\{\\([a-zA-Z]+)\}(?:\[(\d)\])?\{", main_tex):
         if x.group(1) in ("para", "ag", "arc", "pt", "droit", "serie", "corr", "annexe", "bandeauchapitre", "enonce", "solution"):
             continue
         body, _ = group(main_tex, x.end() - 1)

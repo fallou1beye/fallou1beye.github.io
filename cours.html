@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Cours de maths en accès libre – JolofMaths">
-<meta property="og:description" content="Cours de mathématiques du collège et du lycée (2nde S, 1re S1, 1re S2) en ligne, avec corrigés détaillés, et manuels PDF.">
+<meta property="og:description" content="Cours de mathématiques du collège et du lycée (2nde S, 1re S1, 1re S2, Tle S1) en ligne, avec corrigés détaillés, et manuels PDF.">
 <meta property="og:url" content="https://falloubeye.com/cours.html">
 <meta property="og:image" content="https://falloubeye.com/images/apercu.png">
 <meta property="og:image:width" content="1200">
@@ -33,7 +33,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 </script>
 <script id="redirClasse">
 /* Anciennes adresses cours.html?classe=3e : la classe a maintenant sa propre page (cours/3e/) */
-(function(){var p={"6e":"6e","5e":"5e","4e":"4e","3e":"3e","2nde S":"2nde-s","1re S1":"1re-s1","1re S2":"1re-s2"},c=new URLSearchParams(location.search).get("classe");if(p[c])location.replace("cours/"+p[c]+"/")})();
+(function(){var p={"6e":"6e","5e":"5e","4e":"4e","3e":"3e","2nde S":"2nde-s","1re S1":"1re-s1","1re S2":"1re-s2","Tle S1":"tle-s1"},c=new URLSearchParams(location.search).get("classe");if(p[c])location.replace("cours/"+p[c]+"/")})();
 </script>
 <link rel="stylesheet" href="css/site.css">
 <script src="js/site.js" defer></script>
@@ -62,7 +62,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           </div>
           <div class="ddcol">
             <a class="ddlv" href="cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
-            <ul aria-label="Classes du lycée"><li><a href="cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="cours.html?classe=Tle+S" data-cls="Tle S">Tle&nbsp;S</a></li></ul>
+            <ul aria-label="Classes du lycée"><li><a href="cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="cours/tle-s1/" data-cls="Tle S1">Tle&nbsp;S1</a></li></ul>
           </div>
           <div class="ddcol">
             <a class="ddlv" href="cours.html?niveau=Université" data-cyc-go="Université">Université</a>
@@ -76,7 +76,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
           <div class="ddcol">
             <a class="ddlv" href="manuels.html" data-mcls="">Tous les manuels</a>
             <p class="ddsub">Collège</p><ul aria-label="Manuels du collège"><li><a href="manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
-            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li></ul>
+            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li><li><a href="manuels.html?classe=Tle+S1" data-mcls="Tle S1">Tle S1</a></li></ul>
           </div>
         </div>
       </li>
@@ -103,7 +103,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
     <label for="fTitle">Titre</label>
     <input id="fTitle" type="text" placeholder="Ex. : Fiche de TD n°3, suites numériques">
     <label for="fLevel">Niveau</label>
-    <select id="fLevel"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
+    <select id="fLevel"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S1</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
     <label for="fPart">Cours</label>
     <select id="fPart"><option value="num">Activités numériques</option><option value="geo">Activités géométriques</option></select>
     <fieldset class="chk">
@@ -131,12 +131,12 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 </section>
 </main>
 <footer>
-<p class="footer-cours">Cours gratuits : <a href="cours/6e/">6e</a> · <a href="cours/5e/">5e</a> · <a href="cours/4e/">4e</a> · <a href="cours/3e/">3e</a> · <a href="cours/2nde-s/">2nde S</a> · <a href="cours/1re-s1/">1re S1</a> · <a href="cours/1re-s2/">1re S2</a></p>
+<p class="footer-cours">Cours gratuits : <a href="cours/6e/">6e</a> · <a href="cours/5e/">5e</a> · <a href="cours/4e/">4e</a> · <a href="cours/3e/">3e</a> · <a href="cours/2nde-s/">2nde S</a> · <a href="cours/1re-s1/">1re S1</a> · <a href="cours/1re-s2/">1re S2</a> · <a href="cours/tle-s1/">Tle S1</a></p>
 <p class="footer-app"><a href="/#application">Installer l’application JolofMaths</a></p>
 <p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
 </footer>
 </div>
 <button type="button" class="top" aria-label="Revenir en haut">↑</button>
-<script type="application/json" id="courseIndex">{"6e":["num","geo"],"5e":["num","geo"],"4e":["num","geo"],"3e":["num","geo"],"2nde S":["alg","geo","stat","ann"],"1re S1":["alg","ana","geo","stat","ann"],"1re S2":["alg","ana","geo","stat","ann"]}</script>
+<script type="application/json" id="courseIndex">{"6e":["num","geo"],"5e":["num","geo"],"4e":["num","geo"],"3e":["num","geo"],"2nde S":["alg","geo","stat","ann"],"1re S1":["alg","ana","geo","stat","ann"],"1re S2":["alg","ana","geo","stat","ann"],"Tle S1":["prob","alg","ana","geo","courbes","appro","ann","bac"]}</script>
 </body>
 </html>

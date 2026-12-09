@@ -78,7 +78,7 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(menu).toBeHidden();
   await btn.click();
   await expect(btn).toHaveAttribute("aria-expanded", "true");
-  for (const l of ["Collège", "Lycée", "Université", "6e", "3e", "2nde S", "Tle S", "L1", "M2"]) await expect(menu.getByRole("link", { name: l, exact: true })).toBeVisible();
+  for (const l of ["Collège", "Lycée", "Université", "6e", "3e", "2nde S", "Tle S1", "L1", "M2"]) await expect(menu.getByRole("link", { name: l, exact: true })).toBeVisible();
   // Échap ferme le menu et rend le focus au bouton
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
@@ -141,7 +141,7 @@ test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est cour
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
     await expect(page.locator("footer p").last(), u).toHaveText("© 2026 JolofMaths. Cours en ligne en accès libre.");
-    await expect(page.locator("footer .footer-cours a"), u).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2"]);
+    await expect(page.locator("footer .footer-cours a"), u).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1"]);
     await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
@@ -196,7 +196,7 @@ test("boutique de l'accueil : prix des manuels et du pack viennent de donnees/bo
   await page.goto("/");
   const b = page.locator("#boutique");
   await expect(b.locator('[data-prix-classes="6e,5e,4e"]')).toHaveText("dès 1\u00a0600 F");
-  await expect(b.locator('[data-prix-classes="3e,2nde S,1re S1,1re S2"]')).toHaveText("2\u00a0500 F");
+  await expect(b.locator('[data-prix-classes="3e,2nde S,1re S1,1re S2,Tle S1"]')).toHaveText("2\u00a0500 F");
   await expect(b.locator("[data-pack-nom]")).toHaveText("Pack test");
   await expect(b.locator("[data-prix-barre]")).toHaveText("8\u00a0100 F"); // 1 600 + 2 000 + 2 000 + 2 500
   await expect(b.locator("[data-eco]")).toHaveText("Économise 600\u00a0F");
@@ -267,7 +267,7 @@ test("page Manuels : prix, packs et commande WhatsApp avec message prérempli", 
   await expect(page).toHaveTitle(/Manuels PDF/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manuels PDF");
   const shop = page.locator("#manuels");
-  await expect(shop.locator(".shop")).toHaveCount(8); // 7 classes (6e à 1re S2) + pack Collège
+  await expect(shop.locator(".shop")).toHaveCount(9); // 8 classes (6e à Tle S1) + pack Collège
   await expect(shop.locator(".shop.best")).toContainText("7 000 F CFA");
   await expect(shop.locator(".shop").first()).toContainText("2 000 F CFA");
   const first = shop.getByRole("link", { name: /Commander : Maths 6e – le manuel complet/ });
@@ -288,7 +288,7 @@ test("l'accueil ne contient plus la vente : un lien mène à la page Manuels", a
   await page.locator("#manBtn").click();
   await page.locator("#manMenu").getByRole("link", { name: "Tous les manuels" }).click();
   await expect(page).toHaveURL(/manuels\.html$/);
-  await expect(page.locator("#shopGrid .shop")).toHaveCount(8);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(9);
   await expect(page.locator("#manBtn")).toHaveClass(/\bon\b/);
 });
 
@@ -297,7 +297,7 @@ test("le numéro WhatsApp réel sert aux commandes sans être écrit sur la page
     const j = await (await r.fetch()).json(); j.manuels.forEach(m => { m.lien = ""; }); j.lien_pack_complet = ""; r.fulfill({ json: j });
   });
   await page.goto("/manuels.html");
-  await expect(page.locator("#shopGrid .shop")).toHaveCount(8);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(9);
   const href = await page.locator("#manuels").getByRole("link", { name: /Commander/ }).first().getAttribute("href");
   expect(href).toMatch(/^https:\/\/wa\.me\/221\d{9}\?text=/);
   const text = await page.locator("body").innerText();
@@ -448,7 +448,7 @@ test("cibles tactiles de 44 px minimum sur mobile", async ({ page }) => {
 test("page Manuels : pas de débordement sur petit écran", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/manuels.html");
-  await expect(page.locator("#shopGrid .shop")).toHaveCount(8);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(9);
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(sw).toBeLessThanOrEqual(0);
 });
@@ -473,7 +473,7 @@ test("menu « Manuels PDF » : une classe n'affiche que ses manuels", async ({ p
   await expect(shops.first()).toContainText("Classe de 3e");
   // les boutons de la page aussi ; « Toutes les classes » remet le pack complet
   await page.locator("#shopFilters").getByRole("button", { name: "Toutes les classes" }).click();
-  await expect(shops).toHaveCount(8);
+  await expect(shops).toHaveCount(9);
   await expect(page).toHaveURL(/manuels\.html$/);
   await page.locator("#shopFilters").getByRole("button", { name: "5e", exact: true }).click();
   await expect(shops).toHaveCount(1);
@@ -491,7 +491,7 @@ test("Chariow : un lien rempli remplace « Commander » par « Acheter » (paiem
     j.lien_pack_complet = "https://exemple.mychariow.shop/pack-complet";
   });
   await page.goto("/manuels.html");
-  await expect(page.locator("#shopGrid .shop")).toHaveCount(8);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(9);
   await expect(page.locator("#shopGrid").getByRole("link", { name: /^Commander/ })).toHaveCount(0);
   const buy = page.getByRole("link", { name: /Acheter : Maths 6e – le manuel complet/ });
   await expect(buy).toHaveAttribute("href", "https://exemple.mychariow.shop/prd_0");
@@ -513,7 +513,7 @@ test("Chariow : un lien rempli remplace « Commander » par « Acheter » (paiem
 test("boutique réelle : tous les manuels et packs s'achètent sur Chariow", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/manuels.html");
-  await expect(page.locator("#shopGrid .shop")).toHaveCount(8);
+  await expect(page.locator("#shopGrid .shop")).toHaveCount(9);
   const j = await (await page.request.get("/donnees/boutique.json")).json();
   const nLiens = j.manuels.filter(m => m.lien).length + (j.lien_pack_complet ? 1 : 0);
   expect(nLiens).toBeGreaterThanOrEqual(6); // 4 manuels du collège + pack Collège + 2nde S
@@ -530,7 +530,7 @@ test("page Manuels : chaque manuel est présenté par sa page de garde", async (
   const errors = watch(page);
   await page.goto("/manuels.html");
   const covers = page.locator("#shopGrid img.cover");
-  await expect(covers).toHaveCount(7);
+  await expect(covers).toHaveCount(8);
   await expect(page.locator("#m-6e img.cover").first()).toHaveAttribute("alt", "Page de garde : Maths 6e – le manuel complet");
   for (const i of await covers.all()) {
     await i.scrollIntoViewIfNeeded();
@@ -657,7 +657,7 @@ test("page introuvable : 404.html renvoie vers les classes, hors des moteurs de 
   await page.goto("/404.html");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-  await expect(page.locator(".introuvable-classes a")).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2"]);
+  await expect(page.locator(".introuvable-classes a")).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1"]);
   await page.locator(".introuvable-classes a", { hasText: "3e" }).click();
   await expect(page).toHaveURL(/\/cours\/3e\/$/);
   expect(errors).toEqual([]);

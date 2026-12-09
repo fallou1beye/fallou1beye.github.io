@@ -72,7 +72,7 @@ const ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 /* ---------- Filtres niveau / classe ---------- */
 let level = "", sub = "";
-const CYC = { "Collège": ["6e", "5e", "4e", "3e"], "Lycée": ["2nde S", "1re S1", "1re S2", "Tle S"], "Université": ["L1", "L2", "L3", "M1", "M2"] };
+const CYC = { "Collège": ["6e", "5e", "4e", "3e"], "Lycée": ["2nde S", "1re S1", "1re S2", "Tle S1"], "Université": ["L1", "L2", "L3", "M1", "M2"] };
 const fb = $("#filters");
 let builtFor = "";
 function pdfCard(d, i) {
@@ -562,7 +562,7 @@ async function siteInit() {
   V.innerHTML = `<h3>Ajouter ou modifier une vidéo</h3>
   <label for="vT">Titre</label><input id="vT" type="text">
   <label for="vD">Durée (ex. : 6 min)</label><input id="vD" type="text">
-  <label for="vN">Niveau</label><select id="vN"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
+  <label for="vN">Niveau</label><select id="vN"><optgroup label="Collège"><option>6e</option><option>5e</option><option>4e</option><option>3e</option></optgroup><optgroup label="Lycée"><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S1</option></optgroup><optgroup label="Université"><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></optgroup></select>
   <label for="vU">Lien de la vidéo (https://…)</label><input id="vU" type="url">
   <fieldset class="chk"><legend>Accessibilité</legend><label><input class="vb" type="checkbox" value="Sous-titres">Sous-titres</label><label><input class="vb" type="checkbox" value="Transcription">Transcription</label><label><input class="vb" type="checkbox" value="Audiodescription">Audiodescription</label></fieldset>
   <div class="row"><button type="button" class="btn btn-primary" id="vSave">Ajouter la vidéo</button><button type="button" class="btn" id="vCancel">Annuler</button></div><p id="vStat" class="meta" aria-live="polite"></p>`;

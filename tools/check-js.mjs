@@ -14,7 +14,7 @@ for (const f of files) {
 console.log(`${files.length - bad}/${files.length} scripts valides`);
 
 /* ---- Données (donnees/*.json) ---- */
-const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S", "L1", "L2", "L3", "M1", "M2"];
+const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "L1", "L2", "L3", "M1", "M2"];
 let dataBad = 0;
 const fail = (f, m) => { dataBad++; console.error(`✘ ${f} : ${m}`); };
 const load = f => { try { return JSON.parse(readFileSync(f, "utf8")); } catch (e) { fail(f, "JSON invalide (" + e.message + ")"); return undefined; } };

@@ -7,7 +7,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c", "1re S1": "#1e5631", "1re S2": "#14506b" };
+const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c", "1re S1": "#1e5631", "1re S2": "#14506b", "Tle S1": "#3a2c6e" };
 const slug = c => c.toLowerCase().replace(/\s+/g, "-");
 /* un manuel complet par classe */
 const couverture = c => `images/couvertures/maths-${slug(c)}-complet.webp`;

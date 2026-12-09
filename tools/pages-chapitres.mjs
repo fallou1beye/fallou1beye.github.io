@@ -17,7 +17,7 @@ const P = f => new URL(f, ROOT);
 const lire = f => readFileSync(P(f), "utf8");
 const SITE = "https://" + lire("CNAME").trim().replace(/\/+$/, "");
 const AUJ = new Date().toISOString().slice(0, 10);
-const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2"];
+const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1"];
 const PARTIE = { num: "activités numériques", geo: "activités géométriques" };
 const PARTIE_COURT = { num: "Numérique", geo: "Géométrie" };
 /* Parties d'une classe : num et geo pour le collège ; celles du manuel complet ailleurs (alg, ana, geo, stat, ann),
