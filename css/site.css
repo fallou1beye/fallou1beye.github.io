@@ -20,7 +20,7 @@
   /* typographie fluide */
   --font:"Poppins","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font-math:"Cambria Math",Cambria,"STIX Two Math","Times New Roman",Georgia,serif;
-  --font-sign:"Great Vibes","Segoe Script","Brush Script MT",cursive;
+
   --fs-sm:.875rem; --fs-base:clamp(1rem,.97rem + .15vw,1.0625rem); --fs-lg:clamp(1.0625rem,1rem + .35vw,1.25rem);
   --fs-h3:clamp(1.125rem,1.05rem + .4vw,1.3rem); --fs-h2:clamp(1.75rem,1.3rem + 2vw,2.6rem); --fs-h1:clamp(2.4rem,1.5rem + 4.6vw,4.25rem);
   --measure:68ch; --container:76rem;
@@ -96,9 +96,10 @@ main:focus{outline:none}
 
 /* ---------- En-tête ---------- */
 .bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--s-2));z-index:40;margin-top:var(--s-3);display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-4);border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-1);transition:padding .25s}
-.brand{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;margin-right:auto;color:var(--heading);text-decoration:none;font:400 clamp(1.6rem,1.3rem + 1vw,2rem)/1 var(--font-sign);white-space:nowrap}
-.brand b{font:700 1.5rem/1 var(--font-math);color:var(--mark)}
-@media (max-width:359px){.brand{font-size:1.4rem}}
+.brand{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-right:auto;color:var(--heading);text-decoration:none;font:800 clamp(1.3rem,1.15rem + .6vw,1.6rem)/1 var(--font);letter-spacing:-.03em;white-space:nowrap}
+.brand img{width:1.7em;height:1.7em;flex:none}
+.brand em{font-style:normal;color:var(--mark)}
+@media (max-width:359px){.brand{font-size:1.2rem}}
 .bar nav ul{list-style:none;margin:0;padding:0;display:flex;gap:var(--s-1)}
 .bar nav a{display:flex;align-items:center;min-height:44px;padding:0 var(--s-3);border-radius:var(--r-pill);color:var(--heading);font-weight:500;font-size:.95rem;text-decoration:none;position:relative}
 .bar nav a:not(.cta)::after{content:"";position:absolute;left:var(--s-3);right:var(--s-3);bottom:8px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}

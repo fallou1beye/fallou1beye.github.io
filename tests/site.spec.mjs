@@ -677,11 +677,14 @@ test("application : manifeste, icônes, service hors connexion et page sans rés
   expect(m.display).toBe("standalone");
   for (const i of m.icons) expect((await request.get(i.src)).status(), i.src).toBe(200);
   expect(m.icons.some(i => i.purpose === "maskable")).toBe(true);
-  expect(await (await request.get("/sw.js")).text()).toContain("jm-site-v1");
+  expect(await (await request.get("/sw.js")).text()).toMatch(/jm-site-v\d+/);
   for (const u of ["/", "/cours.html", "/manuels.html", "/cours/3e/", "/cours/3e/theoreme-de-thales.html", "/404.html", "/hors-ligne.html"]) {
     await page.goto(u);
     await expect(page.locator('link[rel="manifest"]'), u).toHaveAttribute("href", "/manifest.webmanifest");
     await expect(page.locator(".footer-app a"), u).toHaveAttribute("href", "/#application");
+    const logo = page.locator(".brand img");
+    await expect(page.locator(".brand"), u).toHaveText("JolofMaths");
+    await expect.poll(() => logo.evaluate(i => i.complete && i.naturalWidth), u).toBeGreaterThan(0);
   }
   await page.goto("/hors-ligne.html");
   await expect(page.locator("h1")).toHaveText("Pas de connexion");

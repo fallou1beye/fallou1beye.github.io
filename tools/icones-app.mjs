@@ -1,7 +1,7 @@
-// Génère les icônes de l'application (images/app/) à partir du logo ∂ du site.
+// Génère les icônes de l'application (images/app/) à partir du logo du site (favicon.svg).
 // Usage : node tools/icones-app.mjs
 import { chromium } from "playwright";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 mkdirSync("images/app", { recursive: true });
 /* « arrondi » : icône normale (coins arrondis, comme favicon.svg) ;
@@ -14,13 +14,15 @@ const ICONES = [
 ];
 const nav = await chromium.launch({ channel: "chrome" });
 const page = await nav.newPage();
+const svg = "data:image/svg+xml;base64," + readFileSync("favicon.svg").toString("base64");
 for (const { f, t, arrondi } of ICONES) {
-  const taille = arrondi ? 0.66 : 0.5;
+  /* arrondi : le logo tel quel ; masquable : fond plein et logo réduit (Android découpe un cercle ou une goutte) */
+  const k = arrondi ? 1 : 0.78;
   await page.setViewportSize({ width: t, height: t });
   await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">
-    <div style="width:${t}px;height:${t}px;display:grid;place-items:center;background:#0b302a;border-radius:${arrondi ? t * 0.22 : 0}px">
-      <span style="font:700 ${t * taille}px/1 'Cambria Math',Georgia,serif;color:#ffc247;transform:translateY(-${t * 0.02}px)">∂</span>
-    </div></body></html>`);
+    <div style="width:${t}px;height:${t}px;display:grid;place-items:center;background:${arrondi ? "transparent" : "#0b302a"}">
+      <img src="${svg}" style="width:${t * k}px;height:${t * k}px"></div></body></html>`);
+  await page.waitForFunction(() => document.images[0].complete);
   await page.screenshot({ path: "images/app/" + f, omitBackground: true });
   console.log("images/app/" + f);
 }

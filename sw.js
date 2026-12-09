@@ -3,11 +3,11 @@
      Si le réseau traîne plus de 5 s et qu'une copie existe, on l'affiche.
    - MathJax et polices : copie d'abord (adresses versionnées, elles ne changent pas).
    - Rien d'autre n'est intercepté (commentaires, compteur de visites, boutique Chariow). */
-const SITE = "jm-site-v1";
+const SITE = "jm-site-v2";
 const EXTERNE = "jm-externe-v1";
 const ESSENTIEL = [
   "/", "/cours.html", "/manuels.html", "/hors-ligne.html",
-  "/css/site.css", "/js/site.js", "/js/jolof.js", "/favicon.svg", "/manifest.webmanifest",
+  "/css/site.css", "/js/site.js", "/js/jolof.js", "/favicon.svg", "/images/logo/icone.svg", "/manifest.webmanifest",
   "/images/app/icone-192.png", "/donnees/boutique.json", "/donnees/profil.json", "/donnees/pdfs.json",
 ];
 const EXTERNES = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
