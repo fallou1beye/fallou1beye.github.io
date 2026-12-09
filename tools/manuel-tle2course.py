@@ -50,17 +50,46 @@ def annales(livre):
     return t.replace("\\pgcd", "\\operatorname{PGCD}").replace("\\ppcm", "\\operatorname{PPCM}")
 
 
+# Ordre des parties sur le site : celui du livre (à changer ici pour ranger autrement ; chapitres,
+# exercices et corrigés sont alors renumérotés).
+ORDRE = ("prob", "alg", "ana", "geo", "courbes", "appro")
+TITRES = {"alg": "Algèbre"}  # titre court sur le site, comme en 1re
+
+
+def ranger(livre, tmp):
+    """Copie le livre dans tmp en rangeant les parties dans ORDRE et en renumérotant les chapitres (n1.tex…),
+    exercices {k.n} et corrigés \\corr{k.n} compris. Renvoie le main.tex réécrit."""
+    mt = M.lire(os.path.join(livre, "main.tex"))
+    debut = mt.index("\\partie{")
+    fin = mt.index("\\InputIfFileExists{annales}")
+    blocs = {}
+    for b in re.split(r"(?=\\partie\{)", mt[debut:fin]):
+        if b.strip():
+            titre = re.match(r"\\partie\{([^}]*)\}", b).group(1)
+            blocs[cle(titre)] = (titre, re.findall(r"\\input\{chap(\d+)\}", b))
+    assert set(blocs) == set(ORDRE), sorted(blocs)
+    corps, num = "", 0
+    for k in ORDRE:
+        titre, chaps = blocs[k]
+        corps += "\\partie{%s}\n" % TITRES.get(k, titre)
+        for c in chaps:
+            num += 1
+            t = M.lire(os.path.join(livre, "chap%s.tex" % c))
+            t = re.sub(r"(\\begin\{exercice\}\{|\\corr\{)%d\." % int(c), r"\g<1>%d." % num, t)
+            M.ecrire(os.path.join(tmp, "n%d.tex" % num), t)
+            corps += "\\input{n%d}\n" % num
+    for f in os.listdir(livre):
+        if f.endswith((".tex", ".sty")) and not re.fullmatch(r"chap\d+\.tex", f):
+            shutil.copy(os.path.join(livre, f), os.path.join(tmp, f))
+    return mt[:debut] + corps + mt[fin:]
+
+
 def main():
     livre, classe = sys.argv[1:3]
     tmp = tempfile.mkdtemp(prefix="manuel-tle-")
     tmp2 = tempfile.mkdtemp(prefix="annales-tle-")
     try:
-        for f in os.listdir(livre):
-            if f.endswith((".tex", ".sty")):
-                m = re.fullmatch(r"chap(\d+)\.tex", f)
-                shutil.copy(os.path.join(livre, f), os.path.join(tmp, "n%d.tex" % int(m.group(1)) if m else f))
-        mt = M.lire(os.path.join(tmp, "main.tex"))
-        mt = re.sub(r"\\input\{chap(\d+)\}", lambda m: "\\input{n%d}" % int(m.group(1)), mt)
+        mt = ranger(livre, tmp)
         mt = mt.replace("\\InputIfFileExists{memento}{}{}", "\\input{memento}")
         M.ecrire(os.path.join(tmp, "main.tex"), mt)
         M.cle = cle

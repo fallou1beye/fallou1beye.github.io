@@ -128,7 +128,7 @@ test("menu « Cours » : s'ouvre au survol de la souris sur ordinateur", async (
 test("liens des réseaux : TikTok et LinkedIn seulement", async ({ page }) => {
   await page.goto("/");
   const social = page.locator(".social");
-  await expect(social.getByRole("link", { name: /TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@sen_maths");
+  await expect(social.getByRole("link", { name: /TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@jolofmaths");
   await expect(social.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/falloubeye");
   await expect(social.getByRole("link", { name: /YouTube|Instagram/ })).toHaveCount(0);
   // bouton « Email » : l'adresse est dans le lien, pas dans le texte
@@ -196,7 +196,7 @@ test("boutique de l'accueil : prix des manuels et du pack viennent de donnees/bo
   await page.goto("/");
   const b = page.locator("#boutique");
   await expect(b.locator('[data-prix-classes="6e,5e,4e"]')).toHaveText("dès 1\u00a0600 F");
-  await expect(b.locator('[data-prix-classes="3e,2nde S,1re S1,1re S2,Tle S1"]')).toHaveText("2\u00a0500 F");
+  await expect(b.locator('[data-prix-classes="3e,2nde S,1re S1,1re S2"]')).toHaveText("2\u00a0500 F");
   await expect(b.locator("[data-pack-nom]")).toHaveText("Pack test");
   await expect(b.locator("[data-prix-barre]")).toHaveText("8\u00a0100 F"); // 1 600 + 2 000 + 2 000 + 2 500
   await expect(b.locator("[data-eco]")).toHaveText("Économise 600\u00a0F");

@@ -28,8 +28,8 @@ const court = (c, p) => (COURSES[c][p] && COURSES[c][p].titre) || PARTIE_COURT[p
 const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const SPEC = { "𝔻": "d", "ℚ": "q", "ℝ": "r", "ℕ": "n", "ℤ": "z", "’": "-", "'": "-" };
-const slug = t => String(t).replace(/[𝔻ℚℝℕℤ’']/gu, c => SPEC[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+const SPEC = { "𝔻": "d", "ℚ": "q", "ℝ": "r", "ℕ": "n", "ℤ": "z", "ℂ": "c", "’": "-", "'": "-" };
+const slug = t => String(t).replace(/[𝔻ℚℝℕℤℂ’']/gu, c => SPEC[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-");
 const dossier = c => slug(c); /* « 2nde S » -> « 2nde-s » */
 
@@ -67,12 +67,18 @@ function page({ titre, description, chemin, contenu, jsonld }) {
 }
 
 /* ---------- Chapitres ---------- */
+/* titre en texte simple : les formules des titres (\(\mathbb{C}\), \(n\)) servent aussi dans <title>, les liens et
+   les adresses, où MathJax ne passe pas */
+const BB = { N: "ℕ", Z: "ℤ", D: "𝔻", Q: "ℚ", R: "ℝ", C: "ℂ" };
+const texte = t => t.replace(/\\\((.*?)\\\)/g, (_, m) => m
+  .replace(/\\mathbb\{?([A-Z])\}?/g, (_, l) => BB[l] || l)
+  .replace(/\\[a-zA-Z]+\s*/g, "").replace(/[{}]/g, ""));
 const pages = []; /* { classe, partie, n, titre, fichier, html } */
 for (const c of CLASSES) for (const p of parties(c)) {
   const d = COURSES[c] && COURSES[c][p]; if (!d) continue;
   d.chapters.forEach(ch => {
-    const titre = (ch.title || ch.label.replace(/^[^·]+ · /, "")).trim();
-    pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, label: ch.label || `Chapitre ${ch.n} · ${titre}`, html: ch.html });
+    const titre = texte((ch.title || ch.label.replace(/^[^·]+ · /, "")).trim());
+    pages.push({ classe: c, partie: p, n: ch.n, annexe: !ch.n, titre, label: ch.label ? texte(ch.label) : `Chapitre ${ch.n} · ${titre}`, html: ch.html });
   });
 }
 /* noms de fichiers uniques dans chaque classe */
