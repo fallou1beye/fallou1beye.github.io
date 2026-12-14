@@ -3,7 +3,7 @@
      Si le réseau traîne plus de 5 s et qu'une copie existe, on l'affiche.
    - MathJax et polices : copie d'abord (adresses versionnées, elles ne changent pas).
    - Rien d'autre n'est intercepté (commentaires, compteur de visites, boutique Chariow). */
-const SITE = "jm-site-v2";
+const SITE = "jm-site-v3"; /* changer le numéro renouvelle la copie de tous les visiteurs ; garder le même nom dans js/site.js */
 const EXTERNE = "jm-externe-v1";
 const ESSENTIEL = [
   "/", "/cours.html", "/manuels.html", "/hors-ligne.html",

@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { readdirSync, writeFileSync } from "node:fs";
 const base = process.argv[2] || "http://localhost:4173";
-const pages = readdirSync("cours").flatMap(c => readdirSync("cours/" + c).filter(f => f.endsWith(".html") && f !== "index.html").map(f => `cours/${c}/${f}`));
+const pages = ["index.html", "cours.html", "manuels.html", "404.html"].concat(readdirSync("cours").flatMap(c => readdirSync("cours/" + c).filter(f => f.endsWith(".html")).map(f => `cours/${c}/${f}`)));
 const browser = await chromium.launch({ channel: "chrome" });
 const ctx = await browser.newContext();
 const out = [];
@@ -15,7 +15,7 @@ async function un(p) {
     await page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
     await page.waitForFunction(() => window.MathJax && MathJax.startup && MathJax.startup.promise, null, { timeout: 20000 }).catch(() => {});
     const r = await page.evaluate(async () => {
-      if (window.MathJax && MathJax.typesetPromise) { await MathJax.startup.promise; await MathJax.typesetPromise(); }
+      if (window.MathJax && MathJax.startup) await MathJax.startup.promise; await new Promise(r => setTimeout(r, 1500));
       const main = document.querySelector("main") || document.body;
       const w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("mjx-container,script,style,code") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
       const bad = []; let n;

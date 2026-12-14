@@ -677,7 +677,9 @@ test("application : manifeste, icônes, service hors connexion et page sans rés
   expect(m.display).toBe("standalone");
   for (const i of m.icons) expect((await request.get(i.src)).status(), i.src).toBe(200);
   expect(m.icons.some(i => i.purpose === "maskable")).toBe(true);
-  expect(await (await request.get("/sw.js")).text()).toMatch(/jm-site-v\d+/);
+  const cache = (await (await request.get("/sw.js")).text()).match(/jm-site-v\d+/)[0];
+  /* les pages enregistrées « hors connexion » par la page de classe doivent aller dans le cache que lit sw.js */
+  expect([...(await (await request.get("/js/site.js")).text()).matchAll(/jm-site-v\d+/g)].map(x => x[0])).toEqual([cache, cache]);
   for (const u of ["/", "/cours.html", "/manuels.html", "/cours/3e/", "/cours/3e/theoreme-de-thales.html", "/404.html", "/hors-ligne.html"]) {
     await page.goto(u);
     await expect(page.locator('link[rel="manifest"]'), u).toHaveAttribute("href", "/manifest.webmanifest");

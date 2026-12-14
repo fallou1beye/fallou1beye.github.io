@@ -644,14 +644,14 @@ async function siteInit() {
   const bouton = zone.querySelector("[data-enregistrer]"), info = zone.querySelector("[data-hl-etat]");
   const adresses = [location.href.split(/[?#]/)[0], ...$$(".classe-chap a").map(a => a.href.split("#")[0])];
   const MATHJAX = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js";
-  const dejaLa = async () => { const c = await caches.open("jm-site-v1"); return (await Promise.all(adresses.map(u => c.match(u)))).every(Boolean); };
+  const dejaLa = async () => { const c = await caches.open("jm-site-v3"); return (await Promise.all(adresses.map(u => c.match(u)))).every(Boolean); };
   const fini = () => { bouton.textContent = "Mettre à jour"; info.textContent = "✓ Cette classe est lisible sans connexion sur cet appareil."; };
   zone.hidden = false;
   dejaLa().then(ok => { if (ok) fini(); }).catch(() => {});
   bouton.addEventListener("click", async () => {
     bouton.disabled = true;
     try {
-      const c = await caches.open("jm-site-v1");
+      const c = await caches.open("jm-site-v3");
       let n = 0;
       for (const u of adresses) {
         const rep = await fetch(u, { cache: "no-cache" });
