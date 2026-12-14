@@ -10,6 +10,9 @@ for (const f of files) {
   catch (e) { bad++; console.error(`✘ ${f}\n${e.stderr}`); }
   const src = readFileSync(f, "utf8");
   if (/(api[_-]?key|secret|password)\s*[:=]\s*["'][^"']{8,}/i.test(src)) { bad++; console.error(`✘ ${f} : secret potentiel`); }
+  // formule MathJax qui contient une balise HTML (ex. \(<b>mot</b>\)) : MathJax ne la lit pas, le lecteur voit « \( … \) »
+  const m = src.replace(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+/g, "").match(/\\\\\((?:(?!\\\\\)).){0,300}?<\/?[a-z][^>]*>(?:(?!\\\\\)).){0,300}?\\\\\)/);
+  if (m) { bad++; console.error(`✘ ${f} : balise HTML dans une formule : ${m[0].slice(0, 80)}`); }
 }
 console.log(`${files.length - bad}/${files.length} scripts valides`);
 
