@@ -30,6 +30,7 @@ BOXES = {  # environnement LaTeX -> (classe CSS, titre par défaut)
     "theoreme": ("cb-prop cb-thm", "Théorème"),
     "demo": ("cb-demo", "Démonstration"),
     "resolu": ("cb-meth cb-res", "Exercice résolu"),
+    "lien": ("cb-sav cb-lien", "Lien avec les autres sciences"),
 }
 SKIP = set()  # environnements omis (option --sans objectifs,activite)
 USER_MACROS = {}  # macros mathématiques du préambule : nom -> (nb d'arguments, corps)
@@ -134,7 +135,8 @@ def expand_macros(m):
                     a, j = y.group(0), k + y.end()
                 args.append(a)
             for q, a in enumerate(args, 1):
-                body = body.replace("#%d" % q, a)
+                # \\pvn#2 avec #2 = b : « \\pvn b », pas « \\pvnb » (une autre commande)
+                body = re.sub(r"(\\[a-zA-Z]+)?#%d" % q, lambda y: (y.group(1) + (" " if re.match(r"[a-zA-Z]", a) else "") if y.group(1) else "") + a, body)
             if not n and re.fullmatch(r"\\[a-zA-Z]+\{[^{}]*\}", body):
                 body = "{" + body + "}"  # symbole seul (\e = \mathrm{e}) : reste un argument entier, ex. \dfrac n\e
             out.append("{" + body + "}" if n else body + ("" if not re.match(r"[a-zA-Z]", m[j:j + 1]) else " "))
@@ -475,7 +477,14 @@ def preamble_for_figures(main):
             keep.append("\\usepackage{%s}%s" % (pkg, extra))
     # \providecommand puis \renewcommand : le livre redéfinit aussi des commandes existantes (\leq, \C…)
     keep += ["\\providecommand{\\%s}{}\\renewcommand{\\%s}%s{%s}" % (k, k, "[%d]" % n if n else "", b) for k, (n, b) in USER_MACROS.items()]
-    keep += re.findall(r"\\definecolor\{.*|\\colorlet\{.*", main)
+    # couleurs du livre, une commande à la fois (même au milieu d'une ligne, ex. dans \\AtBeginDocument{…})
+    keep += re.findall(r"\\definecolor\{[^{}]*\}\{[^{}]*\}\{[^{}]*\}|\\colorlet\{[^{}]*\}\{[^{}]*\}", main)
+    for x in re.finditer(r"\\pgfplotsset\{|\\tkzTabSetup(?=\[)", main):  # styles des graphiques du livre (repère…)
+        if x.group(0).startswith("\\pgfplotsset"):
+            keep.append("\\pgfplotsset{%s}" % group(main, x.end() - 1)[0])
+        else:
+            o, _ = group(main, x.end(), "[", "]")
+            keep.append("\\tkzTabSetup[%s]" % o)
     keep += [l for l in main.splitlines() if re.match(r"\\newcommand\{\\(para|ag|arc|pt|droit)\}", l)]
     return "\n".join(keep)
 
@@ -486,6 +495,7 @@ EXPOSANTS = dict(zip("0123456789aehilmnorst", "⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵉ
 def nettoyer(html):
     """Dernières corrections pour MathJax : commandes de mise en page LaTeX qu'il ne connaît pas."""
     html = re.sub(r"\\penalty-?\d+\s*", "", html)                     # coupures de ligne de LaTeX
+    html = re.sub(r"\\nobreak(?![a-zA-Z])\s*", "", html)                # idem (\\pv des livres : « ;\\nobreak »)
     html = re.sub(r"\\pv(?![a-zA-Z]{3})", r"\\,;\\, ", html)           # \pv = point-virgule des intervalles
     html = re.sub(r"\\adjustbox\{[^{}]*\}\{\$(.*?)\$\}", r"\1", html, flags=re.S)
     html = re.sub(r"\\textsuperscript\{([^{}]*)\}",
