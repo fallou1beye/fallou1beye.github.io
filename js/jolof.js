@@ -198,7 +198,8 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
     fetch(API, { method: "POST", headers: Object.assign({ Prefer: "return=minimal" }, H),
       body: JSON.stringify({ nom: nom.slice(0, 40), classe: String(f.get("classe") || "").slice(0, 20), note: +f.get("note") || 0, message: message.slice(0, 600) }) })
       .then(r => { if (!r.ok) throw new Error(r.status); form.reset(); dire("Merci ! Ton commentaire sera publié après relecture."); })
-      .catch(() => dire("L’envoi a échoué. Vérifie ta connexion et réessaie.", true))
+      /* 400 : refusé par la base (anti-flood ou message invalide) ; sinon, problème de réseau */
+      .catch(e => dire(e.message === "400" ? "Beaucoup de commentaires attendent déjà d’être relus. Réessaie dans une heure." : "L’envoi a échoué. Vérifie ta connexion et réessaie.", true))
       .finally(() => { btn.disabled = false; });
   });
 })();
