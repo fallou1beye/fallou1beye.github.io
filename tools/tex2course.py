@@ -137,7 +137,8 @@ def expand_macros(m):
             for q, a in enumerate(args, 1):
                 # \\pvn#2 avec #2 = b : « \\pvn b », pas « \\pvnb » (une autre commande)
                 body = re.sub(r"(\\[a-zA-Z]+)?#%d" % q, lambda y: (y.group(1) + (" " if re.match(r"[a-zA-Z]", a) else "") if y.group(1) else "") + a, body)
-            if not n and re.fullmatch(r"\\[a-zA-Z]+\{[^{}]*\}", body):
+            # (sauf \\operatorname : entre accolades, Arcsin x perdrait son espace d'opérateur)
+            if not n and re.fullmatch(r"\\[a-zA-Z]+\{[^{}]*\}", body) and not body.startswith("\\operatorname"):
                 body = "{" + body + "}"  # symbole seul (\e = \mathrm{e}) : reste un argument entier, ex. \dfrac n\e
             out.append("{" + body + "}" if n else body + ("" if not re.match(r"[a-zA-Z]", m[j:j + 1]) else " "))
             i, changed = j, True

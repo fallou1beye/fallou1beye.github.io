@@ -182,6 +182,8 @@ def commun(t, num):
     t = t.replace("\\begin{histoire}", "\\begin{savais}[Un peu d’histoire]").replace("\\end{histoire}", "\\end{savais}")
     t = re.sub(r"\\solution(?![a-zA-Z])\s*", r"\\par\\textbf{Solution.}~", t)
     t = re.sub(r"\\qu\{((?:[^{}]|\{[^{}]*\})*)\}\s*", r"\\par\\textbf{\1}~", t)
+    # puces à étiquette du livre, \item[(A1)] : étiquette en gras en tête de l'élément
+    t = re.sub(r"\\item\[(.+?)\]\s", lambda m: "\\item \\textbf{%s}~" % m.group(1), t)
     t = re.sub(r"\\serie\{[^}]*\}", "", t)
     t = re.sub(r"\\label\{[^}]*\}", "", t)
     t = re.sub(r"\\markboth\{[^}]*\}\{[^}]*\}", "", t)
