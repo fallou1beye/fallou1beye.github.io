@@ -85,14 +85,15 @@ test("menu « Cours » : niveau → classe ouvre la bonne classe (bureau, clavie
   await expect(btn).toBeFocused();
   // au clavier : Entrée ouvre, Tab parcourt ; une classe sans pages de chapitre s'affiche sur place
   await page.keyboard.press("Enter");
-  await menu.getByRole("link", { name: "L1", exact: true }).focus();
+  await menu.getByRole("link", { name: "L2", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(menu).toBeHidden();
-  await expect(page.locator("#clsTitle")).toHaveText("Classe de L1");
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de L2");
   await expect(page.locator("#clsTitle")).toBeFocused();
-  await expect(page).toHaveURL(/cours\.html\?classe=L1$/);
+  await expect(page).toHaveURL(/cours\.html\?classe=L2$/);
   // une classe en ligne mène à sa page de cours (cours/<classe>/)
   await expect(menu.locator('a[data-cls="3e"]')).toHaveAttribute("href", "cours/3e/");
+  await expect(menu.locator('a[data-cls="L1"]')).toHaveAttribute("href", "cours/l1/");
   await expect(menu.locator('a[data-cls="2nde S"]')).toHaveAttribute("href", "cours/2nde-s/");
   // choisir un niveau affiche ses classes
   await btn.click();
@@ -141,7 +142,7 @@ test("l'adresse e-mail n'est écrite sur aucune page et le pied de page est cour
     await page.waitForLoadState("networkidle");
     expect(await page.locator("body").innerText(), u).not.toMatch(/@|uadb/);
     await expect(page.locator("footer p").last(), u).toHaveText("© 2026 JolofMaths. Cours en ligne en accès libre.");
-    await expect(page.locator("footer .footer-cours a"), u).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2"]);
+    await expect(page.locator("footer .footer-cours a"), u).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2", "L1"]);
     await expect(page.locator("#manBtn"), u).toHaveText("Manuels PDF");
   }
 });
@@ -160,8 +161,8 @@ test("les anciennes adresses cours.html?classe=… mènent à la page de la clas
   await page.locator("#filters").getByRole("button", { name: "2nde S", exact: true }).click();
   await expect(page).toHaveURL(/\/cours\/2nde-s\/$/);
   // une classe sans cours en ligne reste sur la page Cours, à sa propre adresse
-  await page.goto("/cours.html?classe=L1");
-  await expect(page.locator("#clsTitle")).toHaveText("Classe de L1");
+  await page.goto("/cours.html?classe=L2");
+  await expect(page.locator("#clsTitle")).toHaveText("Classe de L2");
   await expect(page.locator("#courseNum")).toContainText("Bientôt disponible");
   await page.goto("/cours.html");
   await expect(page.locator("#classPanel")).toBeHidden();
@@ -209,7 +210,7 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
   await page.route("**/donnees/pdfs.json", r => r.fulfill({ json: [
     { fichier: "td 1.pdf", titre: "Fiche de TD n°1", classe: "6e", partie: "num", type: "Fiche de TD", taille: "350 Ko", badges: ["Gros caractères"] },
     { fichier: "/pdfs/geo.pdf", titre: "Devoir de géométrie", classe: "6e", partie: "geo" },
-    { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L1" },
+    { fichier: "pdfs/l1.pdf", titre: "Suites numériques", classe: "L2" },
     { titre: "incomplet" }] }));
   await page.goto("/cours/6e/");
   const cards = page.locator("#pdfsClasse .doc");
@@ -220,7 +221,7 @@ test("les PDF déclarés dans donnees/pdfs.json sont téléchargeables dans la b
   await expect(dl).toHaveAttribute("href", "../../pdfs/td%201.pdf");
   await expect(cards.last()).toContainText("Devoir de géométrie");
   await page.goto("/cours.html");
-  await openClass(page, "Université", "L1");
+  await openClass(page, "Université", "L2");
   await expect(page.locator("#pdfNum .doc")).toContainText("Suites numériques");
 });
 
@@ -324,9 +325,22 @@ test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel e
   await expect(page.locator(".chap-manuel")).toContainText("Le manuel complet de maths 3e");
 });
 
+test("L1 : Analyse en ligne, Algèbre annoncée « Bientôt disponible »", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto("/cours.html?classe=L1");
+  await expect(page).toHaveURL(/\/cours\/l1\/$/);
+  await expect(page.locator(".classe-partie h2")).toHaveText(["Analyse", "Algèbre"]);
+  await expect(page.locator("#t-ana + .classe-chap li")).toHaveCount(9); // 8 chapitres et le formulaire
+  await expect(page.locator(".classe-partie.soon")).toContainText("Bientôt disponible");
+  await page.goto("/cours/l1/derivabilite.html");
+  await expect(page.locator(".cb-exo")).toHaveCount(20);
+  await expect(page.locator("details.corr-one")).toHaveCount(20);
+  expect(errors).toEqual([]);
+});
+
 test("une classe sans cours affiche « Bientôt disponible »", async ({ page }) => {
   await page.goto("/cours.html");
-  await openClass(page, "Université", "L1");
+  await openClass(page, "Université", "L2");
   await expect(page.locator("#courseNum")).toContainText("Bientôt disponible");
 });
 
@@ -341,7 +355,7 @@ test("le focus clavier reste sur le filtre choisi (I4)", async ({ page }) => {
 
 test("onglets accessibles au clavier (I5)", async ({ page }) => {
   await page.goto("/cours.html");
-  await openClass(page, "Université", "L1");
+  await openClass(page, "Université", "L2");
   const num = page.getByRole("tab", { name: "Activités numériques" });
   const geo = page.getByRole("tab", { name: "Activités géométriques" });
   await num.focus();
@@ -418,7 +432,7 @@ for (const width of [320, 360, 768, 1024, 1440, 2560]) {
   test(`aucun débordement horizontal à ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/cours.html");
-    await openClass(page, "Université", "L1");
+    await openClass(page, "Université", "L2");
     await expect(page.locator("#courseNum")).toContainText("Bientôt disponible");
     await page.waitForTimeout(300);
     const res = await page.evaluate(() => {
@@ -657,7 +671,7 @@ test("page introuvable : 404.html renvoie vers les classes, hors des moteurs de 
   await page.goto("/404.html");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-  await expect(page.locator(".introuvable-classes a")).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2"]);
+  await expect(page.locator(".introuvable-classes a")).toHaveText(["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2", "L1"]);
   await page.locator(".introuvable-classes a", { hasText: "3e" }).click();
   await expect(page).toHaveURL(/\/cours\/3e\/$/);
   expect(errors).toEqual([]);

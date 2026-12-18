@@ -236,7 +236,7 @@ class Converter:
     def lst(self, body, tag, cls=""):
         # \item du premier niveau seulement : ceux des listes imbriquées restent dans leur élément
         items, depth, last = [], 0, 0
-        for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate)\}|\\item(?![a-zA-Z])", body):
+        for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|questions|etapes)\}|\\item(?![a-zA-Z])", body):
             if m.group(1):
                 depth += 1 if m.group(1) == "begin" else -1
             elif depth == 0:
