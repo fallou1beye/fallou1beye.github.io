@@ -47,7 +47,7 @@ function beatsOf(v) {
 function voix(list) {
   const lot = list.map(b => {
     const text = b.tts || speak(b.s);
-    const h = createHash("sha1").update("v1|" + text).digest("hex").slice(0, 16);
+    const h = createHash("sha1").update("v1|" + text + (/Jolof/.test(text) ? "|dʒɔlɔf" : "")).digest("hex").slice(0, 16);
     b.wav = path.join(CACHE, "voix", h + ".wav");
     return { out: b.wav, text };
   });
