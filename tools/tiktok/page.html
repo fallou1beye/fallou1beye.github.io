@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>JolofMaths, rendu vidéo</title>
+<link rel="stylesheet" href="assets/poppins.css">
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css">
+<style>
+:root{
+  --vert:#0c3a2d; --vert2:#06261d; --or:#f6c445; --blanc:#ffffff;
+  --gris:rgba(255,255,255,.42); --bleu:#6cb8ff; --corail:#ff7b6e; --menthe:#4fd69c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--vert2)}
+body{font-family:Poppins,sans-serif;color:var(--blanc);-webkit-font-smoothing:antialiased}
+#v{position:relative;width:1080px;height:1920px;overflow:hidden}
+
+/* fond : deux halos verts qui dérivent lentement */
+.fond{position:absolute;inset:-200px;background:
+  radial-gradient(900px 700px at 78% 8%, #1d6a50 0%, transparent 62%),
+  radial-gradient(800px 700px at 10% 92%, #145a43 0%, transparent 60%),
+  linear-gradient(160deg,#0f4434 0%,#082d22 45%,#05221a 100%)}
+.grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* en-tête */
+.tete{position:absolute;left:70px;right:70px;top:120px;height:84px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.5px}
+.logo .ico{width:62px;height:62px;border-radius:16px;border:2px solid rgba(246,196,69,.45);background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--or);font-family:KaTeX_Main,serif;font-style:italic;font-size:40px}
+.logo b{color:var(--or);font-weight:700}
+.tete .info{font-size:30px;font-weight:500;color:rgba(255,255,255,.62)}
+.barre{position:absolute;left:70px;right:70px;top:216px;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
+.barre i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:3px;background:var(--or);transform-origin:left;transform:scaleX(0)}
+
+/* scènes */
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.titre{position:absolute;left:70px;top:258px;font-weight:800;font-size:66px;letter-spacing:-1.5px;line-height:1.1}
+.titre svg{position:absolute;left:-6px;bottom:-30px;overflow:visible}
+.flux{position:absolute;left:60px;right:60px;top:420px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.ligne{position:relative;font-size:60px;line-height:1.25;text-align:center;white-space:nowrap}
+.ligne.petit{font-size:50px}
+.ligne.grand{font-size:76px}
+.ligne.txt{font-family:Poppins;font-weight:600;font-size:44px;white-space:normal;max-width:900px}
+.ligne .katex{font-size:1em}
+.or{color:var(--or)} .bleu{color:var(--bleu)} .corail{color:var(--corail)} .menthe{color:var(--menthe)}
+
+.puce{position:absolute;left:70px;top:1185px;max-width:940px;padding:12px 26px;border-radius:16px;font-weight:600;font-size:34px;line-height:1.3}
+.puce .katex{font-size:1.05em}
+.puce.or{background:rgba(246,196,69,.16);color:var(--or)}
+.puce.menthe{background:rgba(79,214,156,.15);color:var(--menthe)}
+.puce.corail{background:rgba(255,123,110,.16);color:var(--corail)}
+.puce.bleu{background:rgba(108,184,255,.15);color:var(--bleu)}
+
+/* sous-titres karaoké */
+.st{position:absolute;left:70px;right:70px;top:1300px;height:200px;display:flex;align-items:flex-start;justify-content:center;text-align:center}
+.st .bloc{position:absolute;left:0;right:0;font-weight:700;font-size:46px;line-height:1.3;letter-spacing:-.3px}
+.st .m{display:inline-block;margin:0 .13em;color:var(--blanc)}
+
+/* figures */
+.fig{position:relative}
+.fig svg{display:block;overflow:visible}
+.fig text{font-family:Poppins;font-weight:600}
+.carte{width:900px;padding:40px 46px;border-radius:30px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);font-size:44px;line-height:1.45;font-weight:500}
+.carte .katex{font-size:1.02em}
+.carte b{color:var(--or);font-weight:700}
+.duo{display:flex;gap:30px}
+.duo>div{width:430px;padding:30px 24px;border-radius:26px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);text-align:center;font-size:42px;line-height:1.6}
+.signes{border-collapse:collapse;font-size:46px}
+.signes td{border:2px solid rgba(255,255,255,.3);height:104px;text-align:center;min-width:120px;padding:0 10px}
+.signes td.ent{font-weight:700;width:150px}
+
+/* carte d'accroche */
+.accroche{position:absolute;inset:0}
+.accroche .logo{position:absolute;left:78px;top:250px}
+.accroche .kick{position:absolute;left:80px;top:440px;color:var(--or);font-weight:700;font-size:44px}
+.accroche h1{position:absolute;left:76px;right:70px;top:505px;font-weight:800;font-size:104px;line-height:1.05;letter-spacing:-3px}
+.accroche .mot{display:inline-block}
+.accroche .eq{position:absolute;left:0;right:0;top:930px;text-align:center;font-size:96px;color:var(--or)}
+
+/* fin */
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.fin .logo{margin-top:390px;font-size:64px;gap:26px}
+.fin .logo .ico{width:100px;height:100px;font-size:64px;border-radius:26px}
+.fin .slogan{margin-top:44px;font-size:46px;font-weight:600;text-align:center;line-height:1.35}
+.fin .pill{margin-top:44px;padding:20px 54px;border-radius:60px;background:var(--or);color:#13261f;font-weight:800;font-size:56px}
+.profil{position:relative;margin-top:96px;width:760px;padding:34px 40px;border-radius:34px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.14);display:flex;gap:30px;align-items:center}
+.profil .av{flex:none;width:120px;height:120px;border-radius:50%;background:#0f4434;border:3px solid var(--or);display:grid;place-items:center;color:var(--or);font-family:KaTeX_Main,serif;font-style:italic;font-size:70px}
+.profil .nom{font-weight:700;font-size:42px}
+.profil .bio{font-size:32px;color:rgba(255,255,255,.7);margin-top:4px}
+.profil .lien{margin-top:10px;font-size:36px;font-weight:700;color:var(--or);display:flex;align-items:center;gap:12px}
+.fin .dit{margin-top:56px;font-size:50px;font-weight:800;text-align:center;line-height:1.25}
+.fin .dit span{color:var(--or)}
+</style>
+</head>
+<body>
+<div id="v">
+  <div class="fond"></div>
+  <div class="grain"></div>
+</div>
+<script src="node_modules/katex/dist/katex.min.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

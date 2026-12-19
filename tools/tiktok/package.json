@@ -1,0 +1,14 @@
+{
+  "name": "videos-tiktok",
+  "version": "1.0.0",
+  "description": "Vidéos TikTok JolofMaths (voir README.md)",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "katex": "^0.16.47"
+  },
+  "private": true
+}
