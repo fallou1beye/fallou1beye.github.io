@@ -2,7 +2,7 @@
    « Scripts TikTok : équations du second degré ». Chaque temps (beat) est une phrase de
    la voix off ; ses actions (do) s'affichent au début de la phrase, ou au mot w. */
 
-const OUTRO = { s: "Le cours complet est gratuit sur Jolof Maths. Le lien est dans ma bio TikTok !" };
+const OUTRO = { s: "Le cours complet est gratuit sur JolofMaths. Le lien est dans ma bio TikTok !" };
 
 export const VIDEOS = [
   /* ===================== Cours 1/5 ===================== */

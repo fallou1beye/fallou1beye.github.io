@@ -202,7 +202,7 @@ function build(TL) {
 
   /* sous-titres */
   const st = el("div", "st"); V.appendChild(st);
-  for (const b of [TL.hook, ...TL.scenes.flatMap(s => s.beats)]) captions(st, b);
+  for (const b of [TL.hook, ...TL.scenes.flatMap(s => s.beats), TL.outro]) captions(st, b);
 
   buildOutro(TL.outro);
 }

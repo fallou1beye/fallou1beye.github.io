@@ -28,7 +28,7 @@ fs.mkdirSync(SORTIE, { recursive: true });
 /* ---------- texte affiché → texte prononcé ---------- */
 const speak = s => s
   .replace(/falloubeye\.com/g, "Fallou Bèye point com")
-  .replace(/Dakar–Thiès/g, "Dakar Thiès")
+  .replace(/JolofMaths/g, "Jolof Maths")
   .replace(/TikTok/g, "Tik Tok")
   .replace(/\b4ac\b/g, "4 a c")
   .replace(/(\d*)([a-zA-Z])²/g, (_, n, l) => `${n} ${l} au carré`)
