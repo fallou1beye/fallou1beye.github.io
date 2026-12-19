@@ -34,6 +34,7 @@ function show(e, t, kind = "rise", dur = 0.5) {
     fade: [{ opacity: 0 }, { opacity: 1 }],
     pop: [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }],
     left: [{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 1, transform: "none" }],
+    right: [{ opacity: 0, transform: "translateX(60px)" }, { opacity: 1, transform: "none" }],
     zoom: [{ opacity: 0, transform: "scale(.85)" }, { opacity: 1, transform: "none" }],
   };
   play(e, K[kind], t, dur);
@@ -146,11 +147,28 @@ const FIG = {
   },
 };
 
-/* ---------- soulignement façon pinceau ---------- */
+/* ---------- soulignement façon feutre : deux traits effilés, tracés l'un après l'autre ---------- */
+function stroke(x0, y0, x1, y1, bend, T) {
+  const P = u => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - bend * 4 * u * (1 - u); return [x, y]; };
+  const top = [], bot = [];
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40, [x, y] = P(u), [xa, ya] = P(Math.min(1, u + .01)), [xb, yb] = P(Math.max(0, u - .01));
+    let nx = -(ya - yb), ny = xa - xb; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
+    const h = T * (.45 + .55 * Math.pow(Math.sin(Math.PI * u), .35)) / 2;
+    top.push(`${(x + nx * h).toFixed(1)} ${(y + ny * h).toFixed(1)}`); bot.unshift(`${(x - nx * h).toFixed(1)} ${(y - ny * h).toFixed(1)}`);
+  }
+  return "M" + top.join(" L") + " L" + bot.join(" L") + " Z";
+}
 function brush(w, col = "#f6c445") {
-  const svg = sv("svg", { width: w, height: 34, viewBox: `0 0 ${w} 34` });
-  const p = sv("path", { d: `M4 14 C ${w * .3} 6, ${w * .6} 8, ${w - 6} 10 M${w * .18} 26 C ${w * .4} 20, ${w * .62} 21, ${w * .8} 22`, fill: "none", stroke: col, "stroke-width": 7, "stroke-linecap": "round" }, svg);
-  return [svg, p];
+  const svg = sv("svg", { width: w, height: 40, viewBox: `0 0 ${w} 40` });
+  const a = sv("path", { d: stroke(6, 13, w * .82, 9, 4, 11), fill: col }, svg);
+  const b = sv("path", { d: stroke(w * .28, 27, w - 5, 20, 3, 11), fill: col }, svg);
+  return [svg, [a, b]];
+}
+/* révèle les deux traits de gauche à droite */
+function brushIn([a, b], t) {
+  play(a, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], t, .38, { easing: "cubic-bezier(.5,0,.3,1)" });
+  play(b, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], t + .28, .38, { easing: "cubic-bezier(.5,0,.3,1)" });
 }
 
 /* ---------- construction ---------- */
@@ -167,7 +185,7 @@ function build(TL) {
   TL.hook.title.split(" ").forEach((w, i) => { const s = el("span", "mot", esc(w)); h1.appendChild(s); h1.appendChild(document.createTextNode(" ")); const wt = hw[Math.min(i, hw.length - 1)].t; show(s, Math.min(wt, 0.02 + i * 0.12), "rise", .4); });
   const yb = 505 + h1.offsetHeight + 4;
   if (TL.hook.math) { const eq = el("div", "eq", tex(TL.hook.math, true)); eq.style.top = Math.max(930, yb + 40) + "px"; ac.appendChild(eq); if (TL.hook.size) eq.style.fontSize = TL.hook.size + "px"; show(eq, Math.min(1.0, T_hookEnd * 0.4), "zoom", .7); }
-  const [bsv, bp] = brush(320); bsv.style.cssText = `position:absolute;left:76px;top:${yb}px`; ac.appendChild(bsv); draw(bp, 0.6, .7);
+  const [bsv, bp] = brush(320); bsv.style.cssText = `position:absolute;left:76px;top:${yb}px`; ac.appendChild(bsv); brushIn(bp, 0.6);
   show(ac.querySelector(".logo"), 0, "fade", .3); show(ac.querySelector(".kick"), 0, "fade", .3);
   hide(ac, T_hookEnd - 0.1, .4);
 
@@ -193,8 +211,8 @@ function buildScene(sc) {
   const S = el("div", "scene"); V.appendChild(S);
   show(S, sc.t0, "fade", .35); hide(S, sc.t1 - .15, .35);
   const ti = el("div", "titre", esc(sc.title)); S.appendChild(ti);
-  show(ti, sc.t0 + .05, "left", .5);
-  at(() => { const [b, p] = brush(Math.min(ti.offsetWidth * .62, 420)); ti.appendChild(b); draw(p, sc.t0 + .3, .6); });
+  show(ti, sc.t0 + .05, "right", .5);
+  at(() => { const [b, p] = brush(Math.max(150, Math.min(ti.offsetWidth * .63, 430))); ti.appendChild(b); brushIn(p, sc.t0 + .35); });
   const flux = el("div", "flux"); S.appendChild(flux);
   if (sc.top) flux.style.top = sc.top + "px";
   if (sc.gap != null) flux.style.gap = sc.gap + "px";
@@ -287,8 +305,8 @@ function buildOutro(o) {
   [logo, slogan, pill, prof, dit].forEach(e => F.appendChild(e));
   show(F, o.t0 - .1, "fade", .3);
   show(logo, o.t0, "pop", .6); show(slogan, o.t0 + .35, "rise", .5);
-  show(pill, w("falloubeye") - .1, "pop", .55);
-  const tb = Math.max(w("lien"), w("falloubeye") + .8) - .1;
+  show(pill, w("maths") - .1, "pop", .55);
+  const tb = Math.max(w("lien"), w("maths") + .8) - .1;
   show(prof, tb, "rise", .6); show(dit, w("bio") - .15, "rise", .5);
   /* flèche dessinée vers le lien de la bio */
   at(() => {
