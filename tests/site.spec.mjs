@@ -126,12 +126,13 @@ test("menu « Cours » : s'ouvre au survol de la souris sur ordinateur", async (
   await expect(menu).toBeHidden();
 });
 
-test("liens des réseaux : TikTok et LinkedIn seulement", async ({ page }) => {
+test("liens des réseaux : YouTube, TikTok et LinkedIn", async ({ page }) => {
   await page.goto("/");
   const social = page.locator(".social");
   await expect(social.getByRole("link", { name: /TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@jolofmaths");
   await expect(social.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/falloubeye");
-  await expect(social.getByRole("link", { name: /YouTube|Instagram/ })).toHaveCount(0);
+  await expect(social.getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/@jolofmaths");
+  await expect(social.getByRole("link", { name: /Instagram/ })).toHaveCount(0);
   // bouton « Email » : l'adresse est dans le lien, pas dans le texte
   await expect(social.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", /^mailto:\S+@\S+$/);
 });
