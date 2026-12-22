@@ -346,9 +346,17 @@ $$(".dd").forEach(dd => {
 
 /* ---------- Chiffres clés ---------- */
 let VCNT = 0;
+const chiffre = n => (+n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0");
 function updStats() {
   const m = { stDocs: STATIC_PDFS.length + LIVE.length + (window.COURSE_N || 0) + (SHOP ? SHOP.manuels.length : 0), stVids: VCNT };
-  for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = m[k]; }
+  /* encadré « En chiffres » de l'accueil : manuels, pages et chapitres d'après donnees/boutique.json (valeurs du HTML en attendant) */
+  if (SHOP && SHOP.manuels.length) {
+    const somme = k => SHOP.manuels.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+    m.stMan = SHOP.manuels.length;
+    if (somme("pages")) m.stPages = somme("pages");
+    if (somme("chapitres")) m.stChap = somme("chapitres");
+  }
+  for (const k in m) { const el = document.getElementById(k); if (!el) continue; el.dataset.n = m[k]; if (el.dataset.done) el.textContent = chiffre(m[k]); }
   const vc = document.getElementById("stVidsCard"); if (vc) vc.hidden = !VCNT;
 }
 updStats();

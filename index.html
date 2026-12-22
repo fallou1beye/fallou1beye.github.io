@@ -130,9 +130,9 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
 <div class="band" aria-hidden="true"><div><span>e<sup>iπ</sup> + 1 = 0</span><span>−Δ<sub>p</sub>u − Δ<sub>q</sub>u = f</span><span>∫<sub>Ω</sub> |∇u|<sup>p</sup> dx</span><span>a² + b² = c²</span><span>P² ≥ 4πA</span><span>δJ(u) = 0</span><span>lim u<sub>n</sub> = ℓ</span><span>e<sup>iπ</sup> + 1 = 0</span><span>−Δ<sub>p</sub>u − Δ<sub>q</sub>u = f</span><span>∫<sub>Ω</sub> |∇u|<sup>p</sup> dx</span><span>a² + b² = c²</span><span>P² ≥ 4πA</span><span>δJ(u) = 0</span><span>lim u<sub>n</sub> = ℓ</span></div></div>
 
 <ul class="stats" aria-label="En chiffres">
-  <li class="card"><strong data-n="7">7</strong><span>manuels</span></li>
-  <li class="card"><strong data-n="1566">1 566</strong><span>pages</span></li>
-  <li class="card"><strong data-n="116">116</strong><span>chapitres</span></li>
+  <li class="card"><strong id="stMan" data-n="11">11</strong><span>manuels</span></li>
+  <li class="card"><strong id="stPages" data-n="2675">2 675</strong><span>pages</span></li>
+  <li class="card"><strong id="stChap" data-n="172">172</strong><span>chapitres</span></li>
 </ul>
 
 <section id="boutique" class="sec" aria-labelledby="t-boutique">
@@ -174,7 +174,7 @@ try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.a
     <form class="card avis-form" id="avisForm" novalidate>
       <div class="champs-2">
         <label>Prénom<input type="text" name="nom" maxlength="40" required autocomplete="given-name"></label>
-        <label>Classe<select name="classe"><option value="">—</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S1</option><option>Tle S2</option><option>Parent</option><option>Professeur</option></select></label>
+        <label>Classe<select name="classe"><option value="">—</option><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>2nde S</option><option>1re S1</option><option>1re S2</option><option>Tle S1</option><option>Tle S2</option><option>L1</option><option>Parent</option><option>Professeur</option></select></label>
       </div>
       <fieldset class="etoiles"><legend>Note</legend><div class="etoiles-rang">
         <input type="radio" name="note" id="n5" value="5"><label for="n5" title="5 sur 5">★<span class="sr">5 sur 5</span></label>
