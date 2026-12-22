@@ -18,7 +18,7 @@ const lire = f => readFileSync(P(f), "utf8");
 const SITE = "https://" + lire("CNAME").trim().replace(/\/+$/, "");
 const AUJ = new Date().toISOString().slice(0, 10);
 const CLASSES = ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2", "L1"];
-/* Université : pas de « programme du Sénégal » ; le cours suit le programme de la classe (L1 : Analyse 1 et 2) */
+/* Université : pas de « programme du Sénégal » ; le cours suit le programme de la classe (L1 : Analyse, Algèbre) */
 const UNIV = c => /^[LM]\d$/.test(c);
 const programme = c => UNIV(c) ? "programme de première année d’université" : "programme du Sénégal";
 const PARTIE = { num: "activités numériques", geo: "activités géométriques" };
