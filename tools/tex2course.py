@@ -499,6 +499,9 @@ def nettoyer(html):
     html = re.sub(r"\\nobreak(?![a-zA-Z])\s*", "", html)                # idem (\\pv des livres : « ;\\nobreak »)
     html = re.sub(r"\\pv(?![a-zA-Z]{3})", r"\\,;\\, ", html)           # \pv = point-virgule des intervalles
     html = re.sub(r"\\adjustbox\{[^{}]*\}\{\$(.*?)\$\}", r"\1", html, flags=re.S)
+    # \text{: \textbf{forme}.} : MathJax n'interprète pas \textbf dans \text -> \text{: }\textbf{forme}\text{.}
+    html = re.sub(r"\\text\{([^{}]*)\\textbf\{([^{}]*)\}([^{}]*)\}",
+                  lambda m: (r"\text{%s}" % m.group(1) if m.group(1) else "") + r"\textbf{%s}" % m.group(2) + (r"\text{%s}" % m.group(3) if m.group(3) else ""), html)
     html = re.sub(r"\\textsuperscript\{([^{}]*)\}",
                   lambda m: "".join(EXPOSANTS.get(c, c) for c in m.group(1)), html)
     html = re.sub(r"(\S) –(?=[^\s\d])", r"\1 – ", html)            # « Série A –Je » → « Série A – Je »

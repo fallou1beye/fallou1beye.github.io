@@ -164,6 +164,8 @@ def optionnelles(sty):
 
 def commun(t, num):
     """Constructions du livre ramenées à celles que connaît tex2course.py."""
+    # saut de ligne suivi d'une parenthèse, \\(b-a) : se lirait comme \( (début de formule) sur le site
+    t = re.sub(r"(?<!\\)\\\\\(", r"\\\\ (", t)
     t = dollars(t)
     for nom, (defaut, corps) in OPTIONNELLES.items():
         t = re.sub(r"\\%s(?![a-zA-Z])(?:\[([^\]]*)\])?" % nom, lambda m: "{" + corps.replace("#1", m.group(1) or defaut) + "}", t)

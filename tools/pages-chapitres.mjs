@@ -46,6 +46,8 @@ const { COURSES, CORR } = global.window;
 const SHOP = JSON.parse(lire("donnees/boutique.json"));
 /* un manuel complet par classe (champ « prix » propre, sinon prix commun) */
 const manuel = c => (SHOP.manuels || []).find(m => m.classe === c);
+/* manuel d’un chapitre : celui de sa partie quand la classe en a plusieurs (L1 : Algèbre, Analyse), sinon celui de la classe */
+const manuelDe = (c, p) => (SHOP.manuels || []).find(m => m.classe === c && m.sujet && minus(m.sujet) === minus(intitule(c, p))) || manuel(c);
 /* tous les manuels en vente d’une classe (L1 : Analyse, Algèbre) */
 const manuelsEnVente = c => (SHOP.manuels || []).filter(m => m.classe === c && String(m.lien || "").startsWith("https://"));
 const prixManuel = m => Number(m.prix) > 0 ? Number(m.prix) : SHOP.prix_manuel;
@@ -140,7 +142,7 @@ for (const c of CLASSES) {
   let octets = 0; /* poids des pages de la classe, annoncé à côté du bouton « Lire hors connexion » */
 
   liste.forEach((x, i) => {
-    const prec = liste[i - 1], suiv = liste[i + 1], m = manuel(c);
+    const prec = liste[i - 1], suiv = liste[i + 1], m = manuelDe(c, x.partie);
     const libelle = x.annexe ? x.titre : `Chapitre ${x.n} : ${x.titre}`;
     /* titre le plus complet qui tient en 70 caractères (au-delà, Google le coupe) */
     const titre = (x.annexe

@@ -13,7 +13,9 @@ let total = 0;
 for (const c of readdirSync("cours").filter(d => !filtre || d === filtre)) {
   for (const f of readdirSync("cours/" + c).filter(x => x.endsWith(".html") && x !== "index.html")) {
     await page.goto(`http://localhost:4199/cours/${c}/${f}`);
-    await page.waitForFunction(() => window.MathJax && MathJax.startup && MathJax.startup.promise, null, { timeout: 30000 });
+    /* page sans MathJax chargé au bout de 30 s : on la signale et on passe à la suivante */
+    try { await page.waitForFunction(() => window.MathJax && MathJax.startup && MathJax.startup.promise, null, { timeout: 30000 }); }
+    catch { total++; console.log(`${c}/${f} : MathJax non chargé`); continue; }
     await page.evaluate(() => MathJax.startup.promise.then(() => MathJax.typesetPromise ? MathJax.typesetPromise() : null));
     const pb = await page.evaluate(() => {
       const out = [];
