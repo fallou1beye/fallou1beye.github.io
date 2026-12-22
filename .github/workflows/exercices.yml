@@ -1,0 +1,55 @@
+# Générateur d'exercices : onglet Actions → « Créer des exercices » → Run workflow.
+# Mode d'emploi : ADMIN.md, « Créer des exercices avec l'IA ».
+name: Créer des exercices
+on:
+  workflow_dispatch:
+    inputs:
+      classe:
+        description: Classe
+        type: choice
+        options: ["6e", "5e", "4e", "3e", "2nde S", "1re S1", "1re S2", "Tle S1", "Tle S2", "L1"]
+      chapitre:
+        description: "Chapitre, ex. : thalès (vide : voir la liste)"
+        type: string
+      nombre:
+        description: Nombre d'exercices
+        type: choice
+        default: "5"
+        options: ["1", "2", "3", "4", "5", "6", "8", "10"]
+      difficulte:
+        description: Difficulté
+        type: choice
+        default: moyen
+        options: [facile, moyen, difficile, examen]
+      consigne:
+        description: "Demande particulière (facultatif)"
+        type: string
+permissions:
+  contents: read
+jobs:
+  exercices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      # les réponses du formulaire passent par l'environnement, jamais dans le texte de la commande
+      - run: >-
+          node tools/generer-exercices.mjs --classe="$CLASSE" --chapitre="$CHAPITRE"
+          --nombre="$NOMBRE" --difficulte="$DIFFICULTE" --consigne="$CONSIGNE"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLASSE: ${{ inputs.classe }}
+          CHAPITRE: ${{ inputs.chapitre }}
+          NOMBRE: ${{ inputs.nombre }}
+          DIFFICULTE: ${{ inputs.difficulte }}
+          CONSIGNE: ${{ inputs.consigne }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exercices
+          path: exercices-ia/
+          if-no-files-found: ignore
+          retention-days: 30

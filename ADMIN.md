@@ -73,6 +73,29 @@ Colle l'adresse complète de ton profil, par exemple `https://www.youtube.com/@t
 
 > L'ancien espace d'ajout intégré au site ne fonctionne que si le site est ouvert dans Claude. Sur GitHub Pages, il reste masqué : c'est Pages CMS qui le remplace.
 
+## Créer des exercices avec l'IA
+
+L'IA (Claude) lit un chapitre du site, rédige des exercices nouveaux avec leur correction détaillée, puis refait les calculs une seconde fois et signale ce qui lui semble faux.
+
+**Une seule fois : la clé**
+
+1. Crée un compte sur [platform.claude.com](https://platform.claude.com), ajoute un peu de crédit et fixe une limite de dépense mensuelle. C'est un compte séparé de l'abonnement claude.ai.
+2. Crée une clé API et copie-la.
+3. Dans le dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**. Nom : `ANTHROPIC_API_KEY`. Colle la clé, puis enregistre.
+
+Ne colle jamais cette clé ailleurs (fichier du site, message, capture d'écran) : elle permet de dépenser ton crédit.
+
+**À chaque fois**
+
+1. Onglet **Actions** → **Créer des exercices** → **Run workflow**.
+2. Choisis la classe, écris le chapitre (un mot suffit, ex. `thalès` ; vide : la liste des chapitres s'affiche, sans rien dépenser), le nombre et la difficulté. « Demande particulière » est facultatif, ex. : `contexte : commerce au marché Sandaga`.
+3. Après quelques minutes, ouvre l'exécution : les exercices s'affichent en bas de la page, avec le coût estimé.
+4. Pour imprimer, télécharge **exercices** (rubrique « Artifacts ») : `exercices.html` pour les élèves, `corrige.html` pour toi, `serie.tex` pour LaTeX.
+
+- **Relis toujours** avant de distribuer, surtout les exercices marqués « À vérifier ». L'IA peut se tromper, même après son contrôle.
+- Rien n'est ajouté au site automatiquement.
+- **Le dépôt est public : les résultats aussi.** Un élève qui connaît le dépôt peut voir la page de l'exécution et ses corrigés. Pour un devoir surveillé, supprime l'exécution (« … » → « Delete workflow run ») après le téléchargement, ou lance l'outil sur ton ordinateur : `npm run exercices -- --classe 3e --chapitre thalès`.
+
 ## Valider les commentaires
 
 Les commentaires laissés en bas de la page d'accueil (section « Vos commentaires ») sont enregistrés dans le projet Supabase **jollofmaths**. Ils ne s'affichent qu'après ta validation :
