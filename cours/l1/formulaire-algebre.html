@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://ltgwicsetceyxxqeatkz.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formulaire, maths L1 (algèbre) – JolofMaths</title>
+<meta name="description" content="Cours de maths L1 (algèbre), programme de première année d’université : formulaire, avec exemples et exercices corrigés pas à pas.">
+<meta name="theme-color" content="#0a2a24">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Formulaire, maths L1 (algèbre) – JolofMaths">
+<meta property="og:description" content="Cours de maths L1 (algèbre), programme de première année d’université : formulaire, avec exemples et exercices corrigés pas à pas.">
+<meta property="og:url" content="https://falloubeye.com/cours/l1/formulaire-algebre.html">
+<meta property="og:image" content="https://falloubeye.com/images/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="JolofMaths">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://falloubeye.com/cours/l1/formulaire-algebre.html">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/app/icone-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="JolofMaths">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap"></noscript>
+<script>
+/* Thème choisi par l'utilisateur, appliqué avant l'affichage (sinon : préférence du système) */
+document.documentElement.classList.add("js");
+try{var m=localStorage.getItem("mode");if(m)document.documentElement.classList.add(m==="light"?"lt":"dk")}catch(e){}
+</script>
+<link rel="stylesheet" href="../../css/site.css">
+<script src="../../js/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Formulaire","headline":"Formulaire","description":"Cours de maths L1 (algèbre), programme de première année d’université : formulaire, avec exemples et exercices corrigés pas à pas.","url":"https://falloubeye.com/cours/l1/formulaire-algebre.html","inLanguage":"fr","learningResourceType":"Formulaire","educationalLevel":"L1","isAccessibleForFree":true,"teaches":"Formulaire","about":{"@type":"Thing","name":"Mathématiques"},"educationalAlignment":{"@type":"AlignmentObject","alignmentType":"educationalLevel","educationalFramework":"Programme de mathématiques de première année d’université","targetName":"L1"},"publisher":{"@type":"Organization","name":"JolofMaths","url":"https://falloubeye.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://falloubeye.com/"},{"@type":"ListItem","position":2,"name":"Cours de L1","item":"https://falloubeye.com/cours/l1/"},{"@type":"ListItem","position":3,"name":"Formulaire","item":"https://falloubeye.com/cours/l1/formulaire-algebre.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="bg" aria-hidden="true"><div class="fxs"></div>
+<svg viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false">
+<path class="w1" d="M0 130C220 40 380 260 640 250S1100 120 1440 230V400H0Z"/>
+<path class="w2" d="M0 230C260 150 430 340 720 320S1180 250 1440 330V400H0Z"/>
+<path class="w3 w1b" d="M0 175C240 90 400 300 680 290S1150 170 1440 270"/>
+</svg></div>
+<div class="prog" aria-hidden="true"></div>
+
+<div class="wrap" id="top">
+<header class="bar">
+  <a class="brand" href="../../index.html"><img src="../../images/logo/icone.svg" width="40" height="40" alt=""><span>Jolof<em>Maths</em></span></a>
+  <nav id="mainNav" aria-label="Navigation principale">
+    <ul>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="coursBtn" aria-expanded="false" aria-controls="coursMenu" data-target="#cours">Cours<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel" id="coursMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="../../cours.html?niveau=Collège" data-cyc-go="Collège">Collège</a>
+            <ul aria-label="Classes du collège"><li><a href="../../cours/6e/" data-cls="6e">6e</a></li><li><a href="../../cours/5e/" data-cls="5e">5e</a></li><li><a href="../../cours/4e/" data-cls="4e">4e</a></li><li><a href="../../cours/3e/" data-cls="3e">3e</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="../../cours.html?niveau=Lycée" data-cyc-go="Lycée">Lycée</a>
+            <ul aria-label="Classes du lycée"><li><a href="../../cours/2nde-s/" data-cls="2nde S">2nde&nbsp;S</a></li><li><a href="../../cours/1re-s1/" data-cls="1re S1">1re&nbsp;S1</a></li><li><a href="../../cours/1re-s2/" data-cls="1re S2">1re&nbsp;S2</a></li><li><a href="../../cours/tle-s1/" data-cls="Tle S1">Tle&nbsp;S1</a></li><li><a href="../../cours/tle-s2/" data-cls="Tle S2">Tle&nbsp;S2</a></li></ul>
+          </div>
+          <div class="ddcol">
+            <a class="ddlv" href="../../cours.html?niveau=Université" data-cyc-go="Université">Université</a>
+            <ul aria-label="Classes de l’université"><li><a href="../../cours/l1/" data-cls="L1">L1</a></li><li><a href="../../cours.html?classe=L2" data-cls="L2">L2</a></li><li><a href="../../cours.html?classe=L3" data-cls="L3">L3</a></li><li><a href="../../cours.html?classe=M1" data-cls="M1">M1</a></li><li><a href="../../cours.html?classe=M2" data-cls="M2">M2</a></li></ul>
+          </div>
+        </div>
+      </li>
+      <li class="dd">
+        <button type="button" class="ddbtn" id="manBtn" aria-expanded="false" aria-controls="manMenu" data-target="#manuels">Manuels PDF<span class="chev" aria-hidden="true"></span></button>
+        <div class="ddpanel dd1" id="manMenu">
+          <div class="ddcol">
+            <a class="ddlv" href="../../manuels.html" data-mcls="">Tous les manuels</a>
+            <p class="ddsub">Collège</p><ul aria-label="Manuels du collège"><li><a href="../../manuels.html?classe=6e" data-mcls="6e">6e</a></li><li><a href="../../manuels.html?classe=5e" data-mcls="5e">5e</a></li><li><a href="../../manuels.html?classe=4e" data-mcls="4e">4e</a></li><li><a href="../../manuels.html?classe=3e" data-mcls="3e">3e</a></li></ul>
+            <p class="ddsub">Lycée</p><ul aria-label="Manuels du lycée"><li><a href="../../manuels.html?classe=2nde+S" data-mcls="2nde S">2nde S</a></li><li><a href="../../manuels.html?classe=1re+S1" data-mcls="1re S1">1re S1</a></li><li><a href="../../manuels.html?classe=1re+S2" data-mcls="1re S2">1re S2</a></li><li><a href="../../manuels.html?classe=Tle+S1" data-mcls="Tle S1">Tle S1</a></li><li><a href="../../manuels.html?classe=Tle+S2" data-mcls="Tle S2">Tle S2</a></li></ul>
+            <p class="ddsub">Université</p><ul aria-label="Manuels de l’université"><li><a href="../../manuels.html?classe=L1" data-mcls="L1">L1</a></li></ul>
+          </div>
+        </div>
+      </li>
+      <li><a href="https://svbzomyw.mychariow.market/" target="_blank" rel="noopener">Boutique<span class="sr"> (nouvel onglet)</span></a></li>
+      <li><a href="../../index.html#avis">Avis</a></li>
+      <li><a class="cta" href="../../index.html#reseaux">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="bar-actions">
+    <button type="button" id="themeBtn" class="btn icon-btn" aria-label="Changer de thème"><span data-icon aria-hidden="true"></span></button>
+    <button type="button" id="menuBtn" class="btn icon-btn" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><span class="burger" aria-hidden="true"><span></span></span></button>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1">
+<article class="sec chapitre" aria-labelledby="t-chap">
+  <nav class="fil" aria-label="Fil d’Ariane"><a href="../../index.html">Accueil</a> · <a href="index.html">Cours de L1</a> · Algèbre</nav>
+  <h1 id="t-chap">Formulaire</h1>
+  <p class="intro">Maths L1, algèbre. Première année d’université.</p>
+  <div class="chbody">
+<h4 class="sec"><span class="sn">1</span> Logique et ensembles</h4><p>\[\begin{gathered}
+\neg(P\wedge Q)\equiv\neg P\vee\neg Q,\qquad \neg(P\vee Q)\equiv\neg P\wedge\neg Q,\\
+P\Rightarrow Q\equiv\neg P\vee Q\equiv\neg Q\Rightarrow\neg P,\qquad \neg(\forall x,\ P(x))\equiv\exists x,\ \neg P(x),\\
+\neg(\exists x,\ P(x))\equiv\forall x,\ \neg P(x),\qquad \overline{A\cup B}=\bar A\cap\bar B,\\
+\overline{A\cap B}=\bar A\cup\bar B,\qquad A\setminus B=A\cap\bar B,\\
+f(A\cup B)=f(A)\cup f(B),\\
+f^{-1}(C\cap D)=f^{-1}(C)\cap f^{-1}(D),\\
+f^{-1}(C\cup D)=f^{-1}(C)\cup f^{-1}(D).
+\end{gathered}\]</p><h4 class="sec"><span class="sn">2</span> Dénombrement</h4><p>\[\begin{gathered}
+\operatorname{Card}(A\cup B)=\operatorname{Card} A+\operatorname{Card} B-\operatorname{Card}(A\cap B),\\
+\operatorname{Card}(A\times B)=\operatorname{Card} A\cdot\operatorname{Card} B,\\
+\operatorname{Card}{\mathcal{P}}(E)=2^{\operatorname{Card} E},\qquad A_n^p=\frac{n!}{(n-p)!},\\
+\binom np=\frac{n!}{p!\,(n-p)!},\qquad \binom np=\binom n{n-p},\\
+\binom np+\binom n{p+1}=\binom{n+1}{p+1},\\
+(a+b)^n=\sum_{k=0}^n\binom nka^kb^{n-k}\quad\text{(si \(ab=ba\))},\\
+\sum_{k=0}^n\binom nk=2^n.
+\end{gathered}\]</p><h4 class="sec"><span class="sn">3</span> Relations et structures</h4><ul><li>Équivalence : réflexive, symétrique, transitive ; les classes forment une partition. Ordre : réflexive, antisymétrique, transitive.</li><li>Sous-groupe : \(e\in H\) et \(\forall x,y\in H\), \(xy^{-1}\in H\). Morphisme : \(f(xy)=f(x)f(y)\) ; \(f\) injectif \(\iff\operatorname{Ker} f=\{e\}\).</li><li>Lagrange : dans un groupe fini, l’ordre d’un sous-groupe (et d’un élément) divise l’ordre du groupe.</li><li>\({{\mathbb{Z}}/n{\mathbb{Z}}}\) est un corps \(\iff n\) est premier ; \({\overline{a}}\) est inversible dans \({{\mathbb{Z}}/n{\mathbb{Z}}}\iff\operatorname{pgcd}(a,n)=1\).</li></ul><h4 class="sec"><span class="sn">4</span> Arithmétique</h4><p>\[\begin{gathered}
+a=bq+r,\quad0\leqslant r&lt;{\left\lvert b\right\rvert};\qquad \operatorname{pgcd}(a,b)=\operatorname{pgcd}(b,r);\\
+\operatorname{pgcd}(a,b)\,\operatorname{ppcm}(a,b)={\left\lvert ab\right\rvert},\\
+\text{Bézout : }\operatorname{pgcd}(a,b)=1\iff\exists(u,v)\in{\mathbb{Z}}^2,\ au+bv=1;\\
+\text{Gauss : }a\mid bc\ \text{et}\ \operatorname{pgcd}(a,b)=1\Rightarrow a\mid c,\\
+\text{Fermat : }p\ \text{premier},\ p\nmid a\Rightarrow a^{p-1}\equiv1\ [p].
+\end{gathered}\]</p><h4 class="sec"><span class="sn">5</span> Nombres complexes</h4><p>\[\begin{gathered}
+{\left\lvert zw\right\rvert}={\left\lvert z\right\rvert}{\left\lvert w\right\rvert},\qquad {\left\lvert z+w\right\rvert}\leqslant{\left\lvert z\right\rvert}+{\left\lvert w\right\rvert},\\
+z\bar z={\left\lvert z\right\rvert}^2,\qquad e^{i\theta}=\cos\theta+i\sin\theta,\\
+(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta,\qquad \cos\theta=\frac{e^{i\theta}+e^{-i\theta}}2,\\
+\sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i},\qquad z^n=1\iff z=e^{2ik\pi/n},\ 0\leqslant k\leqslant n-1;\\
+\sum_{k=0}^{n-1}e^{2ik\pi/n}=0\quad(n\geqslant2),\\
+az^2+bz+c=0,\ \Delta=b^2-4ac=\delta^2:\quad z=\frac{-b\pm\delta}{2a};\\
+z_1+z_2=-\frac ba,\quad z_1z_2=\frac ca.
+\end{gathered}\]</p><h4 class="sec"><span class="sn">6</span> Polynômes</h4><ul><li>\(\deg(PQ)=\deg P+\deg Q\) ; division euclidienne \(A=BQ+R\) avec \(\deg R&lt;\deg B\).</li><li>\(a\) racine de \(P\iff(X-a)\mid P\) ; \(a\) racine d’ordre \(m\iff P(a)=P'(a)=\cdots=P^{(m-1)}(a)=0\neq P^{(m)}(a)\).</li><li>Un polynôme non nul de degré \(n\) a au plus \(n\) racines. Sur \({\mathbb{C}}\), il est scindé (d’Alembert-Gauss) ; sur \({\mathbb{R}}\), les irréductibles sont les \(aX+b\) et les \(aX^2+bX+c\) avec \(b^2-4ac&lt;0\).</li><li>Relations coefficients-racines : \(\sum x_i=-\frac{a_{n-1}}{a_n}\), \(\prod x_i=(-1)^n\frac{a_0}{a_n}\).</li></ul><h4 class="sec"><span class="sn">7</span> Espaces vectoriels et applications linéaires</h4><p>\[\begin{gathered}
+\dim(F+G)=\dim F+\dim G-\dim(F\cap G),\\
+E=F\oplus G\iff F\cap G=\{0\}\ \text{et}\ \dim F+\dim G=\dim E,\\
+\dim E=\dim\operatorname{Ker} f+\operatorname{rg} f\quad\text{(théorème du rang)},\\
+\dim{\mathcal{L}}(E,F)=\dim E\cdot\dim F,\\
+p^2=p\iff p\ \text{projecteur, et alors}\ E=\operatorname{Ker} p\oplus\Im p;\\
+s^2=\operatorname{id}\iff s\ \text{symétrie},\ s=2p-\operatorname{id}.
+\end{gathered}\]</p><h4 class="sec"><span class="sn">8</span> Matrices</h4><p>\[\begin{gathered}
+(AB)_{ij}=\sum_ka_{ik}b_{kj},\qquad {{\vphantom{(AB)}}^{t}\!(AB)}={{\vphantom{B}}^{t}\!B}\,{{\vphantom{A}}^{t}\!A},\\
+(AB)^{-1}=B^{-1}A^{-1},\qquad \operatorname{tr}(AB)=\operatorname{tr}(BA),\\
+Y=AX,\qquad {\mathcal{M}}(v\circ u)={\mathcal{M}}(v){\mathcal{M}}(u),\\
+X=PX',\qquad A'=P^{-1}AP,\\
+\begin{pmatrix}a&amp;b\\
+c&amp;d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&amp;-b\\
+-c&amp;a\end{pmatrix},\qquad A^{-1}=\frac1{\det A}\,{{\vphantom{(\operatorname{com} A)}}^{t}\!(\operatorname{com} A)}.
+\end{gathered}\]</p><h4 class="sec"><span class="sn">9</span> Déterminants</h4><p>\[\begin{gathered}
+\begin{vmatrix}a&amp;b\\c&amp;d\end{vmatrix}=ad-bc,\\
+\det{{\vphantom{A}}^{t}\!A}=\det A,\qquad \det(AB)=\det A\det B,\\
+\det(\lambda A)=\lambda^n\det A,\qquad \det A=\sum_{i=1}^n(-1)^{i+j}a_{ij}\Delta_{ij},\\
+A\in\operatorname{GL}_n({\mathbb{K}})\iff\det A\neq0,\qquad x_j=\frac{\det A_j}{\det A}\quad\text{(Cramer)},\\
+\begin{vmatrix}1&amp;1&amp;1\\a&amp;b&amp;c\\a^2&amp;b^2&amp;c^2\end{vmatrix}=(b-a)(c-a)(c-b).
+\end{gathered}\]</p>
+  </div>
+  <aside class="card chap-manuel" aria-label="Manuel PDF">
+  <div><strong>Le cours d’Analyse de L1 en PDF</strong><p class="meta">Le manuel complet d’Analyse, L1 : 240 pages, avec les corrigés détaillés de tous les exercices.</p></div>
+  <span class="price">3 000 F</span>
+  <a class="btn btn-primary" href="https://svbzomyw.mychariow.market/prd_3gldb4a7" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
+</aside>
+  <nav class="chap-suite" aria-label="Chapitres voisins">
+    <a class="btn btn-ghost" href="determinants.html" rel="prev"><span class="sr">Précédent : </span>Déterminants</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+<footer>
+<p class="footer-cours">Cours gratuits : <a href="../../cours/6e/">6e</a> · <a href="../../cours/5e/">5e</a> · <a href="../../cours/4e/">4e</a> · <a href="../../cours/3e/">3e</a> · <a href="../../cours/2nde-s/">2nde S</a> · <a href="../../cours/1re-s1/">1re S1</a> · <a href="../../cours/1re-s2/">1re S2</a> · <a href="../../cours/tle-s1/">Tle S1</a> · <a href="../../cours/tle-s2/">Tle S2</a> · <a href="../../cours/l1/">L1</a></p>
+<p class="footer-app"><a href="/#application">Installer l’application JolofMaths</a></p>
+<p>© 2026 JolofMaths. Cours en ligne en accès libre.</p>
+</footer>
+</div>
+<button type="button" class="top" aria-label="Revenir en haut">↑</button>
+</body>
+</html>

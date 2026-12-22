@@ -93,7 +93,7 @@ for (const c of CLASSES) {
   const vus = new Set();
   pages.filter(x => x.classe === c).forEach(x => {
     let f = slug(x.titre); if (x.annexe && PARTIE_COURT[x.partie]) f += "-" + slug(PARTIE_COURT[x.partie]);
-    while (vus.has(f)) f += "-" + x.partie;
+    while (vus.has(f)) f += "-" + slug(court(c, x.partie)); /* L1 : formulaire.html (Analyse), formulaire-algebre.html */
     vus.add(f); x.fichier = f + ".html";
   });
 }

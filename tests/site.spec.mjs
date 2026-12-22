@@ -326,16 +326,22 @@ test("3e géométrie : 7 chapitres, figures décrites, maths rendues et manuel e
   await expect(page.locator(".chap-manuel")).toContainText("Le manuel complet de maths 3e");
 });
 
-test("L1 : Analyse en ligne, Algèbre annoncée « Bientôt disponible »", async ({ page }) => {
+test("L1 : Analyse et Algèbre en ligne, chacune avec son formulaire", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/cours.html?classe=L1");
   await expect(page).toHaveURL(/\/cours\/l1\/$/);
   await expect(page.locator(".classe-partie h2")).toHaveText(["Analyse", "Algèbre"]);
   await expect(page.locator("#t-ana + .classe-chap li")).toHaveCount(9); // 8 chapitres et le formulaire
-  await expect(page.locator(".classe-partie.soon")).toContainText("Bientôt disponible");
+  await expect(page.locator("#t-alg + .classe-chap li")).toHaveCount(14); // 13 chapitres et le formulaire
+  await expect(page.locator(".classe-partie.soon")).toHaveCount(0);
+  await expect(page.locator("#t-alg + .classe-chap li").last().locator("a")).toHaveAttribute("href", "formulaire-algebre.html");
   await page.goto("/cours/l1/derivabilite.html");
   await expect(page.locator(".cb-exo")).toHaveCount(20);
   await expect(page.locator("details.corr-one")).toHaveCount(20);
+  await page.goto("/cours/l1/matrices.html");
+  await expect(page.locator(".cb-exo")).toHaveCount(14);
+  await expect(page.locator("details.corr-one")).toHaveCount(14);
+  await expect(page.locator(".chbody mjx-container").first()).toBeVisible({ timeout: 20_000 });
   expect(errors).toEqual([]);
 });
 

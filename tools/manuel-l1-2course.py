@@ -1,13 +1,13 @@
-"""Met en ligne le manuel d'analyse de L1 (Analyse 1 et Analyse 2) avec tools/tex2course.py.
+"""Met en ligne les manuels de L1 (Analyse, Algèbre) avec tools/tex2course.py.
 
 Usage :
-    python -I tools/manuel-l1-2course.py <dossier_du_livre>
+    python -I tools/manuel-l1-2course.py <dossier_livre_analyse> [<dossier_livre_algebre>]
 
-Le livre (main.tex, univ.sty, ch01-reels.tex … ch08-equadiff.tex, formulaire.tex et les .aux d'une compilation)
+Chaque livre (main.tex, univ.sty, ch01-….tex, ch02-….tex …, formulaire.tex et les .aux d'une compilation)
 n'a pas le format des manuels du lycée : environnements exo / corr avec étiquettes, $…$, théorèmes numérotés…
 On en fait une copie temporaire au format attendu par tex2course.py (n1.tex…, k1.tex…, annexes.tex), puis :
   - partie « ana » (Analyse) : les 8 chapitres et le formulaire ;
-  - partie « alg » (Algèbre) : vide, annoncée « bientôt disponible » sur la page de la classe.
+  - partie « alg » (Algèbre) : les 13 chapitres et le formulaire, ou « bientôt disponible » sans second dossier.
 Les numéros (exercices, théorèmes, renvois \\ref) sont ceux du manuel PDF, lus dans les fichiers .aux.
 """
 import glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -150,12 +150,37 @@ def chapitre(src, n, num):
     return cours, corr
 
 
+# macros du livre à argument facultatif, \newcommand{\Zn}[1][n]{\Z/#1\Z} : tex2course.py ne les connaît pas,
+# on les développe ici (\Zn -> \Z/n\Z, \Zn[p] -> \Z/p\Z)
+OPTIONNELLES = {}
+
+
+def optionnelles(sty):
+    OPTIONNELLES.clear()
+    for m in re.finditer(r"\\newcommand\{\\([a-zA-Z]+)\}\[1\]\[([^\]]*)\]\{", sty):
+        corps, _ = groupe(sty, m.end() - 1)
+        OPTIONNELLES[m.group(1)] = (m.group(2), corps)
+
+
 def commun(t, num):
     """Constructions du livre ramenées à celles que connaît tex2course.py."""
     t = dollars(t)
+    for nom, (defaut, corps) in OPTIONNELLES.items():
+        t = re.sub(r"\\%s(?![a-zA-Z])(?:\[([^\]]*)\])?" % nom, lambda m: "{" + corps.replace("#1", m.group(1) or defaut) + "}", t)
     # réglages d'espacement d'une formule (formulaire) : sans objet en ligne
     t = re.sub(r"\{\\setlength\{\\arraycolsep\}\{[^}]*\}(?:\\(?:thick|med)muskip=\d+mu)*(\\begin\{align\*\}.*?\\end\{align\*\})\}", r"\1", t, flags=re.S)
     t = re.sub(r"\\begin\{figure\}(\[[^\]]*\])?", r"\\begin{center}", t).replace("\\end{figure}", "\\end{center}")
+    # listes en ligne \begin{enumerate*}[label=(\alph*)] : (a) … (b) … sur une même ligne
+    def en_ligne(m):
+        style = m.group(1) or "alph"
+        items = [x.strip() for x in re.split(r"\\item(?![a-zA-Z])", m.group(2))[1:]]
+        lab = (lambda k: "abcdefghij"[k]) if style == "alph" else (lambda k: ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"][k])
+        return "\\quad ".join("\\textbf{(%s)}~%s" % (lab(k), x) for k, x in enumerate(items))
+    t = re.sub(r"\\begin\{enumerate\*\}(?:\[label=\(\\(alph|roman)\*\)\])?(.*?)\\end\{enumerate\*\}", en_ligne, t, flags=re.S)
+    t = re.sub(r"\\begin\{multline\*\}(.*?)\\end\{multline\*\}", lambda m: "\\[\\begin{gathered}" + m.group(1) + "\\end{gathered}\\]", t, flags=re.S)
+    t = re.sub(r"\\textsc\{([^{}]*)\}", lambda m: m.group(1).upper(), t)
+    t = re.sub(r"\\textsf\{([^{}]*)\}", r"\1", t)
+    t = re.sub(r"\\(newpage|clearpage)(?![a-zA-Z])", "", t)
     t = re.sub(r"\\begin\{gather\*\}(.*?)\\end\{gather\*\}", lambda m: "\\[\\begin{gathered}" + m.group(1) + "\\end{gathered}\\]", t, flags=re.S)
     # numérotation du livre : 1) 2)… au premier niveau, a) b)… au second (listes etapes et questions du site)
     t = re.sub(r"\\begin\{enumerate\}\[label=\\alph\*\)\]", r"\\begin{questions}", t)
@@ -198,17 +223,18 @@ PREAMBULE = r"""\usepackage{amsmath,amssymb}
 """
 
 
-def main():
-    livre = sys.argv[1]
+def convertir(livre, part, titre):
+    """Convertit un livre dans la partie `part` de courses/L1.js (les autres parties sont gardées)."""
     num = etiquettes(livre)
     sty = lire(os.path.join(livre, "univ.sty"))
+    optionnelles(sty)
     pre = PREAMBULE + "\n".join(re.findall(r"\\definecolor\{\w+\}\{HTML\}\{\w+\}", sty)) + "\n"
     notations = sty[sty.index("% Notations") if "% Notations" in sty else sty.index("\\newcommand{\\R}"):]
     notations = "\n".join(l for l in notations.splitlines()
                           if re.match(r"\\(newcommand|renewcommand\{\\(leq|geq|le|ge)\}|DeclareMathOperator)", l))
     pre += notations.replace("\\let\\th\\relax", "") + "\n"
     main_tex = lire(os.path.join(livre, "main.tex"))
-    chaps = re.findall(r"\\include\{(ch0\d-[\w-]+)\}", main_tex)
+    chaps = re.findall(r"\\include\{(ch\d\d-[\w-]+)\}", main_tex)
     tmp = tempfile.mkdtemp(prefix="manuel-l1-")
     try:
         for n, f in enumerate(chaps, 1):
@@ -222,24 +248,32 @@ def main():
         form = re.sub(r"\}\s*$", "", form)
         ecrire(os.path.join(tmp, "annexes.tex"), "\\annexe{Formulaire}{Annexe}\n" + commun(form, num))
         ecrire(os.path.join(tmp, "main.tex"), pre + "\\begin{document}\n" + "".join("\\input{n%d}\n" % n for n in range(1, len(chaps) + 1)) + "\\end{document}\n")
-        js = os.path.join(ROOT, "courses", CLASSE + ".js")
-        if os.path.exists(js):
-            os.remove(js)
         extra = []
         fa = os.path.join(ICI, "alts", CLASSE + ".json")
         if os.path.exists(fa):
-            ecrire(os.path.join(tmp, "alts.json"), json.dumps(json.loads(lire(fa)).get("ana", {}), ensure_ascii=False))
+            ecrire(os.path.join(tmp, "alts.json"), json.dumps(json.loads(lire(fa)).get(part, {}), ensure_ascii=False))
             extra = ["--alts", os.path.join(tmp, "alts.json")]
-        r = subprocess.run([sys.executable, "-I", os.path.join(ICI, "tex2course.py"), tmp, CLASSE, "ana",
-                            "--num-fichier", "--titre-partie", "Analyse", "--detailles"] + extra, cwd=ROOT)
+        r = subprocess.run([sys.executable, "-I", os.path.join(ICI, "tex2course.py"), tmp, CLASSE, part,
+                            "--num-fichier", "--titre-partie", titre, "--detailles"] + extra, cwd=ROOT)
         if r.returncode:
-            sys.exit("échec de la conversion")
+            sys.exit("échec de la conversion : " + titre)
     finally:
         if "--garder" in sys.argv:
             print("copie gardée :", tmp)
         else:
             shutil.rmtree(tmp, ignore_errors=True)
-    # Algèbre : partie annoncée, pas encore en ligne
+
+
+def main():
+    livres = [a for a in sys.argv[1:] if not a.startswith("--")]
+    js = os.path.join(ROOT, "courses", CLASSE + ".js")
+    if os.path.exists(js):
+        os.remove(js)
+    convertir(livres[0], "ana", "Analyse")
+    if len(livres) > 1:
+        convertir(livres[1], "alg", "Algèbre")
+        return
+    # sans le livre d'algèbre : partie annoncée, pas encore en ligne
     s = lire(js)
     data = json.loads(s[s.index("]=") + 2:len(s.rstrip().rstrip(";"))])
     data["alg"] = {"chapters": [], "titre": "Algèbre", "bientot": True}
