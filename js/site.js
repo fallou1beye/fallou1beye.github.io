@@ -177,7 +177,7 @@ function renderShop() {
   g.innerHTML = classes.map(c => {
     const L = SHOP.manuels.filter(m => m.classe === c);
     return `<article class="card shop" id="m-${esc(c.replace(/\s+/g, "-"))}"><h3>Classe de ${esc(c)}</h3><ul class="shop-list docs">`
-      + L.map(m => { const P = PARTS[m.partie || "complet"]; return `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(P ? P[0].toUpperCase() + P.slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(mPrix(m))}</b>${orderLink(mTitle(m), mPrix(m), "btn", m.lien)}</span></li>`; }).join("")
+      + L.map(m => { const P = PARTS[m.partie || "complet"]; return `<li>${coverImg(m, "cover", "Page de garde : " + mTitle(m))}<span><strong>${esc(m.sujet ? m.sujet + ", le manuel complet" : P ? P[0].toUpperCase() + P.slice(1) : mTitle(m))}</strong><span class="meta">${esc(mMeta(m))}</span></span><span class="shop-buy"><b>${fcfa(mPrix(m))}</b>${orderLink(mTitle(m), mPrix(m), "btn", m.lien)}</span></li>`; }).join("")
       + `</ul>` + (L.length > 1 && SHOP.prix_pack_classe ? `<div class="shop-pack"><span>Les ${L.length} manuels de ${esc(c)} : <b>${fcfa(SHOP.prix_pack_classe)}</b></span>${orderLink("pack " + c + " (" + L.length + " manuels)", SHOP.prix_pack_classe, "", packLink(c))}</div>` : "") + `</article>`;
   }).join("")
     + (() => {

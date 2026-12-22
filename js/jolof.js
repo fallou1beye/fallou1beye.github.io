@@ -22,7 +22,7 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
 
   const fiche = () => {
     const m = MAN[etat.c] || {};
-    $("#livreTitre").textContent = `Maths ${etat.c}, le manuel complet`;
+    $("#livreTitre").textContent = `Maths ${etat.c}${m.sujet ? " – " + m.sujet : ""}, le manuel complet`;
     $("#livrePages").textContent = m.pages ? m.pages + " pages" : "";
     $(".livre-prix").textContent = F(m.prix || prix);
     const a = $("#livreAchat");
@@ -33,7 +33,7 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
   fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     if (+d.prix_manuel) prix = +d.prix_manuel;
-    (d.manuels || []).forEach(m => { if (m && m.classe) MAN[m.classe] = { pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
+    (d.manuels || []).forEach(m => { if (m && m.classe) MAN[m.classe] = { sujet: typeof m.sujet === "string" ? m.sujet : "", pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
     fiche(); livre && livre.maj();
   }).catch(() => {});
 

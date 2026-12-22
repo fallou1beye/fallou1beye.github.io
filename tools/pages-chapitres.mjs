@@ -151,7 +151,7 @@ for (const c of CLASSES) {
     const chemin = `cours/${dossier(c)}/${x.fichier}`;
     const achat = m && String(m.lien || "").startsWith("https://")
       ? `<aside class="card chap-manuel" aria-label="Manuel PDF">
-  <div><strong>Tout le programme de ${esc(c)} en PDF</strong><p class="meta">Le manuel complet de maths ${esc(c)}${m.pages ? ` : ${m.pages} pages` : ""}, avec les corrigés détaillés de tous les exercices.</p></div>
+  <div><strong>${m.sujet ? `Le cours d’${esc(m.sujet)} de ${esc(c)} en PDF` : `Tout le programme de ${esc(c)} en PDF`}</strong><p class="meta">${m.sujet ? `Le manuel complet d’${esc(m.sujet)}, ${esc(c)}` : `Le manuel complet de maths ${esc(c)}`}${m.pages ? ` : ${m.pages} pages` : ""}, avec les corrigés détaillés de tous les exercices.</p></div>
   <span class="price">${prix(prixManuel(m))}</span>
   <a class="btn btn-primary" href="${esc(m.lien)}" target="_blank" rel="noopener">Acheter le manuel<span class="sr"> (nouvel onglet)</span></a>
 </aside>` : "";
@@ -195,7 +195,7 @@ ${x.html}
   };
   const mc = manuel(c);
   const achatClasse = mc && String(mc.lien || "").startsWith("https://")
-    ? `<p class="meta classe-manuel">Le manuel complet de ${esc(c)} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>` : "";
+    ? `<p class="meta classe-manuel">${mc.sujet ? `Le manuel d’${esc(mc.sujet)} de ${esc(c)}` : `Le manuel complet de ${esc(c)}`} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>` : "";
   const n = liste.filter(x => !x.annexe).length;
   const pleines = parties(c).filter(p => liste.some(x => x.partie === p));
   const aVenir = bientot(c);
