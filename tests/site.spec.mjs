@@ -545,7 +545,7 @@ test("page Manuels : chaque manuel est présenté par sa page de garde", async (
   const errors = watch(page);
   await page.goto("/manuels.html");
   const covers = page.locator("#shopGrid img.cover");
-  await expect(covers).toHaveCount(10);
+  await expect(covers).toHaveCount(11);
   await expect(page.locator("#m-6e img.cover").first()).toHaveAttribute("alt", "Page de garde : Maths 6e – le manuel complet");
   for (const i of await covers.all()) {
     await i.scrollIntoViewIfNeeded();

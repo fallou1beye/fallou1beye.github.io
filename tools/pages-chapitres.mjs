@@ -46,6 +46,8 @@ const { COURSES, CORR } = global.window;
 const SHOP = JSON.parse(lire("donnees/boutique.json"));
 /* un manuel complet par classe (champ « prix » propre, sinon prix commun) */
 const manuel = c => (SHOP.manuels || []).find(m => m.classe === c);
+/* tous les manuels en vente d’une classe (L1 : Analyse, Algèbre) */
+const manuelsEnVente = c => (SHOP.manuels || []).filter(m => m.classe === c && String(m.lien || "").startsWith("https://"));
 const prixManuel = m => Number(m.prix) > 0 ? Number(m.prix) : SHOP.prix_manuel;
 const prix = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, "\u00a0") + " F";
 
@@ -193,16 +195,15 @@ ${x.html}
     <ol class="classe-chap"${!tous && l[0].n > 1 ? ` start="${l[0].n}"` : ""}>${l.map(x => `<li${x.annexe ? ' class="annexe"' : ""}><a href="${x.fichier}">${esc(x.titre)}</a></li>`).join("")}</ol>
   </section>`;
   };
-  const mc = manuel(c);
-  const achatClasse = mc && String(mc.lien || "").startsWith("https://")
-    ? `<p class="meta classe-manuel">${mc.sujet ? `Le manuel d’${esc(mc.sujet)} de ${esc(c)}` : `Le manuel complet de ${esc(c)}`} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>` : "";
+  const achatClasse = manuelsEnVente(c).map(mc => `<p class="meta classe-manuel">${mc.sujet ? `Le manuel d’${esc(mc.sujet)} de ${esc(c)}` : `Le manuel complet de ${esc(c)}`} en PDF${mc.pages ? ` (${mc.pages} pages)` : ""} : <a href="${esc(mc.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mc))}<span class="sr"> (nouvel onglet)</span></a></p>`).join("");
   const n = liste.filter(x => !x.annexe).length;
   const pleines = parties(c).filter(p => liste.some(x => x.partie === p));
   const aVenir = bientot(c);
   const Maj = p => intitule(c, p).charAt(0).toUpperCase() + intitule(c, p).slice(1);
   const blocAVenir = p => `<section class="card classe-partie soon" aria-labelledby="t-${p}">
     <h2 id="t-${p}">${esc(Maj(p))}</h2>
-    <p>Bientôt disponible : le cours d’${esc(minus(intitule(c, p)))} de ${esc(c)} n’est pas encore en ligne.</p>
+    <p>Bientôt disponible : le cours d’${esc(minus(intitule(c, p)))} de ${esc(c)} n’est pas encore en ligne.</p>${(mp => mp ? `
+    <p class="meta classe-manuel">Le manuel PDF d’${esc(mp.sujet)} est déjà disponible${mp.pages ? ` (${mp.pages} pages)` : ""} : <a href="${esc(mp.lien)}" target="_blank" rel="noopener">acheter pour ${prix(prixManuel(mp))}<span class="sr"> (nouvel onglet)</span></a></p>` : "")(manuelsEnVente(c).find(m => m.sujet && minus(m.sujet) === minus(intitule(c, p))))}
   </section>`;
   const chemin = `cours/${dossier(c)}/`;
   const noms = parties(c).filter(p => liste.some(x => x.partie === p && !x.annexe)).map(p => minus(intitule(c, p)));

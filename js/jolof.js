@@ -33,7 +33,7 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
   fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     if (+d.prix_manuel) prix = +d.prix_manuel;
-    (d.manuels || []).forEach(m => { if (m && m.classe) MAN[m.classe] = { sujet: typeof m.sujet === "string" ? m.sujet : "", pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
+    (d.manuels || []).forEach(m => { if (m && m.classe && !MAN[m.classe]) MAN[m.classe] = { sujet: typeof m.sujet === "string" ? m.sujet : "", pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
     fiche(); livre && livre.maj();
   }).catch(() => {});
 
