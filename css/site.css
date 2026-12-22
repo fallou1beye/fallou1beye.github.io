@@ -438,6 +438,9 @@ footer p{margin:0 auto;max-width:60ch}
 .livre-choix{display:grid;gap:var(--s-3)}
 .livre-classes{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .livre-classes .chip{min-height:44px;min-width:44px;padding:.35rem .95rem}
+.livre-sujets{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.livre-sujets[hidden]{display:none}
+.livre-sujets .chip{min-height:44px;padding:.35rem .95rem}
 .livre-fiche{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4)}
 .livre-fiche p{margin:0;flex:1 1 12rem;line-height:1.35}
 .livre-fiche strong{display:block;color:var(--heading)}

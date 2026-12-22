@@ -9,40 +9,67 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 const COULEUR = { "6e": "#11795f", "5e": "#b5441c", "4e": "#6a2c86", "3e": "#1f3f78", "2nde S": "#8c1d3c", "1re S1": "#1e5631", "1re S2": "#8a6500", "Tle S1": "#3a2c6e", "Tle S2": "#8c3a10", "L1": "#16263a" };
 const slug = c => c.toLowerCase().replace(/\s+/g, "-");
-/* un manuel complet par classe */
+/* couverture du manuel complet de la classe (champ « couverture » de boutique.json pour un autre manuel) */
 const couverture = c => `images/couvertures/maths-${slug(c)}-complet.webp`;
+/* couleur propre à un manuel quand une classe en a plusieurs (L1 : Analyse, Algèbre) */
+const COULEUR_SUJET = { "Algèbre": "#0d4f57" };
+const imageSure = u => /^[\w\/.-]+\.(webp|png|jpe?g)$/i.test(u) && !u.includes("..") ? u.replace(/^\//, "") : "";
 const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
 
 /* ================= Livre 3D ================= */
 (() => {
   const scene = $("#scene3d"); if (!scene) return;
-  const etat = { c: "3e" };
-  let MAN = {}; /* "3e" -> { pages, prix, lien } */
-  let prix = 2500, livre = null;
+  const etat = { c: "3e", i: 0 };
+  let MAN = {}; /* "L1" -> [{ sujet, pages, prix, lien, couv, couleur }, …] */
+  let prix = 2500, livre = null, choixFait = false;
+  const cur = () => (MAN[etat.c] || [])[etat.i] || {};
+  const couvDe = () => cur().couv || couverture(etat.c);
+  const couleurDe = () => cur().couleur || COULEUR[etat.c];
+
+  /* boutons des manuels d'une classe qui en a plusieurs (L1 : Analyse, Algèbre) */
+  const sujets = $(".livre-sujets");
+  const majSujets = () => {
+    if (!sujets) return;
+    const L = MAN[etat.c] || [];
+    sujets.hidden = L.length < 2;
+    sujets.innerHTML = L.length < 2 ? "" : L.map((m, i) => `<button type="button" class="chip" data-ls="${i}" aria-pressed="${i === etat.i}">${esc(m.sujet || "Manuel " + (i + 1))}</button>`).join("");
+  };
+  const montrer = i => { etat.i = i; $$("[data-ls]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.ls === i)); fiche(); livre ? livre.tourner() : null; };
+  if (sujets) sujets.addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if (!b) return; choixFait = true; if (+b.dataset.ls !== etat.i) montrer(+b.dataset.ls); });
 
   const fiche = () => {
-    const m = MAN[etat.c] || {};
+    const m = cur();
     $("#livreTitre").textContent = `Maths ${etat.c}${m.sujet ? " – " + m.sujet : ""}, le manuel complet`;
     $("#livrePages").textContent = m.pages ? m.pages + " pages" : "";
     $(".livre-prix").textContent = F(m.prix || prix);
     const a = $("#livreAchat");
     if (m.lien) { a.href = m.lien; a.hidden = false; } else a.hidden = true;
-    $("#livreSecours").src = couverture(etat.c);
-    scene.style.setProperty("--classe", COULEUR[etat.c]);
+    $("#livreSecours").src = couvDe();
+    scene.style.setProperty("--classe", couleurDe());
   };
   fetch("donnees/boutique.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     if (+d.prix_manuel) prix = +d.prix_manuel;
-    (d.manuels || []).forEach(m => { if (m && m.classe && !MAN[m.classe]) MAN[m.classe] = { sujet: typeof m.sujet === "string" ? m.sujet : "", pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "" }; });
-    fiche(); livre && livre.maj();
+    (d.manuels || []).forEach(m => {
+      if (!m || !m.classe) return;
+      const sujet = typeof m.sujet === "string" ? m.sujet : "";
+      (MAN[m.classe] = MAN[m.classe] || []).push({ sujet, pages: m.pages, prix: +m.prix || 0, lien: String(m.lien || "").startsWith("https://") ? m.lien : "",
+        couv: imageSure(String(m.couverture || "").trim()), couleur: COULEUR_SUJET[sujet] || "" });
+    });
+    majSujets(); fiche(); livre && livre.maj();
   }).catch(() => {});
 
   const choisir = c => {
     if (c === etat.c) return;
-    etat.c = c;
+    etat.c = c; etat.i = 0; choixFait = false;
     $$("[data-lc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lc === c));
-    fiche(); livre ? livre.tourner() : null;
+    majSujets(); fiche(); livre ? livre.tourner() : null;
   };
+  /* une classe à plusieurs manuels : ils se relaient toutes les 6 s, jusqu'à ce qu'on en choisisse un */
+  if (!RM) setInterval(() => {
+    const n = (MAN[etat.c] || []).length;
+    if (n > 1 && !choixFait && document.visibilityState === "visible" && !scene.matches(":hover")) montrer((etat.i + 1) % n);
+  }, 6000);
   $$("[data-lc]").forEach(b => b.addEventListener("click", () => choisir(b.dataset.lc)));
   fiche();
 
@@ -62,18 +89,17 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
     const l2 = new THREE.DirectionalLight(0xffe7a8, .8); l2.position.set(3, -1, -2); sc.add(l2);
 
     const tex = new THREE.TextureLoader(), cache = {};
-    const couv = c => {
-      const k = c;
-      if (!cache[k]) { const x = tex.load(couverture(c)); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; cache[k] = x; }
-      return cache[k];
+    const couv = u => {
+      if (!cache[u]) { const x = tex.load(u); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; cache[u] = x; }
+      return cache[u];
     };
     const toile = (w, h, f) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; f(cv.getContext("2d"), w, h); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; return x; };
     const tranche = toile(64, 512, (g, w, h) => { g.fillStyle = "#f7f4ec"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { g.fillStyle = `rgba(120,110,90,${.06 + Math.random() * .08})`; g.fillRect(x, 0, 1, h); } });
-    const dos = c => toile(96, 1024, (g, w, h) => {
-      g.fillStyle = COULEUR[c]; g.fillRect(0, 0, w, h);
+    const dos = (c, coul, sujet) => toile(96, 1024, (g, w, h) => {
+      g.fillStyle = coul; g.fillRect(0, 0, w, h);
       g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(0, 40, w, 6); g.fillRect(0, h - 46, w, 6);
       g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "700 38px Poppins, Arial, sans-serif"; g.fillText(`MATHS ${c.toUpperCase()}  ·  MANUEL COMPLET`, 0, 0); g.restore();
+      g.font = "700 38px Poppins, Arial, sans-serif"; g.fillText(`MATHS ${c.toUpperCase()}  ·  ${sujet ? sujet.toUpperCase() : "MANUEL COMPLET"}`, 0, 0); g.restore();
     });
     const M = {
       devant: new THREE.MeshStandardMaterial({ roughness: .5 }), arriere: new THREE.MeshStandardMaterial({ roughness: .6 }),
@@ -82,10 +108,10 @@ const F = n => Number(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " F";
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.986, 1), [M.pages, M.dos, M.pages, M.pages, M.devant, M.arriere]);
     const grp = new THREE.Group(); grp.add(mesh); sc.add(grp);
     const maj = () => {
-      M.devant.map = couv(etat.c); M.devant.needsUpdate = true;
-      M.arriere.color.set(COULEUR[etat.c]);
-      if (M.dos.map) M.dos.map.dispose(); M.dos.map = dos(etat.c); M.dos.needsUpdate = true;
-      const m = MAN[etat.c]; mesh.scale.z = .05 + (m && m.pages ? m.pages : 220) * .00075;
+      M.devant.map = couv(couvDe()); M.devant.needsUpdate = true;
+      M.arriere.color.set(couleurDe());
+      if (M.dos.map) M.dos.map.dispose(); M.dos.map = dos(etat.c, couleurDe(), cur().sujet); M.dos.needsUpdate = true;
+      const m = cur(); mesh.scale.z = .05 + (m && m.pages ? m.pages : 220) * .00075;
     };
     maj(); if (document.fonts) document.fonts.ready.then(maj);
 
