@@ -597,7 +597,7 @@ async function siteInit() {
    On enregistre la page, si c'est le premier passage sur ce navigateur et si c'est la première page du jour.
    Seulement sur le site en ligne (pas en local ni pendant les tests). Lecture : vues « visites_par_jour » et « pages_les_plus_vues ». */
 (() => {
-  if (!/(^|\.)falloubeye\.com$/.test(location.hostname) || navigator.webdriver) return;
+  if (!/(^|\.)jolofmaths\.com$/.test(location.hostname) || navigator.webdriver) return;
   let nouveau = false, jour = false;
   try {
     const auj = new Date().toISOString().slice(0, 10);

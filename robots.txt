@@ -3,4 +3,4 @@ Allow: /
 Disallow: /tools/
 Disallow: /tests/
 
-Sitemap: https://falloubeye.com/sitemap.xml
+Sitemap: https://jolofmaths.com/sitemap.xml
